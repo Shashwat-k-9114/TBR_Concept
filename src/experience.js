@@ -1,0 +1,693 @@
+/* The Believing Room: the venue, played live.
+   The venue (auditorium, stage, panel desk, cine camera rig, hall of fame, foyer doors) was built in Blender
+   and exported as glTF. This file lights it, dresses it, runs the curtain, and flies the scripted camera. */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { createCurtain } from "./curtain.js";
+import { createEmblem, drawOfferLetter, drawCertificate, drawFeedback, drawPlate, createLed, createMonitorOverlay, drawPartnerPlate } from "./props.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
+const ease = (t) => { const v = clamp01((t - 0.12) / 0.76); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+
+/* ------------------------------------------------------------------ the shot list (see SCRIPT.md) */
+const L = (o) => ({ house: 0.15, stage: 0, follow: 0, followAt: 1, spec: 0, gal: 0, foot: 0, led: 1, haze: 1, exposure: 1, ...o });
+export const SHOTS = [
+  { id: "cold-open", pos: V(0, 2.75, 10.5), look: V(0, 4.25, -5.6), fov: 38, light: L({ house: 0.3, follow: 0.34, followAt: 0, foot: 1 }) },
+  { id: "curtain-up", pos: V(0, 2.55, 5.2), look: V(0, 3.9, -9), fov: 42, light: L({ house: 0.1, stage: 1, follow: 0.6, followAt: 1, foot: 0.3 }) },
+  { id: "rolling", pos: V(-0.66, 2.0, 5.25), look: V(-0.04, 1.62, 3.3), fov: 38, via: V(-1.6, 2.4, 6.2), light: L({ house: 0.1, stage: 1, follow: 0.8 }) },
+  { id: "the-house", pos: V(10.2, 8.2, 14.2), look: V(-1, 0.6, 1), fov: 46, via: V(4.5, 5.5, 10), light: L({ house: 1, stage: 0.8, follow: 0.4, exposure: 1.05 }) },
+  { id: "act-apply", pos: V(-7.3, 2.7, -9.4), look: V(1.5, 2.1, -5.2), fov: 46, via: V(-6, 6, -1), light: L({ house: 0.35, stage: 0.8, follow: 0.8 }) },
+  { id: "act-stage", pos: V(0.42, 2.78, -8.5), look: V(0.1, 2.0, 6), fov: 54, light: L({ house: 0.3, stage: 0.9, follow: 0.8 }) },
+  { id: "act-pitch", pos: V(1.6, 1.32, 0.9), look: V(-0.2, 2.1, -7.6), fov: 40, via: V(2.6, 2.6, -2.5), light: L({ house: 0.06, stage: 1, follow: 1 }) },
+  { id: "act-verdict", pos: V(0, 2.05, 0.35), look: V(0, 1.25, -1.75), fov: 42, light: L({ house: 0.22, stage: 0.45, follow: 0.15 }) },
+  { id: "disciplines", pos: V(0, 2.5, 0.2), look: V(0, 0.75, -10.5), fov: 44, light: L({ house: 0.04, stage: 0.15, follow: 0.1, spec: 1 }) },
+  { id: "hall-of-fame", pos: V(-9.2, 3.5, 7.5), look: V(-30, 3.1, 7.5), fov: 46, via: V(-5, 4.2, 5.5), light: L({ house: 0.5, stage: 0.2, gal: 1 }) },
+  { id: "the-exhibits", pos: V(-15.4, 2.75, 9.9), look: V(-21.5, 2.1, 7.3), fov: 46, light: L({ house: 0.3, gal: 1 }) },
+  { id: "five-doors", pos: V(0, 3.2, 6.8), look: V(0, 1.55, 16), fov: 62, via: V(-11, 3.9, 8.2), light: L({ house: 0.85, stage: 0.2, gal: 0.4 }) },
+  { id: "coming-next", pos: V(0, 3.3, 6.5), look: V(0, 5.6, -14.8), fov: 34, light: L({ house: 0.1, stage: 0.25 }) },
+  { id: "finale", pos: V(0, 2.5, 0.4), look: V(0, 1.7, -7.6), fov: 32, light: L({ house: 0, stage: 0.04, follow: 1.1, haze: 1.3, led: 0.0 }) },
+];
+
+/* ------------------------------------------------------------------ post */
+const SanitizeShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      if (c.r != c.r || c.g != c.g || c.b != c.b) c.rgb = vec3(0.0);
+      gl_FragColor = vec4(clamp(c.rgb, vec3(0.0), vec3(32.0)), 1.0); }`,
+};
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.38 }, uGrain: { value: 0.016 }, uFlash: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uLift: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse; uniform float uTime, uVignette, uGrain, uFlash, uLift; uniform vec2 uRes; varying vec2 vUv;
+    void main(){
+      vec2 d = vUv - 0.5; float r = dot(d, d);
+      // a touch of lens chromatic fringe toward the edges
+      vec2 off = d * r * 0.006;
+      vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      c *= 1.0 - uVignette * smoothstep(0.1, 0.75, r * 1.7);
+      c += vec3(0.012, 0.004, 0.02) * uLift;
+      float g = fract(sin(dot(vUv * uRes + fract(uTime) * 91.7, vec2(12.9898, 78.233))) * 43758.5453);
+      c += (g - 0.5) * uGrain;
+      c += uFlash * vec3(1.0, 0.88, 0.66);
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+
+/* volumetric beam: an additive cone that fades along its length and at its rim */
+function beamMaterial(color) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uStrength: { value: 0 }, uTime: { value: 0 } },
+    vertexShader: `varying float vY; varying vec3 vN; varying vec3 vV;
+      void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uStrength, uTime; varying float vY; varying vec3 vN; varying vec3 vV;
+      void main(){ float rim = pow(abs(dot(vN, vV)), 1.6); float a = rim * pow(vY, 1.4) * uStrength * 0.16;
+        a *= 0.85 + 0.15 * sin(vY * 40.0 - uTime * 0.8);
+        gl_FragColor = vec4(uColor * a, a); }`,
+  });
+}
+
+/* ------------------------------------------------------------------ build */
+export async function createExperience(canvas, { tier, reducedMotion, base, onProgress, onFirstFrame, onDoor, onLink }) {
+  const high = tier === "high";
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
+  let dpr = Math.min(devicePixelRatio || 1, high ? 1.75 : 1.25);
+  renderer.setPixelRatio(dpr);
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07030b);
+  scene.fog = new THREE.FogExp2(0x140a1c, 0.011);
+  const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 120);
+
+  const manager = new THREE.LoadingManager();
+  manager.onProgress = (_u, done, total) => onProgress && onProgress(done / Math.max(total, 1));
+  const texLoader = new THREE.TextureLoader(manager);
+  const gltfLoader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+
+  // environment for reflections: the theatre panorama
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = await texLoader.loadAsync(base + "env/theatre-2k.jpg");
+  envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  scene.environmentIntensity = 0.32;
+  envTex.dispose();
+
+  const loadTex = async (p, srgb = true, rep = 1) => {
+    const t = await texLoader.loadAsync(base + p);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8;
+    return t;
+  };
+  const [gltf, velvet, velvetN, jacq, jacqN, emblemObj] = await Promise.all([
+    gltfLoader.loadAsync(base + "venue/venue.json"),
+    loadTex("tex/velvet.webp"), loadTex("tex/velvet-n.webp", false), loadTex("tex/jacquard.webp"), loadTex("tex/jacquard-n.webp", false),
+    createEmblem({ base, loader: texLoader, height: 3.2 }),
+  ]);
+  const emblemImg = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = base + "logo/emblem.webp"; });
+
+  const venue = gltf.scene;
+  scene.add(venue);
+  const byName = {};
+  venue.traverse((o) => { byName[o.name] = o; });
+  const get = (n) => byName[n];
+
+  /* --- dress the materials --- */
+  const mats = new Map();
+  venue.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => mats.set(m.name, m)); });
+  const velvetLike = (m, color, sheenColor, map = velvet, nmap = velvetN) => {
+    const p = new THREE.MeshPhysicalMaterial({ name: m.name, color, map, normalMap: nmap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.86, sheen: 1, sheenRoughness: 0.42, sheenColor });
+    return p;
+  };
+  const replace = new Map();
+  const tint = {
+    Carpet: () => velvetLike(mats.get("Carpet"), new THREE.Color(0.06, 0.012, 0.05), new THREE.Color(0.2, 0.06, 0.16)),
+    Velvet: () => velvetLike(mats.get("Velvet"), new THREE.Color(0.16, 0.02, 0.17), new THREE.Color(0.7, 0.3, 0.68)),
+    SeatVelvet: () => velvetLike(mats.get("SeatVelvet"), new THREE.Color(0.16, 0.012, 0.075), new THREE.Color(0.42, 0.1, 0.22)),
+    WallJacquard: () => velvetLike(mats.get("WallJacquard"), new THREE.Color(0.14, 0.05, 0.15), new THREE.Color(0.6, 0.4, 0.55), jacq, jacqN),
+  };
+  for (const [name, fn] of Object.entries(tint)) {
+    if (!mats.get(name)) continue;
+    const t = fn();
+    [velvet, jacq].forEach((x) => x.repeat.set(1, 1));
+    replace.set(name, t);
+  }
+  venue.traverse((o) => {
+    if (!o.isMesh) return;
+    o.receiveShadow = true;
+    if (Array.isArray(o.material)) o.material = o.material.map((m) => replace.get(m.name) || m);
+    else if (replace.has(o.material.name)) o.material = replace.get(o.material.name);
+  });
+  const M = (n) => replace.get(n) || mats.get(n);
+  const set = (n, f) => { const m = M(n); if (m) f(m); };
+  set("Walnut", (m) => { m.color.setRGB(0.3, 0.17, 0.1); m.roughness = 0.38; });
+  set("Plaster", (m) => { m.color.setRGB(0.55, 0.45, 0.4); });
+  set("PlumPaint", (m) => { m.color.setRGB(0.09, 0.03, 0.12); m.roughness = 0.7; });
+  set("Gold", (m) => { m.color.setRGB(0.84, 0.6, 0.27); m.roughness = 0.24; m.metalness = 1; m.envMapIntensity = 1.6; });
+  set("Brass", (m) => { m.envMapIntensity = 1.4; });
+  set("StageFloor", (m) => { m.color.setRGB(0.36, 0.26, 0.22); m.roughness = 0.46; m.envMapIntensity = 0.7; });
+  set("Marble", (m) => { m.roughness = 0.12; m.envMapIntensity = 1.2; });
+  set("BlackVelvet", (m) => { m.color.setRGB(0.008, 0.006, 0.01); });
+  set("SignPlate", (m) => { m.color.setRGB(0.07, 0.025, 0.1); });
+  // chandelier lamps glow
+  mats.forEach((m) => { if (/lamps_classic_chandelier/.test(m.name)) { m.emissive = new THREE.Color(1, 0.72, 0.42); m.emissiveIntensity = 2; m.userData.lamp = true; } });
+  const chandelierLamps = [...mats.values()].filter((m) => m.userData.lamp);
+
+  // stage items cast shadows; the house just receives
+  const box = new THREE.Box3();
+  venue.traverse((o) => {
+    if (!o.isMesh) return;
+    box.setFromObject(o);
+    const c = box.getCenter(new THREE.Vector3());
+    if (c.z < -3.4 && c.z > -16 && Math.abs(c.x) < 9) o.castShadow = true;
+    if (/PanelChair|Desk|Nameplate|Mic|Plinth|Podium/.test(o.name) || /PanelChair/.test(o.parent && o.parent.name)) o.castShadow = true;
+  });
+
+  /* --- the curtain and the emblem --- */
+  const curtain = createCurtain({ tier, reducedMotion, maps: { velvet, velvetN } });
+  scene.add(curtain.group);
+  const emblem = emblemObj.group;
+  scene.add(emblem);
+  const EMB_A = { pos: V(0, 5.75, -5.05), s: 3.0 }, EMB_B = { pos: V(0, 9.93, -4.36), s: 1.28 };
+
+  /* --- the microphone head (gold, on the stand built in Blender) --- */
+  const micGold = new THREE.MeshStandardMaterial({ color: 0xd9a64a, metalness: 1, roughness: 0.3, envMapIntensity: 1.8 });
+  const grille = new THREE.MeshStandardMaterial({ color: 0x6e5530, metalness: 1, roughness: 0.62, envMapIntensity: 0.8 });
+  const mic = new THREE.Group();
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.048, 24, 18), grille);
+  head.position.y = 0.2;
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.017, 0.19, 18), micGold);
+  handle.position.y = 0.08;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.007, 8, 24), micGold);
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.17;
+  mic.add(head, handle, ring);
+  mic.position.set(0, 2.33, -7.6);
+  mic.rotation.x = 0.45;
+  mic.traverse((o) => (o.castShadow = true));
+  scene.add(mic);
+
+  /* --- lights --- */
+  const hemi = new THREE.HemisphereLight(0xc9b2e6, 0x1a0a20, 0.4);
+  scene.add(hemi);
+  const houseLights = [12, 6, 0].map((z) => {
+    const l = new THREE.PointLight(0xffc98a, 0, 24, 1.6);
+    l.position.set(0, 9.3, z);
+    scene.add(l);
+    return l;
+  });
+  const spot = (color, from, to, angle, penumbra = 0.55, dist = 40) => {
+    const s = new THREE.SpotLight(color, 0, dist, angle, penumbra, 1.4);
+    s.position.copy(from); s.target.position.copy(to);
+    scene.add(s, s.target);
+    return s;
+  };
+  const wash = spot(0xffe2c4, V(0, 9.6, 5.5), V(0, 1.1, -8.5), 0.62, 0.7, 50);
+  wash.castShadow = true;
+  wash.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+  wash.shadow.bias = -0.0004; wash.shadow.normalBias = 0.02;
+  wash.shadow.camera.near = 4; wash.shadow.camera.far = 30;
+  wash.shadow.focus = 1.2; // keep the shadow map's border outside the lit cone
+  const sideL = spot(0xc79bff, V(-7, 9.4, -6.2), V(-1, 1.1, -9), 0.7, 0.8);
+  const sideR = spot(0xffb27a, V(7, 9.4, -6.2), V(1, 1.1, -9), 0.7, 0.8);
+  const follow = spot(0xfff4e0, V(0, 8.6, 15.6), V(0, 2.2, -7.6), 0.085, 0.35, 60);
+  const specials = [[-4.8, 0x8e6bff], [-1.6, 0xffb43c], [1.6, 0xff7a64], [4.8, 0xd35bff]].map(([x, c]) => spot(c, V(x * 0.8, 9.45, -10.6), V(x, 1.1, -10.5), 0.22, 0.45, 20));
+  const galLights = [-17, -24.4].map((x) => { const l = new THREE.PointLight(0xffd6a0, 0, 16, 1.4); l.position.set(x, 6.3, 7.5); scene.add(l); return l; });
+  const galWash = spot(0xfff0dc, V(-21, 6.9, 7.5), V(-21, 1.1, 7.5), 1.05, 1, 12);
+  const doorLight = new THREE.PointLight(0xffd29a, 0, 14, 1.6); doorLight.position.set(0, 7.2, 12.5); scene.add(doorLight);
+  // footlights: a warm wash from the stage lip, up the face of the curtain
+  const foots = [-5, 0, 5].map((x) => spot(0xffb070, V(x, 1.25, -4.2), V(x * 0.9, 6.5, -5.7), 0.9, 1, 9));
+  const sconces = [], aisles = [];
+  mats.forEach((m) => { if (m.name === "SconceGlow") sconces.push(m); if (m.name === "AisleGlow") aisles.push(m); });
+
+  // beams
+  const beams = [];
+  const beam = (light, len, rTop, rBot, color) => {
+    const g = new THREE.CylinderGeometry(rTop, rBot, len, 32, 1, true);
+    g.translate(0, -len / 2, 0); g.rotateX(-Math.PI / 2);
+    // uv.y: 1 at the lamp, 0 at the far end
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i));
+    const m = new THREE.Mesh(g, beamMaterial(color));
+    m.position.copy(light.position); m.lookAt(light.target.position);
+    m.renderOrder = 10; m.frustumCulled = false;
+    scene.add(m); beams.push({ m, light, dir: new THREE.Vector3() });
+    return m;
+  };
+  const followBeam = beam(follow, 26, 0.06, 1.2, 0xfff2da);
+  const washBeam = beam(wash, 15, 0.25, 4.5, 0xffe9cc);
+  const specBeams = specials.map((s, i) => beam(s, 8.4, 0.08, 1.9, s.color));
+
+  /* --- dust in the light --- */
+  const dustN = high ? 1400 : 600;
+  const dGeo = new THREE.BufferGeometry();
+  const dPos = new Float32Array(dustN * 3);
+  for (let i = 0; i < dustN; i++) dPos.set([(Math.random() - 0.5) * 18, 1 + Math.random() * 8.5, -12 + Math.random() * 26], i * 3);
+  dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  const dMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uA: { value: 0.6 }, uPR: { value: dpr } },
+    vertexShader: `uniform float uTime, uPR; varying float vF;
+      void main(){ vec3 p = position; p.y += sin(uTime*0.1 + position.x*1.3)*0.25; p.x += sin(uTime*0.07 + position.z)*0.35;
+        vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv; gl_PointSize = uPR * 26.0 / -mv.z; vF = fract(position.x*7.13); }`,
+    fragmentShader: `uniform float uA; varying float vF; void main(){ float d = length(gl_PointCoord-.5); float a = smoothstep(.5,0.,d)*uA*(0.35+0.65*vF); gl_FragColor = vec4(vec3(1.,.9,.75)*a, a); }`,
+  });
+  const dust = new THREE.Points(dGeo, dMat);
+  dust.frustumCulled = false;
+  scene.add(dust);
+
+  /* --- signs, plates, screens --- */
+  const planeOn = (name, texture, { pad = 0.92, face = "+z", glow = 0, offset = 0.004 } = {}) => {
+    const o = get(name); if (!o) return null;
+    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    const wide = face.includes("x") ? s.z : s.x;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wide * pad, s.y * pad), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.45, metalness: 0.1, emissive: glow ? 0xffffff : 0x000000, emissiveMap: glow ? texture : null, emissiveIntensity: glow }));
+    const sign = face[0] === "-" ? -1 : 1;
+    if (face.includes("z")) { m.position.set(c.x, c.y, c.z + sign * (s.z / 2 + offset)); if (sign < 0) m.rotation.y = Math.PI; }
+    else { m.position.set(c.x + sign * (s.x / 2 + offset), c.y, c.z); m.rotation.y = sign * Math.PI / 2; }
+    scene.add(m);
+    return m;
+  };
+  for (let i = 0; i < 4; i++) planeOn(`Nameplate${i}`, drawPlate("Hiring Partner", { kicker: "The panel", w: 1024, h: 230 }), { face: "-z", glow: 0.15 });
+  const DISC = [["IT & Technology", "#9b7bff"], ["Finance & Accounting", "#ffc04d"], ["Sales & Marketing", "#ff8a7a"], ["Animation & Multimedia", "#d16bff"]];
+  DISC.forEach(([t, c], i) => planeOn(`PodiumSign${i}`, drawPlate(t.split(" & ").length > 1 ? [t.split(" & ")[0] + " &", t.split(" & ")[1]] : t, { w: 760, h: 580, kicker: `Discipline 0${i + 1}`, color: c }), { face: "+z", glow: 0.2 }));
+  const DOORS = [["candidate", "Candidates", "Pitch your talent"], ["audience", "Audience", "Watch it happen"], ["recruiter", "Recruiters", "Hire with us"], ["college", "Colleges", "Bring your campus"], ["sponsor", "Sponsors", "Back the show"]];
+  DOORS.forEach(([k, t, sub]) => planeOn(`DoorSign_${k}`, drawPlate(t, { w: 1024, h: 360, kicker: sub }), { face: "-z", glow: 0.35 }));
+  const crest = get("ProscCrest");
+
+  // LED wall
+  const led = createLed(emblemImg);
+  set("LEDScreen", (m) => { m.color.setRGB(0, 0, 0); m.emissive = new THREE.Color(1, 1, 1); m.emissiveMap = led.texture; m.emissiveIntensity = 1.1; m.map = null; });
+  // fix LED UV orientation: replace with a clean plane
+  const ledMesh = get("LEDScreen");
+  let ledPlane = null;
+  if (ledMesh) {
+    ledMesh.visible = false;
+    ledPlane = planeOn("LEDScreen", led.texture, { pad: 1, face: "+z", glow: 1.25, offset: 0.002 });
+    ledPlane.material.color.setRGB(0, 0, 0);
+    ledMesh.visible = true; ledMesh.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
+  }
+
+  // cine camera monitor: a live feed from the lens + overlay
+  const feedRT = new THREE.WebGLRenderTarget(high ? 640 : 384, high ? 360 : 216, { samples: 0 });
+  feedRT.texture.colorSpace = THREE.SRGBColorSpace;
+  const feedCam = new THREE.PerspectiveCamera(22, 16 / 9, 0.1, 80);
+  feedCam.position.set(0, 1.63, 3.72); feedCam.lookAt(0, 2.4, -7.6);
+  const overlay = createMonitorOverlay();
+  const monitorMat = new THREE.ShaderMaterial({
+    uniforms: { tFeed: { value: feedRT.texture }, tOver: { value: overlay.texture }, uOn: { value: 1 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform sampler2D tFeed, tOver; uniform float uOn; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(tFeed, vUv).rgb * 1.35; vec4 o = texture2D(tOver, vUv); c = mix(c, o.rgb, o.a);
+        float sl = 0.92 + 0.08 * sin(vUv.y * 600.0); gl_FragColor = vec4(c * sl * uOn * 2.2, 1.0); }`,
+  });
+  const monitorPlane = planeOn("CamMonitor", null, { pad: 1, face: "+z", offset: 0.002 });
+  if (monitorPlane) { monitorPlane.material = monitorMat; monitorPlane.toneMapped = false; }
+  const tally = get("TallyLight");
+
+  // belief lamps: one material each so they light one at a time
+  const lamps = [0, 1, 2, 3].map((i) => {
+    const o = get(`BeliefLamp${i}`); if (!o) return null;
+    o.material = o.material.clone(); o.material.emissive = new THREE.Color(1, 0.72, 0.32); o.material.emissiveIntensity = 0;
+    const l = new THREE.PointLight(0xffb85c, 0, 2.2, 2); l.position.copy(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())).add(V(0, 0.08, 0));
+    scene.add(l);
+    return { o, l };
+  }).filter(Boolean);
+
+  // doors swing on their hinges
+  const doors = {};
+  DOORS.forEach(([k]) => {
+    const leaf = get(`Door_${k}`); if (!leaf) return;
+    const b = new THREE.Box3().setFromObject(leaf);
+    const pivot = new THREE.Group();
+    pivot.position.set(b.min.x, 0, (b.min.z + b.max.z) / 2);
+    scene.add(pivot);
+    const parts = [leaf, get(`DoorHandle_${k}`)];
+    venue.traverse((o) => { if (o.name.startsWith(`DoorInlay_${k}`)) parts.push(o); });
+    parts.filter(Boolean).forEach((p) => pivot.attach(p));
+    const glow = get(`DoorVoid_${k}`);
+    if (glow) { glow.material = glow.material.clone(); glow.material.emissiveIntensity = 1.2; }
+    doors[k] = { pivot, glow, open: 0, target: 0, hover: 0, hit: parts.filter(Boolean) };
+  });
+
+  // hall of fame: partner plates in the gilded frames
+  const PARTNERS = [
+    ["manacle", "Manacle", "https://www.manacle.in/"], ["immverse", "Immverse AI", "https://immverse.ai/"], ["mahanadaya", "Mahanadaya", "https://mahanadaya.com/"],
+    ["galvanic", "Galvanic", "https://baliniot.in/"], ["edurachna", "EduRachna", "https://www.edurachana.com/"], ["pinaqtech", "Pinaqtech", "https://pinaqtech.com/"],
+    ["campusgarh", "CampusGarh", "https://campusgarh.com/"], ["kashti-educare", "Kashti Educare", "https://kashtieducare.com/"], ["kashti-adventures", "Kashti Adventures", "https://kashtiadventures.com/"],
+    ["kribble", "Kribble", "https://kribblecare.com/"], ["kshemya", "Kshemya", "https://www.linkedin.com/company/kshemya/home/"],
+  ];
+  const frameKeys = ["N0", "S0", "N1", "S1", "N2", "S2", "N3", "S3", "N4", "S4", "E0"];
+  const frames = [];
+  frameKeys.forEach((fk, i) => {
+    const root = get(`Frame_${fk}`); if (!root) return;
+    const [file, name, url] = PARTNERS[i];
+    root.traverse((o) => {
+      if (!o.isMesh || !/canvas/.test(o.material.name)) return;
+      const m = new THREE.MeshStandardMaterial({ roughness: 0.75, color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.06 });
+      o.material = m;
+      // the frame model's canvas UVs cover the full picture
+      drawPartnerPlate(base + `partners/${file}.webp`, name).then((t) => { t.flipY = false; m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      frames.push({ mesh: o, url, name, mat: m });
+    });
+  });
+
+  /* --- documents: on the desk (Act IV) and on the gallery plinths --- */
+  const docTex = { offer: drawOfferLetter(emblemImg), cert: drawCertificate(emblemImg, "candidate"), aud: drawCertificate(emblemImg, "audience"), feedback: drawFeedback(emblemImg) };
+  const paperBack = new THREE.MeshStandardMaterial({ color: 0xefe6d6, roughness: 0.9 });
+  function paper(tex, w, h) {
+    const g = new THREE.PlaneGeometry(w, h, 12, 12);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w; p.setZ(i, -0.012 * Math.cos(x * Math.PI) - 0.004 * Math.sin(p.getY(i) * 9)); }
+    g.computeVertexNormals();
+    const front = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: tex, color: 0xd9d2c6, roughness: 0.8, sheen: 0.25, sheenColor: new THREE.Color(1, 0.95, 0.85), emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.03 }));
+    const back = new THREE.Mesh(g, paperBack); back.rotation.y = Math.PI; back.position.z = -0.0015;
+    const grp = new THREE.Group(); grp.add(front, back);
+    front.castShadow = true;
+    return grp;
+  }
+  // wax seal for the offer letter
+  function waxSeal() {
+    const g = new THREE.CylinderGeometry(0.045, 0.048, 0.008, 40, 1);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)); const r = 1 + 0.06 * Math.sin(a * 7) + 0.03 * Math.sin(a * 13); p.setX(i, p.getX(i) * r); p.setZ(i, p.getZ(i) * r); }
+    g.computeVertexNormals();
+    const s = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: 0x5a1238, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
+    s.rotation.x = Math.PI / 2;
+    const dec = new THREE.Mesh(new THREE.CircleGeometry(0.034, 32), new THREE.MeshStandardMaterial({ map: emblemObj.mesh.material[0].map, transparent: true, metalness: 0.9, roughness: 0.3, color: 0xffd88a }));
+    dec.position.z = 0.0045;
+    const grp = new THREE.Group(); grp.add(s, dec);
+    return grp;
+  }
+  const A4 = [0.297 * 1.2, 0.42 * 1.2];
+  const deskDocs = [
+    // at rest they are one neat stack between the panelists; the offer sits on top and rises first
+    { key: "offer", obj: paper(docTex.offer, A4[0], A4[1]), rest: V(0.01, 0.806, -1.86), restRot: 0.04, show: V(0, 1.72, -0.72), rot: 0, delay: 0 },
+    { key: "feedback", obj: paper(docTex.feedback, A4[0], A4[1]), rest: V(-0.02, 0.801, -1.85), restRot: -0.06, show: V(-0.46, 1.62, -0.88), rot: 0.32, delay: 0.25 },
+    { key: "cert", obj: paper(docTex.cert, A4[1], A4[0]), rest: V(0.02, 0.797, -1.86), restRot: Math.PI / 2 + 0.05, show: V(0.5, 1.6, -0.9), rot: -0.32, delay: 0.45 },
+  ];
+  const seal = waxSeal(); seal.position.set(0.1, -0.16, 0.006); deskDocs[0].obj.add(seal);
+  deskDocs.forEach((d) => { d.obj.position.copy(d.rest); d.obj.rotation.set(-Math.PI / 2, 0, d.restRot); scene.add(d.obj); d.cur = 0; });
+  const plinthDocs = ["offer", "cert", "aud", "feedback"].map((k, i) => {
+    const pl = get(`PlinthCap${i}`); if (!pl) return null;
+    const c = new THREE.Box3().setFromObject(pl).getCenter(new THREE.Vector3());
+    const land = k === "cert" || k === "aud";
+    const o = paper(docTex[k], land ? A4[1] * 1.3 : A4[0] * 1.3, land ? A4[0] * 1.3 : A4[1] * 1.3);
+    if (k === "offer") { const s2 = waxSeal(); s2.scale.setScalar(1.3); s2.position.set(0.13, -0.2, 0.008); o.add(s2); }
+    o.position.copy(c).add(V(0, 0.36, 0));
+    o.rotation.set(-0.5, Math.PI / 2, 0, "YXZ"); // tilted like a lectern, facing the camera coming down the gallery
+    o.rotation.order = "YXZ"; o.rotation.y = Math.PI / 2; o.rotation.x = -0.55;
+    // brass easel
+    const easel = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.04), new THREE.MeshStandardMaterial({ color: 0xc8913a, metalness: 1, roughness: 0.3 }));
+    easel.position.copy(c).add(V(-0.14, 0.2, 0)); easel.rotation.z = 0.5;
+    scene.add(o, easel);
+    return { key: k, obj: o, home: { p: o.position.clone(), q: o.quaternion.clone() } };
+  }).filter(Boolean);
+
+  /* --- post --- */
+  const size = new THREE.Vector2();
+  renderer.getDrawingBufferSize(size);
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: high ? 4 : 2 });
+  const composer = new EffectComposer(renderer, rt);
+  let ao = null;
+  if (high) {
+    const { N8AOPass } = await import("n8ao");
+    ao = new N8AOPass(scene, camera, size.x, size.y);
+    Object.assign(ao.configuration, { aoRadius: 1.4, distanceFalloff: 0.8, intensity: 2.4, aoSamples: 12, denoiseSamples: 6, denoiseRadius: 10, halfRes: true, gammaCorrection: false });
+    ao.configuration.color.setRGB(0.02, 0.0, 0.03);
+    composer.addPass(ao);
+  }
+  const basePass = new RenderPass(scene, camera);
+  basePass.enabled = !ao;
+  composer.addPass(basePass);
+  composer.addPass(new ShaderPass(SanitizeShader));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.55, 0.86);
+  composer.addPass(bloom);
+  const grade = new ShaderPass(GradeShader);
+  composer.addPass(grade);
+  composer.addPass(new OutputPass());
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    camera.aspect = w / h;
+    if (w / h < 0.95) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(dpr);
+    composer.setSize(w, h);
+    grade.uniforms.uRes.value.set(w * dpr, h * dpr);
+    dMat.uniforms.uPR.value = dpr * (h / 900);
+  }
+  resize();
+  addEventListener("resize", resize);
+
+  /* ------------------------------------------------------------------ the dolly */
+  let u = 0, uTarget = 0;
+  const pointer = new THREE.Vector2(), pointerS = new THREE.Vector2();
+  const cur = { pos: SHOTS[0].pos.clone(), look: SHOTS[0].look.clone(), fov: SHOTS[0].fov, light: { ...SHOTS[0].light } };
+  const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  function sample(uu) {
+    const n = SHOTS.length - 1;
+    const i = Math.min(n - 1, Math.max(0, Math.floor(uu)));
+    const f = uu <= 0 ? 0 : uu >= n ? 1 : uu - i;
+    const t = reducedMotion ? (f < 0.5 ? 0 : 1) : ease(f);
+    const a = SHOTS[i], b = SHOTS[i + 1];
+    if (b.via) {
+      // quadratic bezier through the 'via' handle, so moves arc around walls instead of through them
+      const it = 1 - t;
+      cur.pos.set(0, 0, 0).addScaledVector(a.pos, it * it).addScaledVector(b.via, 2 * it * t).addScaledVector(b.pos, t * t);
+    } else cur.pos.lerpVectors(a.pos, b.pos, t);
+    cur.look.lerpVectors(a.look, b.look, t);
+    cur.fov = a.fov + (b.fov - a.fov) * t;
+    for (const k in a.light) cur.light[k] = a.light[k] + (b.light[k] - a.light[k]) * t;
+    return { i, f, t };
+  }
+
+  /* ------------------------------------------------------------------ interaction */
+  const ray = new THREE.Raycaster();
+  let hover = null, inspect = null;
+  function pick(x, y) {
+    const ndc = new THREE.Vector2((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const cands = [];
+    Object.entries(doors).forEach(([k, d]) => d.hit.forEach((o) => cands.push([o, { type: "door", key: k }])));
+    frames.forEach((f) => cands.push([f.mesh, { type: "frame", f }]));
+    deskDocs.forEach((d) => cands.push([d.obj, { type: "doc", d }]));
+    plinthDocs.forEach((d) => cands.push([d.obj, { type: "plinth", d }]));
+    const hits = ray.intersectObjects(cands.map((c) => c[0]), true);
+    if (!hits.length || hits[0].distance > 28) return null;
+    let o = hits[0].object;
+    while (o) { const c = cands.find((cc) => cc[0] === o); if (c) return c[1]; o = o.parent; }
+    return null;
+  }
+  function setHover(h) {
+    hover = h;
+    Object.entries(doors).forEach(([k, d]) => (d.hover = h && h.type === "door" && h.key === k ? 1 : 0));
+    frames.forEach((f) => (f.mat.emissiveIntensity = h && h.type === "frame" && h.f === f ? 0.22 : 0.06));
+  }
+  function click(x, y) {
+    if (inspect) { inspect = null; return true; }
+    const h = pick(x, y);
+    if (!h) return false;
+    if (h.type === "door") {
+      const d = doors[h.key]; d.target = 1; flash(0.25);
+      setTimeout(() => onDoor && onDoor(h.key), reducedMotion ? 0 : 650);
+      setTimeout(() => (d.target = 0), 2600);
+      return true;
+    }
+    if (h.type === "frame") { onLink && onLink(h.f.url, h.f.name); return true; }
+    if (h.type === "doc" || h.type === "plinth") { inspect = h.type === "doc" ? h.d.obj : h.d.obj; inspect.userData.inspectT = 0; return true; }
+    return false;
+  }
+
+  /* ------------------------------------------------------------------ loop */
+  let paused = false, flashV = 0, raf = 0, last = performance.now(), time = 0, frame = 0, first = true, inspectK = 1;
+  // keep the frame rate: trade resolution first, then ambient occlusion
+  const adapt = !/[?&](debug|nofps)/.test(location.search);
+  const maxDpr = dpr, minDpr = high ? 0.85 : 0.7;
+  let perfAcc = 0, perfN = 0, lastAdapt = 0;
+  function flash(v) { flashV = Math.max(flashV, v); }
+  const look = new THREE.Vector3(), camDir = new THREE.Vector3();
+  const q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
+  const inspectPos = new THREE.Vector3();
+
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    const rawDt = (now - last) / 1000;
+    const dt = Math.min(0.05, rawDt); last = now;
+    if (paused) return;
+    time += dt; frame++;
+    u += (uTarget - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4.2));
+    const { i: si } = sample(u);
+    const Lt = cur.light;
+
+    // camera, with a camera operator's breath and the reader's pointer
+    pointerS.lerp(pointer, 1 - Math.exp(-dt * 3));
+    const br = reducedMotion ? 0 : 1;
+    camera.position.copy(cur.pos);
+    camera.position.x += Math.sin(time * 0.5) * 0.012 * br;
+    camera.position.y += Math.sin(time * 0.37 + 1) * 0.01 * br;
+    look.copy(cur.look);
+    const dist = camera.position.distanceTo(look);
+    tmpA.subVectors(look, camera.position).normalize();
+    tmpB.crossVectors(tmpA, camera.up).normalize();
+    look.addScaledVector(tmpB, pointerS.x * dist * 0.035).addScaledVector(camera.up, pointerS.y * dist * 0.025);
+    camera.lookAt(look);
+    // portrait screens: widen the lens and lift the subject above the caption card
+    const asp = camera.aspect;
+    const widen = asp < 1.5 ? Math.pow(1.5 / asp, 0.5) : 1;
+    const fovEff = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cur.fov) / 2) * widen));
+    if (Math.abs(camera.fov - fovEff) > 0.01) { camera.fov = fovEff; camera.updateProjectionMatrix(); }
+
+    // curtain and emblem
+    const open = smooth((u - 0.12) / 0.7);
+    curtain.setOpen(open);
+    curtain.update(dt);
+    const fly = smooth((u - 0.3) / 0.55);
+    emblem.position.lerpVectors(EMB_A.pos, EMB_B.pos, fly);
+    emblem.position.y += Math.sin(fly * Math.PI) * 0.6;
+    emblem.scale.setScalar(EMB_A.s + (EMB_B.s - EMB_A.s) * fly);
+    emblem.rotation.y = Math.sin(time * 0.35) * 0.06 * (1 - fly) + Math.sin(fly * Math.PI) * 0.5;
+
+    // light cues
+    const house = Lt.house;
+    hemi.intensity = 0.06 + house * 0.3 + Lt.gal * 0.22;
+    houseLights.forEach((l) => (l.intensity = house * 46));
+    chandelierLamps.forEach((m) => (m.emissiveIntensity = 0.4 + house * 3.2 + Lt.gal * 1.5));
+    wash.intensity = Lt.stage * 170;
+    sideL.intensity = sideR.intensity = Lt.stage * 70;
+    follow.intensity = Lt.follow * 520;
+    // follow spot moves from the emblem (cold open) to the mic
+    const fa = clamp01(Lt.followAt);
+    follow.target.position.set(0, 5.5 * (1 - fa) + 2.15 * fa, -5.3 * (1 - fa) - 7.6 * fa);
+    followBeam.lookAt(follow.target.position);
+    specials.forEach((s, k) => (s.intensity = Lt.spec * 420 * (0.85 + 0.15 * Math.sin(time * 2 + k))));
+    galLights.forEach((l) => (l.intensity = Lt.gal * 16));
+    galWash.intensity = Lt.gal * 16;
+    foots.forEach((f) => (f.intensity = Lt.foot * 34));
+    sconces.forEach((m) => (m.emissiveIntensity = 1.5 + house * 7));
+    aisles.forEach((m) => (m.emissiveIntensity = 2.5 + house * 2));
+    doorLight.intensity = (si >= 9 ? smooth((u - 9.6) / 0.8) * (1 - smooth((u - 11.4) / 0.6)) : 0) * 12;
+    camera.getWorldDirection(camDir);
+    beams.forEach(({ m, light, dir }) => {
+      dir.subVectors(light.target.position, light.position).normalize();
+      const headOn = 1 - smooth((Math.abs(camDir.dot(dir)) - 0.55) / 0.35); // never stare straight down a beam
+      m.material.uniforms.uStrength.value = Math.min(2.2, light.intensity / (light === follow ? 520 : light === wash ? 170 : 190)) * Lt.haze * headOn;
+      m.material.uniforms.uTime.value = time;
+    });
+    washBeam.material.uniforms.uStrength.value *= 0.5;
+    dMat.uniforms.uTime.value = time;
+    dMat.uniforms.uA.value = 0.25 + Lt.follow * 0.4 + Lt.stage * 0.2;
+    inspectK += ((inspect ? 0.8 : 1) - inspectK) * (1 - Math.exp(-dt * 6));
+    renderer.toneMappingExposure = 1.32 * Lt.exposure * inspectK;
+    grade.uniforms.uLift.value = house;
+
+    // belief lamps, one at a time during Act III
+    const lit = clamp01((u - 5.35) / 0.8) * 4 * (1 - smooth((u - 8.2) / 0.6));
+    const docsUp = smooth((u - 6.4) / 0.5) * (1 - smooth((u - 7.6) / 0.5));
+    lamps.forEach(({ o, l }, k) => { const v = smooth(lit - k); o.material.emissiveIntensity = v * 6; l.intensity = v * 2.2 * (1 - docsUp * 0.75); });
+
+    // the verdict: documents lift off the desk and turn to camera
+    deskDocs.forEach((d) => {
+      const s = smooth((u - 6.35 - d.delay * 0.5) / 0.55) * (1 - smooth((u - 7.55) / 0.5));
+      d.cur += (s - d.cur) * (1 - Math.exp(-dt * 6));
+      const v = d.cur;
+      if (inspect === d.obj) return;
+      d.obj.position.lerpVectors(d.rest, d.show, v);
+      d.obj.position.y += Math.sin(time * 1.1 + d.delay * 6) * 0.008 * v;
+      d.obj.rotation.set(-Math.PI / 2 + v * (Math.PI / 2 - 0.12), d.rot * v * 0.6, d.restRot * (1 - v) + d.rot * 0.2 * v);
+    });
+    plinthDocs.forEach((d) => {
+      if (inspect === d.obj) return;
+      d.obj.position.lerp(d.home.p, 1 - Math.exp(-dt * 6));
+      d.obj.quaternion.slerp(d.home.q, 1 - Math.exp(-dt * 6));
+    });
+    if (inspect) {
+      // bring the document up to the lens
+      inspectPos.copy(camera.position).add(tmpA.set(0, 0, -1).applyQuaternion(camera.quaternion).multiplyScalar(0.78));
+      inspect.position.lerp(inspectPos, 1 - Math.exp(-dt * 7));
+      q.copy(camera.quaternion);
+      inspect.quaternion.slerp(q, 1 - Math.exp(-dt * 7));
+      if (Math.abs(uTarget - (inspect.userData.u ?? (inspect.userData.u = uTarget))) > 0.25) inspect = null;
+    }
+
+    // doors
+    Object.values(doors).forEach((d) => {
+      const goal = d.target ? 1 : d.hover * 0.08;
+      d.open += (goal - d.open) * (1 - Math.exp(-dt * (d.target ? 3.5 : 6)));
+      d.pivot.rotation.y = -d.open * 1.35;
+      if (d.glow) d.glow.material.emissiveIntensity = 1.2 + d.hover * 2.5 + d.open * 6;
+    });
+
+    // LED wall
+    if (ledPlane) ledPlane.material.emissiveIntensity = 1.25 * Lt.led;
+    if (u > 11.4 && u < 12.8) led.draw("next", Math.min(3, Math.floor(clamp01((u - 11.6) / 1.1) * 4)), time);
+    else if (u > 1.5 && u < 3) led.draw("rec", 0, time);
+    else led.draw("logo", 0, 0);
+
+    // the monitor shows what the lens sees
+    const feedOn = u > 1.2 && u < 3.2;
+    if (tally) tally.visible = Math.floor(time * 1.5) % 2 === 0;
+    if (feedOn && frame % 2 === 0) {
+      overlay.draw(time);
+      const vis = [dust.visible, monitorPlane && monitorPlane.visible];
+      if (monitorPlane) monitorPlane.visible = false;
+      renderer.setRenderTarget(feedRT);
+      renderer.render(scene, feedCam);
+      renderer.setRenderTarget(null);
+      if (monitorPlane) monitorPlane.visible = vis[1];
+    }
+
+    flashV *= Math.exp(-dt * 4);
+    grade.uniforms.uFlash.value = flashV;
+    grade.uniforms.uTime.value = time;
+    composer.render(dt);
+    if (first) { first = false; onFirstFrame && onFirstFrame(); }
+    if (adapt && time > 2.5 && rawDt < 0.5) {
+      perfAcc += rawDt; perfN++;
+      if (perfN >= 50) {
+        const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+        if (time - lastAdapt > 2.5) {
+          if (avg > 1 / 36) {
+            if (dpr > minDpr + 0.01) { dpr = Math.max(minDpr, dpr - 0.2); lastAdapt = time; resize(); }
+            else if (ao && ao.enabled) { ao.enabled = false; basePass.enabled = true; lastAdapt = time; }
+          } else if (avg < 1 / 58 && dpr < maxDpr - 0.01) { dpr = Math.min(maxDpr, dpr + 0.1); lastAdapt = time; resize(); }
+        }
+      }
+    }
+  }
+
+  // compile everything before the first frame so nothing hitches mid-scroll
+  sample(0);
+  camera.position.copy(cur.pos); camera.lookAt(cur.look);
+  try { await renderer.compileAsync(scene, camera); } catch { /* older drivers */ }
+  raf = requestAnimationFrame(tick);
+
+  const api = {
+    shots: SHOTS,
+    setProgress(v) { uTarget = Math.max(0, Math.min(SHOTS.length - 1, v)); },
+    setPointer(x, y) { pointer.set(x, y); },
+    hover(x, y) { const h = pick(x, y); setHover(h); return h ? h.type : null; },
+    click,
+    flash,
+    pause(v) { paused = v; if (!v) { last = performance.now(); perfAcc = 0; perfN = 0; } },
+    get progress() { return u; },
+    dispose() { cancelAnimationFrame(raf); renderer.dispose(); },
+  };
+  if (/[?&]debug/.test(location.search)) window.__exp = { api, camera, scene, renderer, SHOTS, jump: (v) => { if (v === undefined) u = uTarget; else u = uTarget = v; } };
+  return api;
+}
