@@ -311,7 +311,7 @@ async function early(role, d, topic) {
 export function createBooth({ onOpen, onClose } = {}) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("./booth.css", import.meta.url).href;
+  css.href = new URL(__BOOTH_CSS__, import.meta.url).href;
   document.head.appendChild(css);
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

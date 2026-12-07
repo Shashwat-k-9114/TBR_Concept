@@ -21,6 +21,7 @@ const SPOTS = [
   { id: "followspot", at: [0, 8.35, 15.3], shots: ["five-doors"], title: "The follow spot", text: "When it finds you, the room is yours. Pick a door below it." },
 ];
 
+const COVERS = ".shot>.cap, .topbar, .mobile-cta, .practice, .scrubber";
 export function createHotspots(exp) {
   const layer = $("#hotspots");
   if (!layer) return { update() {} };
@@ -44,11 +45,17 @@ export function createHotspots(exp) {
   document.addEventListener("click", (e) => { if (!e.target.closest(".hs")) items.forEach((it) => it.close()); });
   return {
     update(f) {
+      let covers = null; // panels on screen, measured once per frame and only when a dot is due
+      const covered = (x, y) => {
+        if (!covers) covers = $$(COVERS).map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.bottom > 0 && r.top < innerHeight);
+        return covers.some((r) => x > r.left - 18 && x < r.right + 18 && y > r.top - 18 && y < r.bottom + 18);
+      };
       for (const it of items) {
         const near = it.shots.some((k) => Math.abs(f.u - k) < 0.4);
         if (!near) { if (it.on) { it.on = false; it.b.classList.remove("on"); it.close(); } continue; }
         const p = f.project(it.v);
-        if (!p.visible) { if (it.on) { it.on = false; it.b.classList.remove("on"); } continue; }
+        // a dot never sits on top of a caption card, the top bar or the mobile button
+        if (!p.visible || (!it.b.classList.contains("open") && covered(p.x, p.y))) { if (it.on) { it.on = false; it.b.classList.remove("on"); } continue; }
         if (!it.on) { it.on = true; it.b.classList.add("on"); }
         it.b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
         it.b.classList.toggle("flip", p.x > innerWidth * 0.62);

@@ -83,12 +83,19 @@ export function splitTitle(h1) {
   let i = 0;
   const walk = (node) => [...node.childNodes].forEach((c) => {
     if (c.nodeType === 3) {
+      // letters are grouped per word, so a narrow screen wraps between words, never inside one
       const frag = document.createDocumentFragment();
-      [...c.textContent].forEach((ch) => {
-        if (ch === " ") return frag.appendChild(document.createTextNode(" "));
-        const s = document.createElement("span");
-        s.className = "lt"; s.style.setProperty("--i", i++); s.textContent = ch;
-        frag.appendChild(s);
+      c.textContent.split(/(\s+)/).forEach((word) => {
+        if (!word) return;
+        if (/^\s+$/.test(word)) return frag.appendChild(document.createTextNode(" "));
+        const w = document.createElement("span");
+        w.className = "lw";
+        [...word].forEach((ch) => {
+          const s = document.createElement("span");
+          s.className = "lt"; s.style.setProperty("--i", i++); s.textContent = ch;
+          w.appendChild(s);
+        });
+        frag.appendChild(w);
       });
       c.replaceWith(frag);
     } else if (c.nodeType === 1 && !c.classList.contains("sr-only")) walk(c);

@@ -119,11 +119,14 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   const venuePromise = gltfLoader.loadAsync(base + "venue/venue.gltf");
   const envPromise = texLoader.loadAsync(base + "env/theatre-1k.jpg");
   const emblemImgPromise = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = base + "logo/emblem.webp"; });
-  const envTex = await envPromise;
-  envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
-  scene.environment = pmrem.fromEquirectangular(envTex).texture;
-  scene.environmentIntensity = 0.32;
-  envTex.dispose();
+  // reflections are a nicety: if the panorama fails, the venue still opens
+  const envTex = await envPromise.catch((e) => { console.warn("Environment map unavailable", e); return null; });
+  if (envTex) {
+    envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
+    scene.environment = pmrem.fromEquirectangular(envTex).texture;
+    scene.environmentIntensity = 0.32;
+    envTex.dispose();
+  }
 
   const loadTex = async (p, srgb = true, rep = 1) => {
     const t = await texLoader.loadAsync(base + p);

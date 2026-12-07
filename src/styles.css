@@ -706,3 +706,27 @@ html.lenis,html.lenis body{height:auto}
   .shot>.cap{bottom:calc(102px + var(--safe-b));max-height:54svh;scrollbar-width:none}
   .shot>.cap::-webkit-scrollbar{display:none}
 }
+
+/* v4.1 mobile pass */
+/* nothing may push the page sideways (a 100vw strip plus a desktop scrollbar did) */
+html,body{overflow-x:clip}
+/* the title's letters animate one by one but wrap only between words */
+.title .lw{display:inline-block;white-space:nowrap}
+@media (max-width:760px){
+  .title{font-size:clamp(40px,12.5vw,64px)}
+  .hero-inner{padding-top:44svh}
+  .hero .eyebrow{font-size:9.5px;letter-spacing:.14em;padding-left:14px;padding-right:14px}
+  .hero-cta{margin:16px auto 18px;gap:10px}
+  .hero-status{font-size:10.5px;padding:0 6px}
+  .scroll-cue{display:none}
+  .f-giant{font-size:clamp(34px,13vw,64px)}
+}
+@media (max-width:370px){
+  .brandlock span{font-size:15px}
+  .topbar{gap:10px}
+}
+@media (max-width:340px){.brandlock span{display:none}}
+@media (max-width:760px) and (max-height:700px){
+  .hero-inner{padding-top:38svh}
+  .tagline{margin:10px 0 4px}
+}
