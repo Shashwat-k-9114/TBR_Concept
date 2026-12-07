@@ -1,7 +1,10 @@
 /* The Believing Room: page conductor.
    Scroll is the dolly grip: it drives the scripted camera through the venue (experience.js).
-   Captions, counters, the slate, the menu and the audition booth live here. */
+   Captions, the scene scrubber, sound, hotspots, the seat switcher, the menu and the booth are wired here. */
 import Lenis from "lenis";
+import { sound } from "./audio.js";
+import { createCursor, scramble, splitTitle, createScrubber, bindSoundButton } from "./ui.js";
+import { createHotspots, bindSeats, bindDifference, bindPractice, bindApplause, bindLead, bindShare } from "./stagecraft.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,15 +23,37 @@ if (!reduced) {
   requestAnimationFrame(raf);
 }
 
-/* ---------- intro slate ---------- */
-let exp = null;
+/* ---------- the director: forwards to the 3D venue once it exists ---------- */
+let exp = null, uNow = 0;
+const director = {
+  setPOV: (k) => exp && exp.setPOV(k),
+  setBrand: (t) => exp && exp.setBrand(t),
+  setPractice: (p) => exp && exp.setPractice(p),
+  setDiff: (v) => exp && exp.setDiff(v),
+  setApplause: (v) => exp && exp.setApplause(v),
+  shotIndex: (id) => (exp ? exp.shotIndex(id) : { "act-stage": 6 }[id]),
+  get progress() { return exp ? exp.progress : uNow; },
+};
+
+/* ---------- opening: a counter, then the house curtain parts ---------- */
 const intro = $("#intro");
-let introGone = false;
+const introNum = $("#introNum");
+const bar = $(".intro-bar");
+const loadPill = $(".venue-load"), loadPct = $(".venue-load b");
+let introGone = false, loadP = 0, shownP = 0;
+(function count() {
+  if (introGone) return;
+  shownP += (Math.max(loadP, Math.min(0.9, (performance.now() / 2600) * 0.9)) - shownP) * 0.12;
+  introNum.textContent = String(Math.round(shownP * 100)).padStart(2, "0");
+  requestAnimationFrame(count);
+})();
 const dropIntro = () => {
   if (introGone) return;
   introGone = true;
-  intro.classList.add("gone");
-  setTimeout(() => $$(".hero .reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), i * 140)), 200);
+  introNum.textContent = "100";
+  intro.classList.add("done");
+  setTimeout(() => intro.classList.add("gone"), reduced ? 0 : 380);
+  setTimeout(() => $$(".hero .reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), i * 140)), reduced ? 0 : 650);
 };
 setTimeout(dropIntro, reduced ? 200 : 2600); // the poster is a still of the cold open, so nobody waits behind the slate
 
@@ -37,8 +62,7 @@ function webglOK() {
   try { const c = document.createElement("canvas"); return !!c.getContext("webgl2"); } catch { return false; }
 }
 const saveData = navigator.connection && navigator.connection.saveData;
-const bar = $(".intro-bar");
-const loadPill = $(".venue-load"), loadPct = $(".venue-load b");
+let hotspots = null;
 async function boot() {
   if (!webglOK() || saveData) { loadPill && loadPill.remove(); return dropIntro(); }
   try {
@@ -49,6 +73,7 @@ async function boot() {
       reducedMotion: reduced,
       base: new URL("../", import.meta.url).href,
       onProgress: (p) => {
+        loadP = p;
         const pct = Math.round(12 + p * 80);
         bar && bar.style.setProperty("--p", `${pct}%`);
         loadPill && loadPill.style.setProperty("--p", `${pct}%`);
@@ -61,7 +86,10 @@ async function boot() {
       },
       onDoor: (role) => openBooth(role),
       onLink: (url) => window.open(url, "_blank", "noopener"),
+      onFrame: (f) => hotspots && hotspots.update(f),
     });
+    hotspots = createHotspots(exp);
+    if (seats) exp.setPOV(seats.active);
     onScroll();
   } catch (e) {
     console.warn("The venue could not load; showing the still.", e);
@@ -71,7 +99,7 @@ async function boot() {
 }
 (window.requestIdleCallback || ((f) => setTimeout(f, 40)))(boot, { timeout: 500 });
 
-/* ---------- split headings into words ---------- */
+/* ---------- type: split headings into words, the title into letters ---------- */
 $$(".split-words").forEach((el) => {
   let i = 0;
   const walk = (node) => {
@@ -96,9 +124,21 @@ $$(".split-words").forEach((el) => {
   el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
   walk(el);
 });
+splitTitle($("#h-hero"));
+
+/* ---------- interface ---------- */
+const cursor = createCursor();
+bindSoundButton();
+// a returning visitor who left sound on gets it back on their first touch
+if (sound.chosen === "on") {
+  const resume = () => { sound.set(true); removeEventListener("pointerdown", resume); removeEventListener("keydown", resume); };
+  addEventListener("pointerdown", resume, { once: true });
+  addEventListener("keydown", resume, { once: true });
+}
 
 /* ---------- scroll → shot ---------- */
 const chapters = $$("[data-ch]").map((el) => ({ el, i: +el.dataset.ch, name: el.dataset.slate || "" }));
+const FINALE = chapters.length - 1;
 const faqBand = $("#faq");
 let anchors = [];
 function measure() {
@@ -117,15 +157,21 @@ function shotAt(y) {
   }
   return anchors[anchors.length - 1].i;
 }
+const scrubber = createScrubber(chapters, {
+  onJump: (k) => {
+    const a = anchors[k];
+    if (!a) return;
+    const y = Math.max(0, a.mid - innerHeight * 0.5);
+    lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+  },
+});
 const topbar = $("#topbar");
 const mobileCta = $("#mobileCta");
-const slate = $("#slate");
-const slateSc = $(".slate-sc"), slateName = $(".slate-name"), tc = $("#tc");
 const letterbox = $(".letterbox");
 const heroInner = $(".hero-inner");
 let finaleVisible = false;
 new IntersectionObserver((es) => { finaleVisible = es.some((e) => e.isIntersecting); onScroll(); }).observe($("#step-in .btn-lg"));
-let ticking = false, covered = false, lastSc = -1;
+let ticking = false, covered = false, lastSc = -1, swept = false;
 function onScroll() {
   if (ticking) return;
   ticking = true;
@@ -133,28 +179,33 @@ function onScroll() {
     ticking = false;
     if (!anchors.length) measure();
     const u = shotAt(scrollY);
+    uNow = u;
+    const faqTop = faqBand.getBoundingClientRect().top;
     if (exp) {
       exp.setProgress(u);
-      const r = faqBand.getBoundingClientRect();
-      const nowCovered = r.top <= 0;
+      const nowCovered = faqTop <= 0;
       if (nowCovered !== covered) { covered = nowCovered; exp.pause(covered); }
     }
+    scrubber.update(u);
+    scrubber.hidden = faqTop < innerHeight * 0.9;
     const sc = Math.round(u);
     if (sc !== lastSc) {
+      if (lastSc !== -1) sound.tick(520, 0.02);
+      if (sc === FINALE && lastSc < FINALE) sound.swell();
       lastSc = sc;
-      slateSc.textContent = `SC ${String(sc).padStart(2, "0")}`;
-      slateName.textContent = chapters[sc] ? chapters[sc].name : "";
     }
+    // the house curtain: its sweep is heard once each time it opens
+    if (u > 0.18 && !swept) { swept = true; sound.sweep(); }
+    if (u < 0.05) swept = false;
     // anamorphic bars for the cold open and the finale on wide screens
-    const bars = innerWidth > 900 ? Math.max(0, 1 - u * 1.6) + Math.max(0, (u - 12.5) * 2) : 0;
+    const bars = innerWidth > 900 ? Math.max(0, 1 - u * 1.6) + Math.max(0, (u - (FINALE - 0.5)) * 2) : 0;
     letterbox.style.setProperty("--lb", `${Math.min(1, bars) * 0.55 * Math.max(0, (innerHeight - innerWidth / 2.39) / 2)}px`);
-    slate.style.opacity = faqBand.getBoundingClientRect().top < innerHeight ? 0 : 1;
     const max = document.documentElement.scrollHeight - innerHeight;
     topbar.style.setProperty("--sp", max > 0 ? (scrollY / max).toFixed(4) : 0);
     topbar.classList.toggle("solid", scrollY > 40);
     document.body.classList.toggle("scrolled", scrollY > 60);
     heroInner.style.setProperty("--hero-fade", Math.max(0, 1 - scrollY / (innerHeight * 0.42)).toFixed(3));
-    mobileCta.classList.toggle("show", scrollY > innerHeight * 0.7 && !finaleVisible && u < 12.6);
+    mobileCta.classList.toggle("show", scrollY > innerHeight * 0.7 && !finaleVisible && u < FINALE - 0.4);
     if (scrollY > 20) dropIntro();
   });
 }
@@ -163,21 +214,14 @@ addEventListener("resize", () => { measure(); onScroll(); });
 addEventListener("load", () => { measure(); onScroll(); });
 measure();
 
-// a running timecode on the slate
-const t0 = performance.now();
-(function runTc() {
-  const s = (performance.now() - t0) / 1000;
-  tc.textContent = `00:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(Math.floor(s) % 60).padStart(2, "0")}:${String(Math.floor(s * 25) % 25).padStart(2, "0")}`;
-  setTimeout(runTc, 80);
-})();
-
-/* ---------- reveals + counters ---------- */
+/* ---------- reveals, decoding labels, counters ---------- */
 const io = new IntersectionObserver(
   (entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       e.target.classList.add("in");
       io.unobserve(e.target);
+      $$(".kicker", e.target).forEach((k) => scramble(k));
       $$("[data-count]", e.target).forEach(countUp);
     }
   },
@@ -196,9 +240,18 @@ function countUp(el) {
   requestAnimationFrame(step);
 }
 
+/* ---------- the stage's interactive moments ---------- */
+const seats = bindSeats(director);
+bindDifference(director);
+bindPractice(director, () => (seats ? seats.active : null));
+bindApplause(director);
+bindLead();
+bindShare();
+
 /* ---------- pointer: look around, and touch the set ---------- */
-const interactive = "a,button,input,select,textarea,label,summary,details,.cap,.topbar,.menu,.mobile-cta,.footer,.faq";
-let hoverQueued = false, lastMove = null;
+const interactive = "a,button,input,select,textarea,label,summary,details,.cap,.topbar,.menu,.mobile-cta,.footer,.faq,.scrubber,.hs,.practice";
+const LABEL = { door: "Enter", frame: "Visit", doc: "Read", plinth: "Read" };
+let hoverQueued = false, lastMove = null, lastHover = null;
 addEventListener("pointermove", (e) => {
   if (finePointer && exp && !reduced) exp.setPointer((e.clientX / innerWidth - 0.5) * 2, -(e.clientY / innerHeight - 0.5) * 2);
   lastMove = e;
@@ -209,11 +262,14 @@ addEventListener("pointermove", (e) => {
     const over = lastMove.target.closest && lastMove.target.closest(interactive);
     const h = over ? null : exp.hover(lastMove.clientX, lastMove.clientY);
     document.body.classList.toggle("can-click", !!h);
+    cursor.label(h ? LABEL[h] || null : null);
+    if (h && h !== lastHover) sound.tick(1800, 0.02);
+    lastHover = h;
   });
 }, { passive: true });
 document.addEventListener("click", (e) => {
   if (!exp || e.target.closest(interactive) || e.target.closest("[data-audition]")) return;
-  if (exp.click(e.clientX, e.clientY)) e.preventDefault();
+  if (exp.click(e.clientX, e.clientY)) { e.preventDefault(); sound.tick(900, 0.05); }
 });
 
 if (finePointer && !reduced) {
@@ -247,6 +303,7 @@ $$(".faq details").forEach((d) =>
 let booth = null;
 async function openBooth(role) {
   exp && exp.flash(0.35);
+  sound.clap();
   if (!booth) {
     const mod = await import("./audition.js");
     booth = mod.createBooth({

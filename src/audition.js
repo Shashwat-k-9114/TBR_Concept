@@ -14,7 +14,7 @@ const CFG = Object.assign(
   },
   window.TBR_CONFIG || {},
 );
-const LIVE = !/[?&]demo\b/.test(location.search) && (CFG.liveHosts.includes(location.hostname) || /\.vercel\.app$/.test(location.hostname));
+const LIVE = !/[?&]demo\b/.test(location.search) && (CFG.liveHosts.includes(location.hostname) || (/\.vercel\.app$/.test(location.hostname) && !/^tbr-concept/.test(location.hostname)));
 const YEAR = new Date().getFullYear();
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

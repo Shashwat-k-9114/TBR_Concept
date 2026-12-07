@@ -144,14 +144,17 @@
   <div class="stage-shade"></div>
 </div>
 <div class="letterbox" aria-hidden="true"><i></i><i></i></div>
-<div class="slate" id="slate" aria-hidden="true"><span class="slate-sc">SC 00</span><span class="slate-name">Cold open</span><span class="slate-tc" id="tc">00:00:00:00</span></div>
+<nav class="scrubber" id="scrubber" aria-label="Scenes"></nav>
+<div class="hotspots" id="hotspots"></div>
+<div class="practice" id="practice" hidden aria-live="polite"><p class="p-k"><i></i>Live · pitch practice</p><p class="p-t">0:30</p><p class="p-q"></p><button class="p-stop" type="button">Stop</button></div>
 
 <div class="intro" id="intro" aria-hidden="true">
+  <i class="intro-half l"></i><i class="intro-half r"></i>
   <div class="intro-inner">
     <img src="brand/show-emblem-192.webp" alt="" width="84" height="84">
+    <p class="intro-count"><b id="introNum">00</b></p>
     <p class="intro-line"><span>Lights</span><span>Camera</span><span>Belief</span></p>
     <div class="intro-bar"><i></i></div>
-    <p class="intro-note">Setting the stage</p>
   </div>
 </div>
 
@@ -166,12 +169,13 @@
   <nav class="topnav" aria-label="Primary">
     <a href="#about">The show</a>
     <a href="#how-it-works">How it works</a>
-    <a href="#disciplines">Disciplines</a>
+    <a href="#your-seat">Your seat</a>
     <a href="#hall-of-fame">Hall of Fame</a>
     <a href="#join">Take part</a>
     <a href="#faq">Questions</a>
   </nav>
   <button class="btn btn-gold btn-sm magnetic" data-audition>Step into the Room</button>
+  <button class="sound-btn" type="button" aria-pressed="false" data-cursor="Sound"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-l">Sound</span></button>
   <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr-only">Menu</span></button>
   <i class="progress" aria-hidden="true"></i>
 </header>
@@ -181,10 +185,11 @@
     <a href="#about"><i>i</i>The show</a>
     <a href="#season-01"><i>ii</i>Season 01</a>
     <a href="#how-it-works"><i>iii</i>How it works</a>
-    <a href="#disciplines"><i>iv</i>Disciplines</a>
-    <a href="#hall-of-fame"><i>v</i>Hall of Fame</a>
-    <a href="#join"><i>vi</i>Take part</a>
-    <a href="#faq"><i>vii</i>Questions</a>
+    <a href="#your-seat"><i>iv</i>Your seat</a>
+    <a href="#disciplines"><i>v</i>Disciplines</a>
+    <a href="#hall-of-fame"><i>vi</i>Hall of Fame</a>
+    <a href="#join"><i>vii</i>Take part</a>
+    <a href="#faq"><i>viii</i>Questions</a>
   </nav>
   <button class="btn btn-gold" data-audition>Step into the Room</button>
   <p class="menu-mail"><a href="mailto:connect@thebelievingroom.com">connect@thebelievingroom.com</a></p>
@@ -244,11 +249,35 @@
         <div><dt>Disciplines on stage</dt><dd data-count="4">4</dd></div>
         <div><dt>Fee for candidates</dt><dd>₹0</dd></div>
       </dl>
+      <div class="row applause-row">
+        <button class="hold" id="applaud" type="button" data-cursor="Hold"><span class="hold-ring" aria-hidden="true"></span><span>Hold to applaud</span></button>
+        <span class="fine">For the 20 who walked out under the lights.</span>
+      </div>
     </div>
   </section>
 
-  <!-- SC 04–07: the four acts -->
-  <section class="shot" id="how-it-works" data-ch="4" data-slate="Act I · The wings" aria-labelledby="h-act1">
+  <!-- SC 04: the difference. A pile of CVs on the desk, or a person on the stage. -->
+  <section class="shot" id="the-difference" data-ch="4" data-slate="The difference" aria-labelledby="h-diff">
+    <div class="cap cap-r reveal">
+      <p class="kicker">Why a stage</p>
+      <h2 id="h-diff" class="split-words">A pile, <em>or a room?</em></h2>
+      <p>Most applications wait in a pile. Drag the slider to see the other way in.</p>
+      <div class="diff" style="--d:0">
+        <div class="diff-head" aria-hidden="true"><span class="a">The pile</span><span class="b">The room</span></div>
+        <dl class="diff-rows">
+          <div><dt>What they see</dt><dd><span class="a">One page of text</span><span class="b">You, your work and how you think, live</span></dd></div>
+          <div><dt>Who asks the questions</dt><dd><span class="a">Rarely anyone, at first</span><span class="b">Hiring managers and founders, face to face</span></dd></div>
+          <div><dt>Feedback</dt><dd><span class="a">Often silence</span><span class="b">Panel feedback for every candidate</span></dd></div>
+          <div><dt>A decision</dt><dd><span class="a">Weeks later, if at all</span><span class="b">Can happen in the room</span></dd></div>
+          <div><dt>Cost to apply</dt><dd><span class="a">Your time</span><span class="b">Free</span></dd></div>
+        </dl>
+        <label class="diff-range" data-cursor="Drag"><span class="sr-only">Compare the pile with the room</span><input type="range" min="0" max="100" value="0" id="diffRange"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- SC 05–08: the four acts -->
+  <section class="shot" id="how-it-works" data-ch="5" data-slate="Act I · The wings" aria-labelledby="h-act1">
     <div class="cap cap-r reveal">
       <p class="kicker">How it works · Act one</p>
       <h2 id="h-act1" class="split-words">Apply. <em>From the wings.</em></h2>
@@ -257,16 +286,18 @@
     </div>
   </section>
 
-  <section class="shot" id="act-two" data-ch="5" data-slate="Act II · The mic" aria-labelledby="h-act2">
+  <section class="shot" id="act-two" data-ch="6" data-slate="Act II · The mic" aria-labelledby="h-act2">
     <div class="cap cap-l reveal">
       <p class="kicker">Act two</p>
       <h2 id="h-act2" class="split-words">Take <em>the stage.</em></h2>
       <p>Our team reviews every application and shortlists candidates for panel fit. Shortlisted candidates get a live slot on show day. This is the view from the mic: the house, the cameras and the panel. It is yours.</p>
+      <div class="row"><button class="btn btn-ghost btn-sm" id="practiceBtn" type="button" data-cursor="Go live">Try the mic · 30 seconds</button></div>
+      <p class="practice-done" hidden>That's the format: a few minutes, live, then the panel's questions. <button class="link-arrow light-link" type="button" data-audition="candidate">Apply to pitch for real</button></p>
       <span class="numeral" aria-hidden="true">II</span>
     </div>
   </section>
 
-  <section class="shot" id="act-three" data-ch="6" data-slate="Act III · The panel" aria-labelledby="h-act3">
+  <section class="shot" id="act-three" data-ch="7" data-slate="Act III · The panel" aria-labelledby="h-act3">
     <div class="cap cap-r reveal">
       <p class="kicker">Act three</p>
       <h2 id="h-act3" class="split-words">Pitch <em>live.</em></h2>
@@ -275,7 +306,7 @@
     </div>
   </section>
 
-  <section class="shot" id="act-four" data-ch="7" data-slate="Act IV · The verdict" aria-labelledby="h-act4">
+  <section class="shot" id="act-four" data-ch="8" data-slate="Act IV · The verdict" aria-labelledby="h-act4">
     <div class="cap cap-l cap-low reveal">
       <p class="kicker">Act four</p>
       <h2 id="h-act4" class="split-words">Get <em>discovered.</em></h2>
@@ -286,8 +317,69 @@
     </div>
   </section>
 
-  <!-- SC 08: disciplines -->
-  <section class="shot" id="disciplines" data-ch="8" data-slate="Four specials" aria-labelledby="h-disc">
+  <!-- SC 09: whose seat? The same room from each audience's chair. -->
+  <section class="shot" id="your-seat" data-ch="9" data-slate="Whose seat?" aria-labelledby="h-seat">
+    <div class="cap cap-l cap-wide reveal">
+      <p class="kicker">Whose seat is it?</p>
+      <h2 id="h-seat" class="split-words">See the room <em>from your chair.</em></h2>
+      <div class="seat-tabs" role="tablist" aria-label="Choose your seat">
+        <button role="tab" type="button" id="tab-candidate" data-seat="candidate" aria-controls="seat-candidate" aria-selected="true">Candidate</button>
+        <button role="tab" type="button" id="tab-recruiter" data-seat="recruiter" aria-controls="seat-recruiter" aria-selected="false" tabindex="-1">Recruiter</button>
+        <button role="tab" type="button" id="tab-college" data-seat="college" aria-controls="seat-college" aria-selected="false" tabindex="-1">College</button>
+        <button role="tab" type="button" id="tab-sponsor" data-seat="sponsor" aria-controls="seat-sponsor" aria-selected="false" tabindex="-1">Sponsor</button>
+      </div>
+      <div class="seat-panel" role="tabpanel" id="seat-candidate" aria-labelledby="tab-candidate">
+        <h3>Be seen, not screened.</h3>
+        <ul class="ticks">
+          <li>Pitch what you can do, live, to the people who hire.</li>
+          <li>Questions from a real panel, not a scripted screening call.</li>
+          <li>Panel feedback and a verifiable certificate, whatever the result.</li>
+          <li>Free to apply. Season 01 was free, with food and goodies.</li>
+        </ul>
+        <p class="fine">No offer is guaranteed. Hiring decisions belong to the companies.</p>
+        <button class="btn btn-gold btn-sm" type="button" data-audition="candidate">Apply to pitch</button>
+      </div>
+      <div class="seat-panel" role="tabpanel" id="seat-recruiter" aria-labelledby="tab-recruiter" hidden>
+        <h3>See talent in action.</h3>
+        <ul class="ticks">
+          <li>Meet shortlisted early-career candidates in person.</li>
+          <li>See the work, hear the thinking, judge the delivery.</li>
+          <li>Ask your own questions. Talk to whoever stood out, during or after.</li>
+          <li>Four disciplines in one room: IT, Finance, Sales and Marketing, Animation and Multimedia.</li>
+        </ul>
+        <p class="fine">We don't promise candidate numbers or hiring outcomes. Offers, stipends and terms are yours, and you're named only once you confirm.</p>
+        <button class="btn btn-gold btn-sm" type="button" data-audition="recruiter">Hire with us</button>
+      </div>
+      <div class="seat-panel" role="tabpanel" id="seat-college" aria-labelledby="tab-college" hidden>
+        <h3>Give your students a room to be seen in.</h3>
+        <ul class="ticks">
+          <li>Host a show on your campus, or send students to ours.</li>
+          <li>Hiring managers and founders, in a format that rewards preparation.</li>
+          <li>A campus briefing for interested students, if you'd like one.</li>
+          <li>Students apply individually. A college encourages; it doesn't select.</li>
+        </ul>
+        <p class="fine">We never publish a student's name, college or pitch without that student's own permission.</p>
+        <button class="btn btn-gold btn-sm" type="button" data-audition="college">Partner as a college</button>
+      </div>
+      <div class="seat-panel" role="tabpanel" id="seat-sponsor" aria-labelledby="tab-sponsor" hidden>
+        <h3>Put your name in lights.</h3>
+        <label class="brand-try" data-cursor="Type"><span>Try your brand on our screen</span><input id="brandInput" type="text" maxlength="32" placeholder="Your brand" autocomplete="organization" spellcheck="false"></label>
+        <ul class="formats" aria-label="Partnership formats">
+          <li>Presenting Partner</li><li>Industry Partner</li><li>Community / Supporting Partner</li><li>In-Kind Production Partner</li>
+        </ul>
+        <ul class="ticks">
+          <li>Agreed credits across the event and the episodes.</li>
+          <li>Be seen backing early-career talent, across four industries.</li>
+          <li>Candidates are never marketed to or filmed without permission.</li>
+          <li>A report against what was agreed. Nothing more is claimed.</li>
+        </ul>
+        <button class="btn btn-gold btn-sm" type="button" data-audition="sponsor">Sponsor the room</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SC 10: disciplines -->
+  <section class="shot" id="disciplines" data-ch="10" data-slate="Four specials" aria-labelledby="h-disc">
     <div class="cap cap-b reveal">
       <p class="kicker">Four disciplines</p>
       <h2 id="h-disc" class="split-words">Pick your <em>spotlight.</em></h2>
@@ -301,7 +393,7 @@
   </section>
 
   <!-- SC 09: the hall of fame -->
-  <section class="shot" id="hall-of-fame" data-ch="9" data-slate="Hall of Fame" aria-labelledby="h-partners">
+  <section class="shot" id="hall-of-fame" data-ch="11" data-slate="Hall of Fame" aria-labelledby="h-partners">
     <div class="cap cap-r reveal">
       <p class="kicker">Recruiters' Hall of Fame</p>
       <h2 id="h-partners" class="split-words">The companies that <em>came to believe.</em></h2>
@@ -324,7 +416,7 @@
   </section>
 
   <!-- SC 10: the exhibits -->
-  <section class="shot" id="exhibits" data-ch="10" data-slate="The exhibits" aria-labelledby="h-exhibits">
+  <section class="shot" id="exhibits" data-ch="12" data-slate="The exhibits" aria-labelledby="h-exhibits">
     <div class="cap cap-r reveal">
       <p class="kicker">On the plinths</p>
       <h2 id="h-exhibits" class="split-words">Proof you can <em>hold.</em></h2>
@@ -339,7 +431,7 @@
   </section>
 
   <!-- SC 11: five doors -->
-  <section class="shot" id="join" data-ch="11" data-slate="Five doors" aria-labelledby="h-join">
+  <section class="shot" id="join" data-ch="13" data-slate="Five doors" aria-labelledby="h-join">
     <div class="cap cap-b reveal">
       <p class="kicker">Take part</p>
       <h2 id="h-join" class="split-words">Five doors into <em>the room.</em></h2>
@@ -355,7 +447,7 @@
   </section>
 
   <!-- SC 12: coming next -->
-  <section class="shot" id="beyond" data-ch="12" data-slate="Coming next" aria-labelledby="h-beyond">
+  <section class="shot" id="beyond" data-ch="14" data-slate="Coming next" aria-labelledby="h-beyond">
     <div class="cap cap-l reveal">
       <p class="kicker">Coming next</p>
       <h2 id="h-beyond" class="split-words">The room is <em>getting bigger.</em></h2>
@@ -369,13 +461,23 @@
   </section>
 
   <!-- SC 13: finale -->
-  <section class="shot finale" id="step-in" data-ch="13" data-slate="Your cue" aria-labelledby="h-final">
+  <section class="shot finale" id="step-in" data-ch="15" data-slate="Your cue" aria-labelledby="h-final">
     <div class="finale-inner reveal">
       <p class="kicker">Your cue</p>
       <h2 id="h-final" class="split-words">The spotlight <em>is waiting.</em></h2>
       <p>Pitch, watch, hire, host or back the show. Whatever brought you here, it starts with one step.</p>
       <button class="btn btn-gold btn-lg magnetic" data-audition>Step into the Room</button>
-      <p class="fine">Or write to <a href="mailto:connect@thebelievingroom.com">connect@thebelievingroom.com</a></p>
+      <form class="lead" id="lead" novalidate>
+        <p class="lead-k">Not ready yet? Get the Season 02 casting call.</p>
+        <div class="lead-row">
+          <label class="sr-only" for="leadEmail">Your email</label>
+          <input id="leadEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+          <button class="btn btn-plum btn-sm" type="submit">Notify me</button>
+        </div>
+        <label class="lead-consent"><input type="checkbox" id="leadConsent" required> Email me when Season 02 casting opens. Only about the show.</label>
+        <p class="lead-msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="fine">Or write to <a href="mailto:connect@thebelievingroom.com">connect@thebelievingroom.com</a> · <button class="share-btn" id="shareBtn" type="button">Share the room</button></p>
     </div>
   </section>
 
@@ -402,6 +504,7 @@
 </main>
 
 <footer class="footer">
+  <p class="f-giant" aria-hidden="true"><span>The Believing</span> <em>Room</em></p>
   <div class="f-brand">
     <img src="brand/show-emblem-192.webp" alt="The Believing Room emblem: a golden B with a necktie and a microphone" width="72" height="72" loading="lazy">
     <div>

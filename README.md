@@ -1,4 +1,8 @@
-# The Believing Room: cinematic home
+# The Believing Room: cinematic home (concept)
+
+This is the standalone concept build, deployed from this repo to https://tbr-concept.vercel.app. Vercel runs `npm install` and `node build.mjs`, then serves `dist/` (see `vercel.json`). The deploy is marked `noindex` so that it doesn't compete with thebelievingroom.com in search. On this host the forms run in preview mode and send nothing.
+
+To run it locally: `npm install && npm run build && npx serve dist`.
 
 This is the 3D home page served at `/`. It is plain HTML, CSS and JavaScript with Three.js, bundled by esbuild, with no framework.
 
@@ -20,6 +24,16 @@ The page is one continuous camera take through a venue built in Blender: the aud
   - click-to-inspect.
 - `src/curtain.js` is the house curtain. Each row of velvet is a damped spring that chases the traveller track, so the hem lags, swings and settles.
 - `src/props.js` holds the real TBR emblem in gold relief, extruded from the official artwork in `public/logo/`. It also draws everything printed in the room: the offer letter with its wax seal, the participation and attendance certificates, panel feedback, nameplates, door and podium signs, the LED wall and the monitor overlay. All documents are marked as illustrative samples.
+- `src/stagecraft.js` holds the interactive moments:
+  - clickable info points pinned to real objects;
+  - "Whose seat?", where the camera glides to each audience's chair and a sponsor can type their brand onto the stage screen;
+  - the "pile or room" comparison;
+  - the 30-second pitch practice, with the stage screen as its clock;
+  - hold-to-applaud;
+  - the Season 02 casting-call sign-up, which posts to `/api/submit/waitlist` with `kind: "updates"`;
+  - sharing.
+- `src/ui.js` holds the custom cursor, decoding labels, the scene scrubber (an edit timeline along the bottom), the title's letter-by-letter reveal and the sound button.
+- `src/audio.js` synthesises all of the sound with WebAudio, so there are no audio files. It is off until the visitor turns it on.
 - `src/main.js` handles Lenis smooth scroll, the mapping from scroll to shot, captions, the slate and timecode, pointer look-around, clicks on the set, the menu and the booth.
 - `src/audition.js` and `src/booth.css` are "Step into the Room", the forms styled as a camera viewfinder. They post to the existing `/api/submit/<form>` routes with the same fields as `src/lib/validation.ts`.
 - `index.html` holds all the copy as real HTML, plus SEO meta and JSON-LD. Search engines and AI answer engines read the full page without WebGL. `public/llms.txt` is a plain summary for AI assistants.

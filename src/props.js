@@ -217,8 +217,8 @@ export function createLed(emblem) {
     ["Something", "backstage"],
   ];
   let last = -1;
-  function draw(mode, k, time) {
-    const key = mode + ":" + k + ":" + Math.floor(time * 4);
+  function draw(mode, k, time, extra = {}) {
+    const key = mode + ":" + k + ":" + Math.floor(time * 4) + ":" + (extra.brand || "") + ":" + (extra.secs ?? "") + ":" + (extra.prompt || "") + ":" + (extra.done ? 1 : 0);
     if (key === last) return; last = key;
     const gr = g.createRadialGradient(W / 2, H * 0.4, 50, W / 2, H / 2, W * 0.7);
     gr.addColorStop(0, "#3a1658"); gr.addColorStop(1, "#0b0412");
@@ -236,6 +236,28 @@ export function createLed(emblem) {
       stamp(g, emblem, W / 2, H * 0.4, H * 0.5);
       g.fillStyle = "#ff3b30"; g.beginPath(); g.arc(W / 2 - 150, H * 0.82, 16, 0, Math.PI * 2); if (Math.floor(time * 2) % 2) g.fill();
       g.fillStyle = "#fff"; g.font = `600 52px ${SANS}`; g.fillText("LIVE · ON AIR", W / 2 + 20, H * 0.82);
+    } else if (mode === "brand") {
+      // a sponsor's name in lights: typed live by the visitor
+      g.fillStyle = "#cdb6e0"; g.font = `600 34px ${SANS}`; g.fillText("P R E S E N T E D   B Y", W / 2, H * 0.23);
+      const name = (extra.brand || "Your brand").slice(0, 32);
+      let size = 190;
+      g.font = `italic 600 ${size}px ${SERIF}`;
+      while (g.measureText(name).width > W * 0.84 && size > 60) { size -= 6; g.font = `italic 600 ${size}px ${SERIF}`; }
+      g.fillStyle = goldGrad(g, W * 0.12, 0, W * 0.88, 0); g.fillText(name, W / 2, H * 0.48);
+      g.fillStyle = "rgba(245,220,147,.55)"; g.fillRect(W / 2 - 200, H * 0.66, 400, 2);
+      stamp(g, emblem, W / 2 - 250, H * 0.8, 74);
+      g.textAlign = "left"; g.fillStyle = "#f6dc9a"; g.font = `500 44px ${SERIF}`; g.fillText("The Believing Room", W / 2 - 200, H * 0.805); g.textAlign = "center";
+    } else if (mode === "timer") {
+      // the pitch practice clock
+      g.fillStyle = "#ff3b30"; g.beginPath(); g.arc(W / 2 - 210, H * 0.14, 12, 0, Math.PI * 2); if (Math.floor(time * 2) % 2) g.fill();
+      g.fillStyle = "#cdb6e0"; g.font = `600 32px ${SANS}`; g.fillText("L I V E   ·   P I T C H   P R A C T I C E", W / 2 + 20, H * 0.14);
+      g.fillStyle = goldGrad(g, W * 0.25, 0, W * 0.75, 0); g.font = `italic 600 ${extra.done ? 230 : 280}px ${SERIF}`;
+      g.fillText(extra.done ? "Time." : `0:${String(Math.max(0, Math.ceil(extra.secs || 0))).padStart(2, "0")}`, W / 2, H * 0.46);
+      g.fillStyle = "#f8f2e7"; g.font = `500 46px ${SANS}`;
+      const words = String(extra.prompt || "").split(" "); let line = "", y = H * 0.76; const lines = [];
+      for (const w of words) { const t2 = line ? line + " " + w : w; if (g.measureText(t2).width > W * 0.8 && line) { lines.push(line); line = w; } else line = t2; }
+      if (line) lines.push(line);
+      lines.slice(0, 2).forEach((ln, i) => g.fillText(ln, W / 2, y + i * 58));
     } else {
       const [a, b] = msgs[k % msgs.length];
       g.fillStyle = "#cdb6e0"; g.font = `600 34px ${SANS}`; g.fillText("COMING NEXT", W / 2, H * 0.22);
@@ -290,5 +312,21 @@ export async function drawPartnerPlate(src, name) {
   } catch { /* logo missing: the name plate still reads */ }
   g.textAlign = "center"; g.fillStyle = "#3b1650"; g.font = `italic 600 52px ${SERIF}`; g.fillText(name, W / 2, H * 0.8);
   g.fillStyle = "#8a6a2a"; g.font = `600 20px ${SANS}`; g.fillText("HIRED IN THE ROOM · SEASON 01", W / 2, H * 0.88);
+  return tex(c);
+}
+
+/* ---------------------------------------------------------------- a generic CV, for the pile */
+export function drawCV() {
+  const W = 512, H = 724, [c, g] = canvas(W, H);
+  g.fillStyle = "#f4f1ea"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#3b3b44"; g.fillRect(40, 44, 210, 22);
+  g.fillStyle = "#9a9aa6"; g.fillRect(40, 78, 150, 9); g.fillRect(40, 94, 120, 9);
+  g.fillStyle = "#c9c9d2"; g.fillRect(W - 130, 40, 90, 90);
+  let y = 160;
+  for (let sct = 0; sct < 4; sct++) {
+    g.fillStyle = "#55556a"; g.fillRect(40, y, 120, 12); y += 30;
+    for (let l = 0; l < 5; l++) { g.fillStyle = "#b9b9c4"; g.fillRect(40, y, W - 80 - Math.random() * 120, 7); y += 17; }
+    y += 22;
+  }
   return tex(c);
 }

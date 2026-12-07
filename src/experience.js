@@ -10,7 +10,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createCurtain } from "./curtain.js";
-import { createEmblem, drawOfferLetter, drawCertificate, drawFeedback, drawPlate, createLed, createMonitorOverlay, drawPartnerPlate } from "./props.js";
+import { createEmblem, drawOfferLetter, drawCertificate, drawFeedback, drawPlate, createLed, createMonitorOverlay, drawPartnerPlate, drawCV } from "./props.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -24,10 +24,12 @@ export const SHOTS = [
   { id: "curtain-up", pos: V(0, 2.55, 5.2), look: V(0, 3.9, -9), fov: 42, light: L({ house: 0.1, stage: 1, follow: 0.6, followAt: 1, foot: 0.3 }) },
   { id: "rolling", pos: V(-0.66, 2.0, 5.25), look: V(-0.04, 1.62, 3.3), fov: 38, via: V(-1.6, 2.4, 6.2), light: L({ house: 0.1, stage: 1, follow: 0.8 }) },
   { id: "the-house", pos: V(10.2, 8.2, 14.2), look: V(-1, 0.6, 1), fov: 46, via: V(4.5, 5.5, 10), light: L({ house: 1, stage: 0.8, follow: 0.4, exposure: 1.05 }) },
+  { id: "the-difference", pos: V(0, 1.22, -0.88), look: V(0, 1.6, -7.6), fov: 44, via: V(3, 3.2, 3), light: L({ house: 0.12, stage: 0.6, follow: 0.55 }) },
   { id: "act-apply", pos: V(-7.3, 2.7, -9.4), look: V(1.5, 2.1, -5.2), fov: 46, via: V(-6, 6, -1), light: L({ house: 0.35, stage: 0.8, follow: 0.8 }) },
   { id: "act-stage", pos: V(0.42, 2.78, -8.5), look: V(0.1, 2.0, 6), fov: 54, light: L({ house: 0.3, stage: 0.9, follow: 0.8 }) },
   { id: "act-pitch", pos: V(1.6, 1.32, 0.9), look: V(-0.2, 2.1, -7.6), fov: 40, via: V(2.6, 2.6, -2.5), light: L({ house: 0.06, stage: 1, follow: 1 }) },
   { id: "act-verdict", pos: V(0, 2.05, 0.35), look: V(0, 1.25, -1.75), fov: 42, light: L({ house: 0.22, stage: 0.45, follow: 0.15 }) },
+  { id: "your-seat", pos: V(0.35, 2.75, -8.4), look: V(0, 2.1, 6), fov: 56, via: V(1.5, 3.4, -4), light: L({ house: 0.45, stage: 0.8, follow: 0.6 }) },
   { id: "disciplines", pos: V(0, 2.5, 0.2), look: V(0, 0.75, -10.5), fov: 44, light: L({ house: 0.04, stage: 0.15, follow: 0.1, spec: 1 }) },
   { id: "hall-of-fame", pos: V(-9.2, 3.5, 7.5), look: V(-30, 3.1, 7.5), fov: 46, via: V(-5, 4.2, 5.5), light: L({ house: 0.5, stage: 0.2, gal: 1 }) },
   { id: "the-exhibits", pos: V(-15.4, 2.75, 9.9), look: V(-21.5, 2.1, 7.3), fov: 46, light: L({ house: 0.3, gal: 1 }) },
@@ -35,6 +37,17 @@ export const SHOTS = [
   { id: "coming-next", pos: V(0, 3.3, 6.5), look: V(0, 5.6, -14.8), fov: 34, light: L({ house: 0.1, stage: 0.25 }) },
   { id: "finale", pos: V(0, 2.5, 0.4), look: V(0, 1.7, -7.6), fov: 32, light: L({ house: 0, stage: 0.04, follow: 1.1, haze: 1.3, led: 0.0 }) },
 ];
+
+export const SI = Object.fromEntries(SHOTS.map((s, i) => [s.id, i]));
+// "Whose seat?": the same room from each audience's chair
+export const POVS = {
+  candidate: { pos: V(0.35, 2.75, -8.4), look: V(0, 2.1, 6), fov: 56 },
+  recruiter: { pos: V(-0.9, 1.3, -0.62), look: V(-1.6, 2.3, -7.6), fov: 42 },
+  college: { pos: V(7.8, 5.4, 14.9), look: V(-0.6, 1.3, -3.4), fov: 46 },
+  sponsor: { pos: V(0, 3.3, 2.4), look: V(-3.4, 5.3, -14.8), fov: 38 },
+  // the pitch practice borrows the camera from the mic scene: the panel's view of the stage and the screen
+  practice: { pos: V(0, 1.95, 1.6), look: V(0, 3.3, -10), fov: 46, shot: "act-stage" },
+};
 
 /* ------------------------------------------------------------------ post */
 const SanitizeShader = {
@@ -79,7 +92,7 @@ function beamMaterial(color) {
 }
 
 /* ------------------------------------------------------------------ build */
-export async function createExperience(canvas, { tier, reducedMotion, base, onProgress, onFirstFrame, onDoor, onLink }) {
+export async function createExperience(canvas, { tier, reducedMotion, base, onProgress, onFirstFrame, onDoor, onLink, onFrame }) {
   const high = tier === "high";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
   let dpr = Math.min(devicePixelRatio || 1, high ? 1.75 : 1.25);
@@ -269,6 +282,28 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   dust.frustumCulled = false;
   scene.add(dust);
 
+  /* --- applause: phone flashes across the house --- */
+  const flashN = high ? 220 : 120;
+  const fGeo = new THREE.BufferGeometry();
+  const fPos = new Float32Array(flashN * 3), fA = new Float32Array(flashN);
+  for (let i = 0; i < flashN; i++) {
+    const r = Math.floor(Math.random() * 10), side = Math.random() < 0.5 ? -1 : 1;
+    fPos.set([side * (1.4 + Math.random() * 9.6), 0.18 * r + 1.25 + Math.random() * 0.25, 1.9 + r * 1.05 + Math.random() * 0.4], i * 3);
+  }
+  fGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
+  fGeo.setAttribute("aA", new THREE.BufferAttribute(fA, 1).setUsage(THREE.DynamicDrawUsage));
+  const fMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uPR: { value: 1 } },
+    vertexShader: `attribute float aA; uniform float uPR; varying float vA;
+      void main(){ vA = aA; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = uPR * (10.0 + 50.0 * aA) / -mv.z; }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d) * vA; gl_FragColor = vec4(vec3(1., .97, .92) * a * 3.0, a); }`,
+  });
+  const flashes = new THREE.Points(fGeo, fMat);
+  flashes.frustumCulled = false;
+  scene.add(flashes);
+  let applause = 0, applauseS = 0;
+
   /* --- signs, plates, screens --- */
   const planeOn = (name, texture, { pad = 0.92, face = "+z", glow = 0, offset = 0.004 } = {}) => {
     const o = get(name); if (!o) return null;
@@ -395,12 +430,26 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   const A4 = [0.297 * 1.2, 0.42 * 1.2];
   const deskDocs = [
     // at rest they are one neat stack between the panelists; the offer sits on top and rises first
-    { key: "offer", obj: paper(docTex.offer, A4[0], A4[1]), rest: V(0.01, 0.806, -1.86), restRot: 0.04, show: V(0, 1.72, -0.72), rot: 0, delay: 0 },
-    { key: "feedback", obj: paper(docTex.feedback, A4[0], A4[1]), rest: V(-0.02, 0.801, -1.85), restRot: -0.06, show: V(-0.46, 1.62, -0.88), rot: 0.32, delay: 0.25 },
-    { key: "cert", obj: paper(docTex.cert, A4[1], A4[0]), rest: V(0.02, 0.797, -1.86), restRot: Math.PI / 2 + 0.05, show: V(0.5, 1.6, -0.9), rot: -0.32, delay: 0.45 },
+    { key: "offer", obj: paper(docTex.offer, A4[0], A4[1]), rest: V(-0.5, 0.806, -1.86), restRot: 0.04, show: V(0, 1.72, -0.72), rot: 0, delay: 0 },
+    { key: "feedback", obj: paper(docTex.feedback, A4[0], A4[1]), rest: V(-0.53, 0.801, -1.85), restRot: -0.06, show: V(-0.46, 1.62, -0.88), rot: 0.32, delay: 0.25 },
+    { key: "cert", obj: paper(docTex.cert, A4[1], A4[0]), rest: V(-0.49, 0.797, -1.86), restRot: Math.PI / 2 + 0.05, show: V(0.5, 1.6, -0.9), rot: -0.32, delay: 0.45 },
   ];
   const seal = waxSeal(); seal.position.set(0.1, -0.16, 0.006); deskDocs[0].obj.add(seal);
   deskDocs.forEach((d) => { d.obj.position.copy(d.rest); d.obj.rotation.set(-Math.PI / 2, 0, d.restRot); scene.add(d.obj); d.cur = 0; });
+  // the pile: applications waiting on the panel desk
+  const cvMat = new THREE.MeshStandardMaterial({ map: drawCV(), color: 0xd8d2c6, roughness: 0.88 });
+  const cvGeo = new THREE.PlaneGeometry(0.21 * 1.2, 0.297 * 1.2);
+  const pile = new THREE.Group();
+  for (let i = 0; i < 22; i++) {
+    const m = new THREE.Mesh(cvGeo, cvMat);
+    m.rotation.set(-Math.PI / 2, 0, (Math.random() - 0.5) * (i > 18 ? 1.4 : 0.45));
+    m.position.set((Math.random() - 0.5) * (i > 18 ? 0.22 : 0.05), 0.793 + i * 0.0024, (Math.random() - 0.5) * (i > 18 ? 0.16 : 0.05));
+    m.receiveShadow = true; m.castShadow = i > 16;
+    pile.add(m);
+  }
+  pile.position.set(0.5, 0, -1.72);
+  scene.add(pile);
+
   const plinthDocs = ["offer", "cert", "aud", "feedback"].map((k, i) => {
     const pl = get(`PlinthCap${i}`); if (!pl) return null;
     const c = new THREE.Box3().setFromObject(pl).getCenter(new THREE.Vector3());
@@ -451,6 +500,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     composer.setSize(w, h);
     grade.uniforms.uRes.value.set(w * dpr, h * dpr);
     dMat.uniforms.uPR.value = dpr * (h / 900);
+    fMat.uniforms.uPR.value = dpr * (h / 900);
   }
   resize();
   addEventListener("resize", resize);
@@ -476,6 +526,19 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     for (const k in a.light) cur.light[k] = a.light[k] + (b.light[k] - a.light[k]) * t;
     return { i, f, t };
   }
+
+  /* ------------------------------------------------------------------ directed moments */
+  let povKey = null, brand = "", practice = null, diffD = 0, diffS = 0, cueW = 0, snapNext = 0;
+  const pov = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50, w: 0, init: false };
+  const stackLook = V(0.5, 0.8, -1.8);
+  const projV = new THREE.Vector3();
+  const frameApi = {
+    u: 0,
+    project(v) {
+      projV.copy(v).project(camera);
+      return { x: (projV.x * 0.5 + 0.5) * innerWidth, y: (-projV.y * 0.5 + 0.5) * innerHeight, visible: projV.z > -1 && projV.z < 1 && Math.abs(projV.x) < 1.05 && Math.abs(projV.y) < 1.05 };
+    },
+  };
 
   /* ------------------------------------------------------------------ interaction */
   const ray = new THREE.Raycaster();
@@ -534,6 +597,37 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     u += (uTarget - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4.2));
     const { i: si } = sample(u);
     const Lt = cur.light;
+    const kGlide = reducedMotion || snapNext > 0 ? 1 : 1 - Math.exp(-dt * 2.4);
+    if (snapNext > 0) snapNext--;
+
+    // "Whose seat?": glide to the chosen audience's chair
+    const seatTarget = povKey && POVS[povKey] && Math.abs(u - SI[POVS[povKey].shot || "your-seat"]) < 0.5 ? POVS[povKey] : null;
+    if (seatTarget) {
+      if (!pov.init) { pov.pos.copy(cur.pos); pov.look.copy(cur.look); pov.fov = cur.fov; pov.init = true; }
+      pov.pos.lerp(seatTarget.pos, kGlide); pov.look.lerp(seatTarget.look, kGlide); pov.fov += (seatTarget.fov - pov.fov) * kGlide;
+    }
+    pov.w += ((seatTarget ? 1 : 0) - pov.w) * (reducedMotion || kGlide === 1 ? 1 : 1 - Math.exp(-dt * 3));
+    if (!seatTarget && pov.w < 0.002) pov.init = false;
+    if (pov.w > 0.002) { cur.pos.lerp(pov.pos, pov.w); cur.look.lerp(pov.look, pov.w); cur.fov += (pov.fov - cur.fov) * pov.w; }
+    if (povKey === "recruiter") Lt.follow = Math.max(Lt.follow, pov.w);
+
+    // the difference: tilt from the pile of CVs on the desk up to the mic
+    diffS += (diffD - diffS) * kGlide;
+    const dw = 1 - smooth(Math.abs(u - SI["the-difference"]) / 0.5);
+    if (dw > 0) {
+      tmpA.lerpVectors(stackLook, cur.look, diffS);
+      cur.look.lerp(tmpA, dw);
+      Lt.follow = Lt.follow * (1 - dw) + dw * (0.15 + diffS * 1.0);
+      Lt.stage = Lt.stage * (1 - dw) + dw * (0.25 + diffS * 0.6);
+    }
+
+    // pitch practice: the house goes down, the follow spot finds the mic
+    cueW += ((practice ? 1 : 0) - cueW) * (1 - Math.exp(-dt * 3));
+    if (cueW > 0.002) { Lt.house *= 1 - cueW * 0.75; Lt.follow = Lt.follow + (1.15 - Lt.follow) * cueW; }
+
+    // applause: a gentle shake and a brighter room
+    applauseS += (applause - applauseS) * (1 - Math.exp(-dt * (applause > applauseS ? 8 : 2.5)));
+    if (applauseS > 0.002) Lt.house = Math.min(1, Lt.house + applauseS * 0.25);
 
     // camera, with a camera operator's breath and the reader's pointer
     pointerS.lerp(pointer, 1 - Math.exp(-dt * 3));
@@ -546,6 +640,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     tmpA.subVectors(look, camera.position).normalize();
     tmpB.crossVectors(tmpA, camera.up).normalize();
     look.addScaledVector(tmpB, pointerS.x * dist * 0.035).addScaledVector(camera.up, pointerS.y * dist * 0.025);
+    if (applauseS > 0.01 && !reducedMotion) { look.x += Math.sin(time * 37) * 0.004 * applauseS; look.y += Math.sin(time * 41 + 1) * 0.004 * applauseS; }
     camera.lookAt(look);
     // portrait screens: widen the lens and lift the subject above the caption card
     const asp = camera.aspect;
@@ -581,7 +676,8 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     foots.forEach((f) => (f.intensity = Lt.foot * 34));
     sconces.forEach((m) => (m.emissiveIntensity = 1.5 + house * 7));
     aisles.forEach((m) => (m.emissiveIntensity = 2.5 + house * 2));
-    doorLight.intensity = (si >= 9 ? smooth((u - 9.6) / 0.8) * (1 - smooth((u - 11.4) / 0.6)) : 0) * 12;
+    const D = SI["five-doors"];
+    doorLight.intensity = smooth((u - (D - 1.4)) / 0.8) * (1 - smooth((u - (D + 0.4)) / 0.6)) * 12;
     camera.getWorldDirection(camDir);
     beams.forEach(({ m, light, dir }) => {
       dir.subVectors(light.target.position, light.position).normalize();
@@ -597,13 +693,14 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     grade.uniforms.uLift.value = house;
 
     // belief lamps, one at a time during Act III
-    const lit = clamp01((u - 5.35) / 0.8) * 4 * (1 - smooth((u - 8.2) / 0.6));
-    const docsUp = smooth((u - 6.4) / 0.5) * (1 - smooth((u - 7.6) / 0.5));
+    const P = SI["act-pitch"], VD = SI["act-verdict"];
+    const lit = clamp01((u - (P - 0.65)) / 0.8) * 4 * (1 - smooth((u - (VD + 1.2)) / 0.6));
+    const docsUp = smooth((u - (VD - 0.6)) / 0.5) * (1 - smooth((u - (VD + 0.6)) / 0.5));
     lamps.forEach(({ o, l }, k) => { const v = smooth(lit - k); o.material.emissiveIntensity = v * 6; l.intensity = v * 2.2 * (1 - docsUp * 0.75); });
 
     // the verdict: documents lift off the desk and turn to camera
     deskDocs.forEach((d) => {
-      const s = smooth((u - 6.35 - d.delay * 0.5) / 0.55) * (1 - smooth((u - 7.55) / 0.5));
+      const s = smooth((u - (VD - 0.65) - d.delay * 0.5) / 0.55) * (1 - smooth((u - (VD + 0.55)) / 0.5));
       d.cur += (s - d.cur) * (1 - Math.exp(-dt * 6));
       const v = d.cur;
       if (inspect === d.obj) return;
@@ -634,13 +731,25 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     });
 
     // LED wall
-    if (ledPlane) ledPlane.material.emissiveIntensity = 1.25 * Lt.led;
-    if (u > 11.4 && u < 12.8) led.draw("next", Math.min(3, Math.floor(clamp01((u - 11.6) / 1.1) * 4)), time);
-    else if (u > 1.5 && u < 3) led.draw("rec", 0, time);
+    const sponsorView = povKey === "sponsor" && pov.w > 0.05;
+    if (ledPlane) ledPlane.material.emissiveIntensity = 1.25 * Math.max(Lt.led, practice || sponsorView ? 1 : 0);
+    const C = SI["coming-next"], R = SI["rolling"];
+    if (practice) led.draw("timer", 0, time, practice);
+    else if (sponsorView) led.draw("brand", 0, time, { brand });
+    else if (u > C - 0.6 && u < C + 0.8) led.draw("next", Math.min(3, Math.floor(clamp01((u - (C - 0.4)) / 1.1) * 4)), time);
+    else if (u > R - 0.5 && u < R + 1) led.draw("rec", 0, time);
     else led.draw("logo", 0, 0);
 
+    // applause: phones flash across the house
+    if (applauseS > 0.002 || fA.some((v) => v > 0)) {
+      for (let i = 0; i < flashN; i++) {
+        fA[i] *= Math.exp(-dt * 9);
+        if (Math.random() < applauseS * dt * 2.2) fA[i] = 0.6 + Math.random() * 0.4;
+      }
+      fGeo.attributes.aA.needsUpdate = true;
+    }
     // the monitor shows what the lens sees
-    const feedOn = u > 1.2 && u < 3.2;
+    const feedOn = u > SI["rolling"] - 0.8 && u < SI["rolling"] + 1.2;
     if (tally) tally.visible = Math.floor(time * 1.5) % 2 === 0;
     if (feedOn && frame % 2 === 0) {
       overlay.draw(time);
@@ -652,6 +761,8 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
       if (monitorPlane) monitorPlane.visible = vis[1];
     }
 
+    camera.updateMatrixWorld();
+    if (onFrame) { frameApi.u = u; onFrame(frameApi); }
     flashV *= Math.exp(-dt * 4);
     grade.uniforms.uFlash.value = flashV;
     grade.uniforms.uTime.value = time;
@@ -686,8 +797,14 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     flash,
     pause(v) { paused = v; if (!v) { last = performance.now(); perfAcc = 0; perfN = 0; } },
     get progress() { return u; },
+    setPOV(k) { povKey = k && POVS[k] ? k : null; },
+    setBrand(t) { brand = String(t || "").replace(/\s+/g, " ").trim(); },
+    setPractice(p) { practice = p; },
+    setDiff(v) { diffD = clamp01(v); },
+    setApplause(v) { applause = clamp01(v); },
+    shotIndex: (id) => SI[id],
     dispose() { cancelAnimationFrame(raf); renderer.dispose(); },
   };
-  if (/[?&]debug/.test(location.search)) window.__exp = { api, camera, scene, renderer, SHOTS, jump: (v) => { if (v === undefined) u = uTarget; else u = uTarget = v; } };
+  if (/[?&]debug/.test(location.search)) window.__exp = { api, camera, scene, renderer, SHOTS, jump: (v) => { if (v === undefined) u = uTarget; else u = uTarget = v; }, snap: () => { snapNext = 30; } };
   return api;
 }
