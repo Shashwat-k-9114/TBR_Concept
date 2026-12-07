@@ -97,7 +97,8 @@ async function boot() {
     dropIntro();
   }
 }
-(window.requestIdleCallback || ((f) => setTimeout(f, 40)))(boot, { timeout: 500 });
+// start fetching the venue straight away: the page text is already painted
+setTimeout(boot, 0);
 
 /* ---------- type: split headings into words, the title into letters ---------- */
 $$(".split-words").forEach((el) => {

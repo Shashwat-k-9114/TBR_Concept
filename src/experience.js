@@ -102,6 +102,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x07030b);
@@ -115,7 +116,10 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
 
   // environment for reflections: the theatre panorama
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = await texLoader.loadAsync(base + "env/theatre-2k.jpg");
+  const venuePromise = gltfLoader.loadAsync(base + "venue/venue.gltf");
+  const envPromise = texLoader.loadAsync(base + "env/theatre-1k.jpg");
+  const emblemImgPromise = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = base + "logo/emblem.webp"; });
+  const envTex = await envPromise;
   envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
   scene.environment = pmrem.fromEquirectangular(envTex).texture;
   scene.environmentIntensity = 0.32;
@@ -128,11 +132,11 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     return t;
   };
   const [gltf, velvet, velvetN, jacq, jacqN, emblemObj] = await Promise.all([
-    gltfLoader.loadAsync(base + "venue/venue.json"),
+    venuePromise,
     loadTex("tex/velvet.webp"), loadTex("tex/velvet-n.webp", false), loadTex("tex/jacquard.webp"), loadTex("tex/jacquard-n.webp", false),
     createEmblem({ base, loader: texLoader, height: 3.2 }),
   ]);
-  const emblemImg = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = base + "logo/emblem.webp"; });
+  const emblemImg = await emblemImgPromise;
 
   const venue = gltf.scene;
   scene.add(venue);
@@ -144,7 +148,9 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   const mats = new Map();
   venue.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => mats.set(m.name, m)); });
   const velvetLike = (m, color, sheenColor, map = velvet, nmap = velvetN) => {
-    const p = new THREE.MeshPhysicalMaterial({ name: m.name, color, map, normalMap: nmap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.86, sheen: 1, sheenRoughness: 0.42, sheenColor });
+    const p = high
+      ? new THREE.MeshPhysicalMaterial({ name: m.name, color, map, normalMap: nmap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.86, sheen: 1, sheenRoughness: 0.42, sheenColor })
+      : new THREE.MeshStandardMaterial({ name: m.name, color: color.clone().lerp(sheenColor, 0.12), map, normalMap: nmap, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.82 });
     return p;
   };
   const replace = new Map();
@@ -217,7 +223,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   /* --- lights --- */
   const hemi = new THREE.HemisphereLight(0xc9b2e6, 0x1a0a20, 0.4);
   scene.add(hemi);
-  const houseLights = [12, 6, 0].map((z) => {
+  const houseLights = [10, 1.5].map((z) => {
     const l = new THREE.PointLight(0xffc98a, 0, 24, 1.6);
     l.position.set(0, 9.3, z);
     scene.add(l);
@@ -235,15 +241,15 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   wash.shadow.bias = -0.0004; wash.shadow.normalBias = 0.02;
   wash.shadow.camera.near = 4; wash.shadow.camera.far = 30;
   wash.shadow.focus = 1.2; // keep the shadow map's border outside the lit cone
-  const sideL = spot(0xc79bff, V(-7, 9.4, -6.2), V(-1, 1.1, -9), 0.7, 0.8);
-  const sideR = spot(0xffb27a, V(7, 9.4, -6.2), V(1, 1.1, -9), 0.7, 0.8);
+  // colour from the wings now comes from the wash and the environment: two fewer lights to shade
+  const sideL = { intensity: 0 }, sideR = sideL;
   const follow = spot(0xfff4e0, V(0, 8.6, 15.6), V(0, 2.2, -7.6), 0.085, 0.35, 60);
   const specials = [[-4.8, 0x8e6bff], [-1.6, 0xffb43c], [1.6, 0xff7a64], [4.8, 0xd35bff]].map(([x, c]) => spot(c, V(x * 0.8, 9.45, -10.6), V(x, 1.1, -10.5), 0.22, 0.45, 20));
   const galLights = [-17, -24.4].map((x) => { const l = new THREE.PointLight(0xffd6a0, 0, 16, 1.4); l.position.set(x, 6.3, 7.5); scene.add(l); return l; });
-  const galWash = spot(0xfff0dc, V(-21, 6.9, 7.5), V(-21, 1.1, 7.5), 1.05, 1, 12);
+  const galWash = { intensity: 0 };
   const doorLight = new THREE.PointLight(0xffd29a, 0, 14, 1.6); doorLight.position.set(0, 7.2, 12.5); scene.add(doorLight);
   // footlights: a warm wash from the stage lip, up the face of the curtain
-  const foots = [-5, 0, 5].map((x) => spot(0xffb070, V(x, 1.25, -4.2), V(x * 0.9, 6.5, -5.7), 0.9, 1, 9));
+  const foots = [spot(0xffb070, V(0, 1.2, -3.6), V(0, 6.2, -5.7), 1.25, 1, 11)];
   const sconces = [], aisles = [];
   mats.forEach((m) => { if (m.name === "SconceGlow") sconces.push(m); if (m.name === "AisleGlow") aisles.push(m); });
 
@@ -357,8 +363,8 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   const lamps = [0, 1, 2, 3].map((i) => {
     const o = get(`BeliefLamp${i}`); if (!o) return null;
     o.material = o.material.clone(); o.material.emissive = new THREE.Color(1, 0.72, 0.32); o.material.emissiveIntensity = 0;
-    const l = new THREE.PointLight(0xffb85c, 0, 2.2, 2); l.position.copy(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())).add(V(0, 0.08, 0));
-    scene.add(l);
+    // the lamp's glow is emissive + bloom; a point light per lamp cost more than it showed
+    const l = { intensity: 0 };
     return { o, l };
   }).filter(Boolean);
 
@@ -469,7 +475,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   /* --- post --- */
   const size = new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: high ? 4 : 2 });
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: high ? 4 : 0 });
   const composer = new EffectComposer(renderer, rt);
   let ao = null;
   if (high) {
@@ -484,6 +490,9 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   composer.addPass(basePass);
   composer.addPass(new ShaderPass(SanitizeShader));
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.55, 0.86);
+  // bloom is a blur: half resolution looks the same and costs a quarter
+  const bloomSize = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => bloomSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
   composer.addPass(bloom);
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);
@@ -661,9 +670,9 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     // light cues
     const house = Lt.house;
     hemi.intensity = 0.06 + house * 0.3 + Lt.gal * 0.22;
-    houseLights.forEach((l) => (l.intensity = house * 46));
+    houseLights.forEach((l) => (l.intensity = house * 64));
     chandelierLamps.forEach((m) => (m.emissiveIntensity = 0.4 + house * 3.2 + Lt.gal * 1.5));
-    wash.intensity = Lt.stage * 170;
+    wash.intensity = Lt.stage * 205;
     sideL.intensity = sideR.intensity = Lt.stage * 70;
     follow.intensity = Lt.follow * 520;
     // follow spot moves from the emblem (cold open) to the mic
@@ -671,9 +680,9 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     follow.target.position.set(0, 5.5 * (1 - fa) + 2.15 * fa, -5.3 * (1 - fa) - 7.6 * fa);
     followBeam.lookAt(follow.target.position);
     specials.forEach((s, k) => (s.intensity = Lt.spec * 420 * (0.85 + 0.15 * Math.sin(time * 2 + k))));
-    galLights.forEach((l) => (l.intensity = Lt.gal * 16));
+    galLights.forEach((l) => (l.intensity = Lt.gal * 24));
     galWash.intensity = Lt.gal * 16;
-    foots.forEach((f) => (f.intensity = Lt.foot * 34));
+    foots.forEach((f) => (f.intensity = Lt.foot * 70));
     sconces.forEach((m) => (m.emissiveIntensity = 1.5 + house * 7));
     aisles.forEach((m) => (m.emissiveIntensity = 2.5 + house * 2));
     const D = SI["five-doors"];
@@ -751,7 +760,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     // the monitor shows what the lens sees
     const feedOn = u > SI["rolling"] - 0.8 && u < SI["rolling"] + 1.2;
     if (tally) tally.visible = Math.floor(time * 1.5) % 2 === 0;
-    if (feedOn && frame % 2 === 0) {
+    if (feedOn && frame % (high ? 2 : 4) === 0) {
       overlay.draw(time);
       const vis = [dust.visible, monitorPlane && monitorPlane.visible];
       if (monitorPlane) monitorPlane.visible = false;
@@ -766,6 +775,9 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     flashV *= Math.exp(-dt * 4);
     grade.uniforms.uFlash.value = flashV;
     grade.uniforms.uTime.value = time;
+    // the camera moving doesn't change shadows; the curtain, the papers and the doors do
+    const castersMove = u < 1.6 || Math.abs(u - SI["act-verdict"]) < 1.3 || Object.values(doors).some((d) => Math.abs(d.open - (d.target ? 1 : d.hover * 0.08)) > 0.002);
+    if (castersMove || frame % 45 === 0 || frame < 3) renderer.shadowMap.needsUpdate = true;
     composer.render(dt);
     if (first) { first = false; onFirstFrame && onFirstFrame(); }
     if (adapt && time > 2.5 && rawDt < 0.5) {
