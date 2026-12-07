@@ -21,7 +21,7 @@ const SPOTS = [
   { id: "followspot", at: [0, 8.35, 15.3], shots: ["five-doors"], title: "The follow spot", text: "When it finds you, the room is yours. Pick a door below it." },
 ];
 
-const COVERS = ".shot>.cap, .topbar, .mobile-cta, .practice, .scrubber";
+const COVERS = ".shot>.cap, .finale-inner>*, .topbar, .mobile-cta, .practice, .scrubber, .band, .footer, .menu:not([hidden])";
 export function createHotspots(exp) {
   const layer = $("#hotspots");
   if (!layer) return { update() {} };
@@ -55,11 +55,22 @@ export function createHotspots(exp) {
         if (!near) { if (it.on) { it.on = false; it.b.classList.remove("on"); it.close(); } continue; }
         const p = f.project(it.v);
         // a dot never sits on top of a caption card, the top bar or the mobile button
-        if (!p.visible || (!it.b.classList.contains("open") && covered(p.x, p.y))) { if (it.on) { it.on = false; it.b.classList.remove("on"); } continue; }
+        const edge = p.x < 22 || p.x > innerWidth - 22 || p.y < 22 || p.y > innerHeight - 22;
+        if (!p.visible || edge || (!it.b.classList.contains("open") && covered(p.x, p.y))) { if (it.on) { it.on = false; it.b.classList.remove("on"); } continue; }
         if (!it.on) { it.on = true; it.b.classList.add("on"); }
         it.b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
         it.b.classList.toggle("flip", p.x > innerWidth * 0.62);
         it.b.classList.toggle("up", p.y > innerHeight * 0.6);
+        if (it.b.classList.contains("open")) {
+          // keep an open card fully on screen, clear of the top bar and the floating button
+          const card = it.card || (it.card = it.b.querySelector(".hs-card"));
+          card.style.translate = "0 0";
+          const r = card.getBoundingClientRect();
+          const dx = r.right > innerWidth - 12 ? innerWidth - 12 - r.right : r.left < 12 ? 12 - r.left : 0;
+          const bottomGap = innerWidth <= 760 ? 96 : 16;
+          const dy = r.bottom > innerHeight - bottomGap ? innerHeight - bottomGap - r.bottom : r.top < 76 ? 76 - r.top : 0;
+          card.style.translate = `${dx.toFixed(0)}px ${dy.toFixed(0)}px`;
+        }
       }
     },
   };

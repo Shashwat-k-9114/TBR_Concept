@@ -217,3 +217,12 @@ html.booth-open,html.booth-open body{overflow:hidden}
   .b-form .nav{margin-top:auto;padding-top:28px}
   .b-form .take>.fields+.nav,.b-form .take>.pb~.nav{margin-top:auto}
 }
+/* phones held sideways: give the take the whole height */
+@media (max-height:520px){
+  .b-stage{padding:64px clamp(20px,5vw,60px) 28px;-webkit-mask:linear-gradient(180deg,transparent 0,#000 56px);mask:linear-gradient(180deg,transparent 0,#000 56px)}
+  .hud.bot{display:none}
+  .q{font-size:clamp(26px,7.5vh,38px)}
+  .cue{margin-bottom:10px}
+  .hint{margin-bottom:14px}
+  .fields{gap:14px}
+}
