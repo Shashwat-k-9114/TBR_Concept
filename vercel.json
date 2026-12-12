@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm install",
-  "buildCommand": "next build",
+  "buildCommand": "node scripts/migrate.mjs --if-configured && next build",
   "regions": [
-    "sin1"
+    "iad1"
   ],
   "rewrites": [
     {

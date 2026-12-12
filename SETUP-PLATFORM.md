@@ -31,29 +31,27 @@ This repository is the production website for thebelievingroom.com. It deploys t
 
 Every console page, server action and API route checks the person's role on the server. Public pages only ever select published rows. Until `DATABASE_URL` and `AUTH_SECRET` are set, the site still works: forms go to the Google Sheet, and `/admin` shows a setup checklist.
 
-## 1. Database (Neon, about 3 minutes)
+## 1. Database (Neon), already done
 
-1. In Vercel, open **tbr-concept → Storage → Create database → Neon** (the Neon integration is already installed on your team). Choose region **Singapore (AWS ap-southeast-1)**, the closest Neon region to India; the site's server functions run in Singapore too (`vercel.json` → `regions`) so each query is a short hop and connect it to the project for Production and Preview. This adds `DATABASE_URL`.
-2. Create the tables. Copy the connection string from Neon, then from this folder run:
-   ```bash
-   npm install
-   DATABASE_URL="postgres://…" npm run db:migrate
-   ```
-   Or paste `db/migrations/0001_platform.sql` into the Neon SQL editor. Either way, it's safe to run again.
+- **Where it lives:** the platform uses the database `tbr_platform` in the Neon project **tbr-production** (AWS US East 1). `DATABASE_URL` is set on the Vercel project.
+- **Old data is untouched:** the older tables in that project's `neondb` database are left exactly as they were.
+- **Server region:** the site's server functions run in Washington DC (`vercel.json` → `regions: ["iad1"]`), next to the database. Pages and the 3D home are served from Vercel's global CDN either way.
+- **Migrations run themselves:** every deploy applies any new file in `db/migrations/` before building. To run them by hand: `DATABASE_URL=… npm run db:migrate`. It works over Neon's HTTPS endpoint, so a blocked port 5432 doesn't matter.
+- **Moving to Singapore later (optional):** create a Neon database in Singapore from Vercel → Storage, run `npm run db:migrate` against it, copy the data across, then switch `DATABASE_URL` and `regions` to `sin1`.
 
 ## 2. Environment variables in Vercel (Production and Preview)
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | added by the Neon integration |
-| `AUTH_SECRET` | 32+ random characters. Changing it signs everyone out |
-| `FOUNDER_EMAILS` | e.g. `kashyapshashwat77@gmail.com`. These people become founders when they first sign in |
-| `BLOB_READ_WRITE_TOKEN` | added when a Blob store is connected (Storage → Blob) |
+| `DATABASE_URL` | set (Neon `tbr_platform`) |
+| `AUTH_SECRET` | set. Changing it signs everyone out |
+| `FOUNDER_EMAILS` | set to `kashyapshashwat77@gmail.com`. Add co-founders comma-separated |
+| `BLOB_READ_WRITE_TOKEN` | set (Blob store `tbr-media`) |
 | `RESEND_API_KEY` | Resend → API keys |
 | `EMAIL_FROM` | `The Believing Room <hello@thebelievingroom.com>` |
 | `EMAIL_REPLY_TO` | `connect@thebelievingroom.com` |
 | `TEAM_EMAILS` | inboxes for new-lead alerts and the daily digest |
-| `CRON_SECRET` | any long random string |
+| `CRON_SECRET` | set |
 | `RESEND_WEBHOOK_SECRET` | optional, from the Resend webhook (step 3) |
 | `NEXT_PUBLIC_SITE_URL` | `https://www.thebelievingroom.com` |
 | `GOOGLE_SHEET_WEBHOOK_URL`, `GOOGLE_SHEET_SECRET`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | copy from the old `thebelievingroom` project. The sheet stays as a mirror of every form, and `/admin/sheets` keeps working |
