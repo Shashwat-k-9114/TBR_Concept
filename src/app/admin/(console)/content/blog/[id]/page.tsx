@@ -1,0 +1,53 @@
+import { notFound } from "next/navigation";
+import { requireStaff } from "@/lib/auth";
+import { serverClient } from "@/lib/supa/server";
+import { deletePost, savePost } from "@/lib/actions/cms";
+import type { Media } from "@/lib/media";
+import { Field, Head } from "@/components/console/ui";
+import { MediaPicker } from "@/components/console/MediaPicker";
+import { MarkdownEditor } from "@/components/console/MarkdownEditor";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditPost({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireStaff("editor");
+  const { id } = await params;
+  const { saved } = await searchParams;
+  const isNew = id === "new";
+  const sb = await serverClient();
+  const p = isNew ? null : (await sb.from("posts").select("*, cover:media!posts_cover_id_fkey(*)").eq("id", id).maybeSingle()).data;
+  if (!isNew && !p) notFound();
+  const faqText = ((p?.faq as { q: string; a: string }[]) ?? []).map((x) => `Q: ${x.q}\nA: ${x.a}`).join("\n\n");
+  return (
+    <>
+      <Head title={isNew ? "New article" : p!.title} eyebrow={p?.status === "published" ? `Live at /blog/${p.slug}` : "Draft"}
+        actions={p?.status === "published" ? <a className="adm-btn" href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">View ↗</a> : undefined} />
+      {saved && <p className="con-note" role="status" style={{ marginBottom: 14 }}>Saved.</p>}
+      <form action={savePost.bind(null, isNew ? null : id)} className="con-split">
+        <div className="con-card con-form">
+          <Field label="Title"><input name="title" defaultValue={p?.title ?? ""} required maxLength={140} /></Field>
+          <Field label="Excerpt" hint="One or two sentences. Shown on cards, in search results and in AI answers."><textarea name="excerpt" rows={2} defaultValue={p?.excerpt ?? ""} maxLength={300} /></Field>
+          <MarkdownEditor name="body_md" initial={p?.body_md ?? ""} />
+          <Field label="FAQ (optional)" hint="Q: question, A: answer, with a blank line between pairs. Becomes FAQPage structured data, which answer engines quote."><textarea name="faq" rows={6} defaultValue={faqText} /></Field>
+        </div>
+        <div className="con-grid">
+          <div className="con-card con-form">
+            <Field label="Status"><select name="status" defaultValue={p?.status ?? "draft"}><option value="draft">Draft</option><option value="published">Published</option></select></Field>
+            <Field label="Publish date" hint="Blank = now. Future dates are scheduled."><input name="published_at" type="date" defaultValue={p?.published_at?.slice(0, 10) ?? ""} /></Field>
+            <Field label="Web address"><input name="slug" defaultValue={p?.slug ?? ""} placeholder="from the title" /></Field>
+            <Field label="Tags" hint="Comma-separated"><input name="tags" defaultValue={(p?.tags ?? []).join(", ")} /></Field>
+            <Field label="Author"><input name="author" defaultValue={p?.author ?? "The Believing Room Team"} /></Field>
+            <button className="adm-btn adm-btn-primary" type="submit">Save</button>
+          </div>
+          <div className="con-card con-form"><MediaPicker name="cover_id" label="Cover image" initial={(p?.cover as Media | null) ?? null} /></div>
+          <div className="con-card con-form">
+            <h3>Search & sharing</h3>
+            <Field label="SEO title" hint="≤ 60 characters"><input name="seo_title" defaultValue={p?.seo_title ?? ""} maxLength={70} /></Field>
+            <Field label="Meta description" hint="≤ 155 characters"><textarea name="seo_description" rows={3} defaultValue={p?.seo_description ?? ""} maxLength={170} /></Field>
+          </div>
+        </div>
+      </form>
+      {!isNew && <form action={deletePost.bind(null, id)} style={{ marginTop: 16 }}><button className="adm-btn adm-btn-danger">Delete article</button></form>}
+    </>
+  );
+}

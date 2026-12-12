@@ -1,61 +1,35 @@
-# The Believing Room: cinematic home (concept)
+# The Believing Room
 
-This is the standalone concept build, deployed from this repo to https://tbr-concept.vercel.app. Vercel runs `npm install` and `node build.mjs`, then serves `dist/` (see `vercel.json`). The deploy is marked `noindex` so that it doesn't compete with thebelievingroom.com in search. On this host the forms run in preview mode and send nothing.
+> **This repository is the production website for thebelievingroom.com.** The cinematic 3D home lives in [`cinematic/`](cinematic/README.md) and is served at `/`; the Next.js app at the root runs every other page plus the CRM, events, portal, CMS and email. Setup and go-live steps: [SETUP-PLATFORM.md](SETUP-PLATFORM.md).
 
-To run it locally: `npm install && npm run build && npx serve dist`.
+A plain Next.js frontend. No database, no admin area, no payments, no accounts.
 
-This is the 3D home page served at `/`. It is plain HTML, CSS and JavaScript with Three.js, bundled by esbuild, with no framework.
+- **Content** lives in the code: `src/content/*`, `src/config/*`, and `src/lib/content.ts` (partners, packages, episodes, events).
+- **Forms** (candidate, audience, waitlist, company, college, sponsor, contact) post to `/api/submit/<form>`. The route validates
+  the input and appends one row to a tab of a Google Sheet through a small Apps Script web app.
+  Setup takes about five minutes: see [`google-sheets/SETUP.md`](google-sheets/SETUP.md).
+- **Admin portal** (`/admin`): password-protected view of that same sheet, to search, filter, review, edit, delete, copy and export
+  every submission. The sheet is the database. Set `ADMIN_PASSWORD`; details in the same setup guide.
 
-The page is one continuous camera take through a venue built in Blender: the auditorium, the stage and proscenium, the panel desk, a cinema camera rig, a Recruiters' Hall of Fame gallery and a foyer with five doors. Scrolling moves the camera from shot to shot. The shot list is in `SCRIPT.md`.
-
-## Files
-
-- `blender/build_venue.py` builds the whole venue in Blender's Python (`bpy` 4.5) and exports glTF. The script makes the seats, stage, proscenium, desk, camera rig, gallery, doors, coffers, sconces and aisle lights. Poly Haven (CC0) provides the armchairs, chandeliers, picture frames, plants, follow spot and the velvet, jacquard, walnut, plank and marble materials.
-- `blender/pack.sh` and `blender/pack.mjs` compress the export for the web: meshopt geometry, WebP textures, and the buffer embedded so it ships as `public/venue/venue.json`. `blender/preview.py` renders Cycles previews.
-- `src/experience.js` runs the venue live:
-  - the scripted camera (`SHOTS`, one per page section);
-  - the light cues for each shot: house lights, stage wash, footlights, follow spot, the four discipline specials and the gallery;
-  - volumetric beams and dust;
-  - the live feed from the camera's lens to its monitor;
-  - the panel's belief lamps;
-  - the documents that rise off the desk;
-  - the doors that swing open into the booth;
-  - the partner logos in the Hall of Fame frames;
-  - click-to-inspect.
-- `src/curtain.js` is the house curtain. Each row of velvet is a damped spring that chases the traveller track, so the hem lags, swings and settles.
-- `src/props.js` holds the real TBR emblem in gold relief, extruded from the official artwork in `public/logo/`. It also draws everything printed in the room: the offer letter with its wax seal, the participation and attendance certificates, panel feedback, nameplates, door and podium signs, the LED wall and the monitor overlay. All documents are marked as illustrative samples.
-- `src/stagecraft.js` holds the interactive moments:
-  - clickable info points pinned to real objects;
-  - "Whose seat?", where the camera glides to each audience's chair and a sponsor can type their brand onto the stage screen;
-  - the "pile or room" comparison;
-  - the 30-second pitch practice, with the stage screen as its clock;
-  - hold-to-applaud;
-  - the Season 02 casting-call sign-up, which posts to `/api/submit/waitlist` with `kind: "updates"`;
-  - sharing.
-- `src/ui.js` holds the custom cursor, decoding labels, the scene scrubber (an edit timeline along the bottom), the title's letter-by-letter reveal and the sound button.
-- `src/audio.js` synthesises all of the sound with WebAudio, so there are no audio files. It is off until the visitor turns it on.
-- `src/main.js` handles Lenis smooth scroll, the mapping from scroll to shot, captions, the slate and timecode, pointer look-around, clicks on the set, the menu and the booth.
-- `src/audition.js` and `src/booth.css` are "Step into the Room", the forms styled as a camera viewfinder. They post to the existing `/api/submit/<form>` routes with the same fields as `src/lib/validation.ts`.
-- `index.html` holds all the copy as real HTML, plus SEO meta and JSON-LD. Search engines and AI answer engines read the full page without WebGL. `public/llms.txt` is a plain summary for AI assistants.
-
-Phones get the same take with lighter settings. A portrait screen also gets a wider lens, with the subject lifted above the caption card. Desktops add ambient occlusion (N8AO), which loads only there. Without WebGL2, or with Data Saver on, the page shows a still and the full text.
-
-## Edit and ship
+## Run
 
 ```bash
-cd cinematic
+cp .env.example .env.local   # fill in GOOGLE_SHEET_WEBHOOK_URL, GOOGLE_SHEET_SECRET and ADMIN_PASSWORD
 npm install
-npm run sync     # builds and copies into ../public (home.html, assets, type, env, partners, venue, logo, tex)
+npm run dev
 ```
 
-Then commit and push as usual. `next.config.ts` rewrites `/` to `/home.html`. Its CSP allows `'wasm-unsafe-eval'` so the meshopt decoder can run; that does not allow JavaScript `eval`.
+Without the two Google Sheet variables the site still runs; forms answer "We can't take submissions right now".
 
-To change the venue, run `blender/build_venue.py` with the Python `bpy` module, then run `blender/pack.sh`. To change a camera move, edit `SHOTS` in `src/experience.js`.
+## Checks
 
-## When Season 02 opens
+```bash
+npm run check        # typecheck + lint + unit tests
+npm run build && npm run test:e2e
+```
 
-In `src/audition.js`, set `candidateOpen: true`, and also `audienceOpen: true` for audience seats. In `src/config/site.ts`, set `candidateClosesAt` and `submissionsOpen` to match. While they are `false`, candidate and audience entries are saved through the contact form as early applications, so nothing is lost.
+## Adding or changing form fields
 
-Update the Season 01 numbers, dates and copy in `index.html`. They also appear in the JSON-LD and in `public/llms.txt`.
-
-Add `?demo` to any URL to try the forms without sending anything. Add `?debug` to expose `window.__exp` for checking camera shots.
+1. Add the field to the schema in `src/lib/validation.ts`.
+2. Add its column header in `src/lib/forms.ts`. The sheet gets the new column on the right automatically.
+3. Add the input to the form component in `src/components/forms/`.

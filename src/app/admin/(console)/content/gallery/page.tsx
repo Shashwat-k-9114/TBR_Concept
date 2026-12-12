@@ -1,0 +1,55 @@
+import { requireStaff } from "@/lib/auth";
+import { serverClient } from "@/lib/supa/server";
+import { removeGalleryItem, updateGalleryItem } from "@/lib/actions/cms";
+import { nearest, type Media } from "@/lib/media";
+import { Empty, Head, Pill } from "@/components/console/ui";
+import { GalleryUpload } from "@/components/console/GalleryUpload";
+
+export const dynamic = "force-dynamic";
+
+export default async function GalleryAdmin({ searchParams }: { searchParams: Promise<{ album?: string }> }) {
+  await requireStaff("editor");
+  const { album } = await searchParams;
+  const sb = await serverClient();
+  let q = sb.from("gallery_items").select("*, media(*)").order("sort");
+  if (album) q = q.eq("album", album);
+  const { data } = await q;
+  const items = data ?? [];
+  const albums = [...new Set(items.map((i) => i.album))];
+  return (
+    <>
+      <Head title="Gallery" lede="Photos for the website gallery and the home page. A photo can only go live once you confirm everyone recognisable in it consented to publication." />
+      <GalleryUpload />
+      <form className="con-filters" method="get" style={{ marginTop: 18 }}>
+        <select name="album" defaultValue={album ?? ""} aria-label="Album"><option value="">All albums</option>{albums.map((a) => <option key={a}>{a}</option>)}</select>
+        <button className="adm-btn">Show</button><span className="adm-spacer" />
+        <span className="adm-muted">{items.filter((i) => i.published).length} live · {items.length} total</span>
+      </form>
+      {items.length === 0 ? <Empty title="No photos yet">Upload the Season 01 photos above. They stay hidden until you publish them.</Empty> : (
+        <div className="con-media-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))" }}>
+          {items.map((it) => {
+            const m = it.media as Media;
+            return (
+              <figure key={it.id} className="con-media" style={{ margin: 0 }}>
+                <img src={nearest(m, 480)} alt={m.alt} loading="lazy" style={{ backgroundImage: m.placeholder ? `url(${m.placeholder})` : undefined }} />
+                <figcaption>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{it.published ? <Pill v="published" /> : <Pill v="draft" />}{it.featured && <span className="con-pill" data-tone="gold">featured</span>}{!it.consent_ok && <span className="con-pill" data-tone="bad">consent?</span>}</div>
+                  <form action={updateGalleryItem.bind(null, it.id)} className="con-form" style={{ gap: 6 }}>
+                    <input name="caption" defaultValue={it.caption ?? ""} placeholder="Caption" aria-label="Caption" />
+                    <input name="alt" defaultValue={m.alt} placeholder="Alt text (what's in the photo)" aria-label="Alt text" />
+                    <div style={{ display: "flex", gap: 6 }}><input name="album" defaultValue={it.album} aria-label="Album" /><input name="sort" type="number" defaultValue={it.sort} aria-label="Order" style={{ width: 70 }} /></div>
+                    <label className="con-check"><input type="checkbox" name="consent_ok" defaultChecked={it.consent_ok} /> Consent confirmed</label>
+                    <label className="con-check"><input type="checkbox" name="published" defaultChecked={it.published} /> Live on site</label>
+                    <label className="con-check"><input type="checkbox" name="featured" defaultChecked={it.featured} /> Feature on home</label>
+                    <button className="adm-btn adm-btn-small">Save</button>
+                  </form>
+                  <form action={removeGalleryItem.bind(null, it.id)}><button className="adm-link" style={{ fontSize: "0.78rem" }}>Remove from gallery</button></form>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}

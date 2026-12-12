@@ -1,0 +1,77 @@
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { brand, socialLinks } from "@/config/site";
+import { isIndexable } from "@/lib/indexing";
+import { CURTAIN_GUARD, CurtainIntro } from "@/components/layout/CurtainIntro";
+import { Footer } from "@/components/layout/Footer";
+import { GlassNavigation } from "@/components/layout/GlassNavigation";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import "./globals.css";
+
+// Body and UI: DM Sans. Headlines: Space Grotesk, bold and slightly condensed in spacing, for the stage-show voice (both SIL OFL).
+const body = DM_Sans({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-grotesk", display: "swap" });
+const head = Space_Grotesk({ subsets: ["latin"], variable: "--font-head", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(brand.url),
+  title: { default: `${brand.name}: ${brand.tagline}`, template: `%s · ${brand.name}` },
+  description: brand.description,
+  openGraph: {
+    type: "website",
+    siteName: brand.name,
+    locale: "en_IN",
+    title: brand.name,
+    description: brand.description,
+  },
+  twitter: { card: "summary_large_image" },
+  alternates: { canonical: "/" },
+  robots: isIndexable() ? undefined : { index: false, follow: false },
+};
+
+/** Factual organisation data only: no events, dates, ratings or audience figures. */
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: brand.name,
+  url: brand.url,
+  logo: `${brand.url}/brand/icon-512.png`,
+  description: brand.description,
+  email: brand.contactEmail,
+  sameAs: socialLinks.map((s) => s.href),
+};
+
+export const viewport: Viewport = {
+  themeColor: "#160f1c",
+  colorScheme: "dark light",
+};
+
+/** Runs before first paint: marks JS availability (reveals) and weak devices (cheaper glass). */
+const bootScript = `(function(){try{var d=document.documentElement;d.classList.add('js');
+if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2)d.classList.add('low-gfx');
+}catch(e){}})();`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${body.variable} ${head.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: CURTAIN_GUARD }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c") }} />
+      </head>
+      <body suppressHydrationWarning>
+        <SiteChrome
+          before={
+            <>
+              <CurtainIntro />
+              <a href="#main" className="skip-link">Skip to content</a>
+              <GlassNavigation />
+            </>
+          }
+          after={<Footer />}
+        >
+          {children}
+        </SiteChrome>
+      </body>
+    </html>
+  );
+}
