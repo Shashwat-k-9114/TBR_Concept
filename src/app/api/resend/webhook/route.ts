@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { adminClient } from "@/lib/supa/admin";
-import { serviceConfigured } from "@/lib/supa/config";
+import { dbConfigured, q } from "@/lib/db/sql";
 
 export const runtime = "nodejs";
 
@@ -26,16 +25,13 @@ const STATUS: Record<string, string> = {
 export async function POST(req: Request) {
   const body = await req.text();
   if (!verify(body, req.headers)) return new Response("Invalid signature", { status: 401 });
-  if (!serviceConfigured()) return new Response(null, { status: 204 });
+  if (!dbConfigured()) return new Response(null, { status: 204 });
   const evt = JSON.parse(body) as { type: string; data: { email_id?: string; to?: string[] } };
   const status = STATUS[evt.type];
-  const sb = adminClient();
-  if (status && evt.data.email_id) {
-    // Opens and clicks never downgrade a bounce or complaint.
-    await sb.from("email_log").update({ status }).eq("resend_id", evt.data.email_id).not("status", "in", "(bounced,complained)");
-  }
+  // Opens and clicks never overwrite a bounce or complaint.
+  if (status && evt.data.email_id) await q("update email_log set status = $1 where resend_id = $2 and status not in ('bounced', 'complained')", [status, evt.data.email_id]);
   if ((evt.type === "email.bounced" || evt.type === "email.complained") && evt.data.to?.length) {
-    await sb.from("unsubscribes").upsert(evt.data.to.map((e) => ({ email: e.toLowerCase(), reason: evt.type.replace("email.", "") })));
+    for (const e of evt.data.to) await q("insert into unsubscribes (email, reason) values ($1, $2) on conflict (email) do nothing", [e.toLowerCase(), evt.type.replace("email.", "")]);
   }
   return new Response(null, { status: 204 });
 }

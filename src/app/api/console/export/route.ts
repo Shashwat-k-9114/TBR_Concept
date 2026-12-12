@@ -1,5 +1,5 @@
 import { assertStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 
 const TABLES: Record<string, string> = {
   leads: "ref,kind,stage,title,name,email,phone,product,value_inr,source,next_action,next_action_on,created_at",
@@ -16,18 +16,16 @@ export async function GET(req: Request) {
   const table = url.searchParams.get("table") ?? "";
   const cols = TABLES[table];
   if (!cols) return new Response("Unknown table", { status: 400 });
-  const sb = await serverClient();
-  let q = sb.from(table).select(cols).limit(20000);
   const ev = url.searchParams.get("event");
-  if (table === "registrations" && ev) q = q.eq("event_id", ev);
-  const { data, error } = await q;
-  if (error) return new Response(error.message, { status: 500 });
+  const rows = table === "registrations" && ev && /^[0-9a-f-]{36}$/.test(ev)
+    ? await q(`select ${cols} from registrations where event_id = $1 order by created_at limit 20000`, [ev])
+    : await q(`select ${cols} from ${table} order by created_at desc limit 20000`);
   const head = cols.split(",");
   const cell = (v: unknown) => {
     let s = v === null || v === undefined ? "" : String(v);
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const body = [head.join(","), ...((data ?? []) as unknown as Record<string, unknown>[]).map((r) => head.map((h) => cell(r[h])).join(","))].join("\r\n");
+  const body = [head.join(","), ...rows.map((r) => head.map((h) => cell(r[h])).join(","))].join("\r\n");
   return new Response("﻿" + body, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="tbr-${table}-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
 }

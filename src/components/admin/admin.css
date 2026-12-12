@@ -57,6 +57,7 @@
 .adm-link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 
 .adm input[type="text"], .adm input[type="search"], .adm input[type="password"], .adm input[type="date"], .adm input:not([type]),
+.adm input[type="email"], .adm input[type="url"], .adm input[type="number"], .adm input[type="tel"], .adm input[type="datetime-local"],
 .adm select, .adm textarea {
   width: 100%; background: var(--adm-surface); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.5rem 0.7rem; min-height: 2.5rem;
 }

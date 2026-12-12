@@ -1,8 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { Resend } from "resend";
-import { serviceConfigured } from "@/lib/supa/config";
-import { adminClient } from "@/lib/supa/admin";
+import { dbConfigured, insertMany, q } from "@/lib/db/sql";
 import type { Mail } from "./templates";
 import { siteUrl } from "./layout";
 
@@ -17,7 +16,7 @@ export const teamInbox = () => (process.env.TEAM_EMAILS ?? "").split(",").map((s
 
 /** Signed one-click unsubscribe link, no login needed. */
 export function unsubscribeUrl(email: string) {
-  const sig = createHmac("sha256", process.env.CRON_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "tbr").update(email.toLowerCase()).digest("hex").slice(0, 24);
+  const sig = createHmac("sha256", process.env.AUTH_SECRET ?? process.env.CRON_SECRET ?? "tbr").update(email.toLowerCase()).digest("hex").slice(0, 24);
   return `${siteUrl}/unsubscribe?e=${encodeURIComponent(email)}&s=${sig}`;
 }
 export const verifyUnsubscribe = (email: string, sig: string) => unsubscribeUrl(email).endsWith(`s=${sig}`);
@@ -25,8 +24,9 @@ export const verifyUnsubscribe = (email: string, sig: string) => unsubscribeUrl(
 type SendOpts = { leadId?: string | null; sentBy?: string | null; marketing?: boolean };
 
 async function log(rows: Record<string, unknown>[]) {
-  if (!serviceConfigured() || !rows.length) return;
-  await adminClient().from("email_log").insert(rows);
+  if (!dbConfigured() || !rows.length) return;
+  const keys = ["to_email", "template", "subject", "resend_id", "status", "error", "lead_id", "sent_by"];
+  try { await insertMany("email_log", rows.map((r) => Object.fromEntries(keys.map((k) => [k, r[k] ?? null])))); } catch (e) { console.error("[email] log failed", (e as Error).message); }
 }
 
 /** Sends one email and records it. Never throws: email trouble must not break a form submission. */
@@ -57,9 +57,9 @@ export async function sendMail(to: string | string[], mail: Mail, opts: SendOpts
 export async function sendBatch(items: { to: string; mail: Mail; leadId?: string | null }[], sentBy?: string | null): Promise<{ sent: number; failed: number; skipped: number }> {
   let sent = 0, failed = 0, skipped = 0;
   let unsubscribed = new Set<string>();
-  if (serviceConfigured()) {
-    const { data } = await adminClient().from("unsubscribes").select("email");
-    unsubscribed = new Set((data ?? []).map((r: { email: string }) => r.email.toLowerCase()));
+  if (dbConfigured()) {
+    const rows = await q<{ email: string }>("select email from unsubscribes");
+    unsubscribed = new Set(rows.map((r) => r.email.toLowerCase()));
   }
   const queue = items.filter((i) => (unsubscribed.has(i.to.toLowerCase()) ? (skipped++, false) : true));
   if (!emailConfigured()) return { sent: 0, failed: queue.length, skipped };

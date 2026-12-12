@@ -1,5 +1,7 @@
--- The Believing Room platform: CRM, events, portal, CMS and email log.
--- Run once in the Supabase SQL editor (or `supabase db push`). Safe to re-run: every object uses IF NOT EXISTS / OR REPLACE.
+-- The Believing Room platform: CRM, events, portal, CMS and email log. Plain Postgres (Neon in production).
+-- Run with `npm run db:migrate` (needs DATABASE_URL) or paste into the Neon SQL editor. Safe to re-run.
+-- Access control lives in the application: every console query runs behind a role check, and public pages
+-- only ever select published rows.
 
 create extension if not exists pgcrypto;
 create extension if not exists citext;
@@ -9,59 +11,36 @@ do $$ begin
   create type app_role as enum ('founder', 'team', 'editor', 'candidate', 'college', 'company', 'sponsor', 'delegate', 'member');
 exception when duplicate_object then null; end $$;
 
--- Who may enter the team console. Add a row before that person signs in for the first time.
-create table if not exists team_allowlist (
-  email citext primary key,
-  role app_role not null default 'team' check (role in ('founder', 'team', 'editor')),
-  full_name text,
-  added_at timestamptz not null default now()
-);
-
-create table if not exists profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  email citext not null,
+-- Everyone who has signed in. Team access is simply a role here; FOUNDER_EMAILS bootstraps the first founders.
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  email citext unique not null,
   full_name text,
   role app_role not null default 'member',
-  org_id uuid,
-  created_at timestamptz not null default now()
+  session_version int not null default 1,
+  created_at timestamptz not null default now(),
+  last_login_at timestamptz
 );
 
-create or replace function handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
-declare r app_role; n text;
-begin
-  select role, full_name into r, n from team_allowlist where email = new.email::citext;
-  insert into profiles (id, email, full_name, role)
-  values (new.id, new.email, coalesce(n, new.raw_user_meta_data ->> 'full_name'), coalesce(r, 'member'))
-  on conflict (id) do nothing;
-  return new;
-end $$;
+-- One-time sign-in codes and magic-link tokens, stored only as hashes. Expire after 15 minutes.
+create table if not exists login_codes (
+  id uuid primary key default gen_random_uuid(),
+  email citext not null,
+  code_hash text not null,
+  token_hash text not null unique,
+  next_path text,
+  attempts int not null default 0,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists login_codes_email on login_codes (email, created_at desc);
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
-
--- Allowlist changes take effect on next sign-in too.
-create or replace function sync_team_role() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  update profiles set role = new.role, full_name = coalesce(profiles.full_name, new.full_name) where email = new.email::citext;
-  return new;
-end $$;
-drop trigger if exists on_allowlist_change on team_allowlist;
-create trigger on_allowlist_change after insert or update on team_allowlist for each row execute function sync_team_role();
-
-create or replace function is_team() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and role in ('founder', 'team'));
-$$;
-
-create or replace function is_editor() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and role in ('founder', 'team', 'editor'));
-$$;
-
-create or replace function my_email() returns citext
-language sql stable as $$ select (auth.jwt() ->> 'email')::citext $$;
+-- Simple fixed-window rate limits shared across serverless instances.
+create table if not exists rate_limits (
+  key text primary key,
+  window_start timestamptz not null,
+  hits int not null
+);
 
 -- ---------------------------------------------------------------- CRM
 do $$ begin create type org_kind as enum ('college', 'company', 'sponsor', 'media', 'government', 'association', 'expert', 'other');
@@ -80,7 +59,7 @@ create table if not exists organisations (
   segment text,
   priority text,
   notes text,
-  owner_id uuid references profiles (id) on delete set null,
+  owner_id uuid references users (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -116,7 +95,7 @@ create table if not exists leads (
   value_inr numeric(12, 2) not null default 0,
   source text not null default 'manual',
   payload jsonb not null default '{}'::jsonb,
-  owner_id uuid references profiles (id) on delete set null,
+  owner_id uuid references users (id) on delete set null,
   next_action text,
   next_action_on date,
   lost_reason text,
@@ -135,7 +114,7 @@ create table if not exists activities (
   body text not null,
   due_on date,
   done boolean not null default false,
-  actor_id uuid references profiles (id) on delete set null,
+  actor_id uuid references users (id) on delete set null,
   created_at timestamptz not null default now()
 );
 create index if not exists activities_lead on activities (lead_id, created_at desc);
@@ -301,7 +280,7 @@ create table if not exists email_log (
   status text not null default 'queued',
   lead_id uuid references leads (id) on delete set null,
   error text,
-  sent_by uuid references profiles (id) on delete set null,
+  sent_by uuid references users (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -316,7 +295,7 @@ create table if not exists unsubscribes (
 -- ---------------------------------------------------------------- CMS
 create table if not exists media (
   id uuid primary key default gen_random_uuid(),
-  path text not null,            -- base path inside the "media" bucket, without size suffix
+  path text not null,            -- storage key prefix, without size suffix
   alt text not null default '',
   width int not null,
   height int not null,
@@ -325,7 +304,7 @@ create table if not exists media (
   bytes_original int,
   bytes_stored int,
   credit text,
-  created_by uuid references profiles (id) on delete set null,
+  created_by uuid references users (id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -412,52 +391,6 @@ do $$ declare t text; begin
     execute format('drop trigger if exists touch on %I; create trigger touch before update on %I for each row execute function touch_updated_at();', t, t);
   end loop;
 end $$;
-
--- ---------------------------------------------------------------- row-level security
-do $$ declare t text; begin
-  foreach t in array array['team_allowlist', 'profiles', 'organisations', 'contacts', 'leads', 'activities', 'events', 'registrations', 'agenda_items',
-    'meetings', 'ledger_items', 'sponsor_tiers', 'sponsorships', 'invoices', 'applications', 'email_log', 'unsubscribes', 'media',
-    'gallery_items', 'posts', 'social_items', 'partners', 'faqs', 'site_settings'] loop
-    execute format('alter table %I enable row level security;', t);
-    execute format('drop policy if exists team_all on %I;', t);
-    execute format('create policy team_all on %I for all to authenticated using (is_team()) with check (is_team());', t);
-  end loop;
-end $$;
-
--- Editors (social-media interns) manage content only.
-do $$ declare t text; begin
-  foreach t in array array['media', 'gallery_items', 'posts', 'social_items', 'partners', 'faqs', 'site_settings'] loop
-    execute format('drop policy if exists editor_all on %I;', t);
-    execute format('create policy editor_all on %I for all to authenticated using (is_editor()) with check (is_editor());', t);
-  end loop;
-end $$;
-
--- Public reads (anon and signed-in).
-drop policy if exists public_read on media;          create policy public_read on media for select using (true);
-drop policy if exists public_read on gallery_items;  create policy public_read on gallery_items for select using (published and consent_ok);
-drop policy if exists public_read on posts;          create policy public_read on posts for select using (status = 'published' and published_at <= now());
-drop policy if exists public_read on social_items;   create policy public_read on social_items for select using (published);
-drop policy if exists public_read on partners;       create policy public_read on partners for select using (published);
-drop policy if exists public_read on faqs;           create policy public_read on faqs for select using (published);
-drop policy if exists public_read on site_settings;  create policy public_read on site_settings for select using (true);
-drop policy if exists public_read on events;         create policy public_read on events for select using (is_public);
-drop policy if exists public_read on agenda_items;   create policy public_read on agenda_items for select using (exists (select 1 from events e where e.id = event_id and e.is_public));
-drop policy if exists public_read on ledger_items;   create policy public_read on ledger_items for select using (is_public);
-drop policy if exists public_read on sponsor_tiers;  create policy public_read on sponsor_tiers for select using (true);
-
--- Portal: people see their own records, matched on their verified sign-in email.
-drop policy if exists own_profile on profiles;       create policy own_profile on profiles for select to authenticated using (id = auth.uid());
-drop policy if exists own_regs on registrations;     create policy own_regs on registrations for select to authenticated using (email = my_email());
-drop policy if exists own_apps on applications;      create policy own_apps on applications for select to authenticated using (email = my_email());
-drop policy if exists own_meetings on meetings;      create policy own_meetings on meetings for select to authenticated
-  using (exists (select 1 from registrations r where r.id = requester_id and r.email = my_email()));
-
--- ---------------------------------------------------------------- storage
-insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do nothing;
-drop policy if exists media_public_read on storage.objects;
-create policy media_public_read on storage.objects for select using (bucket_id = 'media');
-drop policy if exists media_editor_write on storage.objects;
-create policy media_editor_write on storage.objects for all to authenticated using (bucket_id = 'media' and is_editor()) with check (bucket_id = 'media' and is_editor());
 
 -- ---------------------------------------------------------------- seed: the events and the sponsorship rate card
 insert into events (slug, title, kind, status, starts_at, ends_at, venue, city, capacity, summary, is_public, requires_approval) values

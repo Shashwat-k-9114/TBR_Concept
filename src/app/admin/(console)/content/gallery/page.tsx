@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { removeGalleryItem, updateGalleryItem } from "@/lib/actions/cms";
 import { nearest, type Media } from "@/lib/media";
 import { Empty, Head, Pill } from "@/components/console/ui";
@@ -10,12 +10,11 @@ export const dynamic = "force-dynamic";
 export default async function GalleryAdmin({ searchParams }: { searchParams: Promise<{ album?: string }> }) {
   await requireStaff("editor");
   const { album } = await searchParams;
-  const sb = await serverClient();
-  let q = sb.from("gallery_items").select("*, media(*)").order("sort");
-  if (album) q = q.eq("album", album);
-  const { data } = await q;
-  const items = data ?? [];
-  const albums = [...new Set(items.map((i) => i.album))];
+  const items = await q<{ id: string; caption: string | null; album: string; consent_ok: boolean; published: boolean; featured: boolean; sort: number; media: Media }>(
+    `select g.id, g.caption, g.album, g.consent_ok, g.published, g.featured, g.sort, json_build_object('id', m.id, 'alt', m.alt, 'width', m.width, 'height', m.height, 'variants', m.variants, 'placeholder', m.placeholder) as media
+     from gallery_items g join media m on m.id = g.media_id where ($1::text is null or g.album = $1) order by g.sort, g.created_at`, [album || null]);
+  const allAlbums = await q<{ album: string }>("select distinct album from gallery_items order by album");
+  const albums = allAlbums.map((a) => a.album);
   return (
     <>
       <Head title="Gallery" lede="Photos for the website gallery and the home page. A photo can only go live once you confirm everyone recognisable in it consented to publication." />
@@ -28,7 +27,7 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
       {items.length === 0 ? <Empty title="No photos yet">Upload the Season 01 photos above. They stay hidden until you publish them.</Empty> : (
         <div className="con-media-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))" }}>
           {items.map((it) => {
-            const m = it.media as Media;
+            const m = it.media;
             return (
               <figure key={it.id} className="con-media" style={{ margin: 0 }}>
                 <img src={nearest(m, 480)} alt={m.alt} loading="lazy" style={{ backgroundImage: m.placeholder ? `url(${m.placeholder})` : undefined }} />

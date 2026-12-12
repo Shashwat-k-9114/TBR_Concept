@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { deleteFaq, saveFaq } from "@/lib/actions/cms";
 import { Field, Head } from "@/components/console/ui";
 
@@ -7,14 +7,13 @@ export const dynamic = "force-dynamic";
 
 export default async function FaqAdmin() {
   await requireStaff("editor");
-  const sb = await serverClient();
-  const { data } = await sb.from("faqs").select("*").order("topic").order("sort");
+  const data = await q<{ id: string; topic: string; question: string; answer: string; published: boolean; sort: number }>("select * from faqs order by topic, sort");
   return (
     <>
       <Head title="FAQs" lede="Questions here are added to the FAQ page and its FAQPage structured data, after the built-in ones. Write answers as complete sentences: answer engines quote them directly." />
       <div className="con-split">
         <div className="con-grid">
-          {(data ?? []).map((q) => (
+          {data.map((q) => (
             <form key={q.id} action={saveFaq.bind(null, q.id)} className="con-card con-form">
               <div className="con-form-row"><Field label="Topic"><input name="topic" defaultValue={q.topic} /></Field><Field label="Order"><input name="sort" type="number" defaultValue={q.sort} /></Field></div>
               <Field label="Question"><input name="question" defaultValue={q.question} required /></Field>

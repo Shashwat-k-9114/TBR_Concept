@@ -52,3 +52,4 @@ private/prospectus/*.pdf
 /tbr-verify/private/
 /tbr-verify/out/
 /tbr-verify/candidates.csv
+public/uploads

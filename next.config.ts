@@ -1,10 +1,10 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-/** Supabase project origin (storage images, auth, realtime). Empty until configured. */
 /** Only the production deployment is indexed; previews (VERCEL_ENV=preview) send noindex on every response, the static 3D home included. */
 const INDEXABLE = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production";
-const SUPABASE = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
+/** CMS images are served from Vercel Blob. */
+const BLOB = "https://*.public.blob.vercel-storage.com";
 
 const csp = [
   "default-src 'self'",
@@ -12,10 +12,10 @@ const csp = [
   // 'wasm-unsafe-eval' lets the 3D home's meshopt decoder (WebAssembly) run; it does not allow JavaScript eval.
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${isProd ? "" : "'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://i.ytimg.com ${SUPABASE}`,
+  `img-src 'self' data: blob: https://i.ytimg.com ${BLOB}`,
   "font-src 'self' data:",
   "frame-src https://www.youtube-nocookie.com https://www.instagram.com",
-  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}${isProd ? "" : " ws: wss:"}`,
+  `connect-src 'self'${isProd ? "" : " ws: wss:"}`,
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

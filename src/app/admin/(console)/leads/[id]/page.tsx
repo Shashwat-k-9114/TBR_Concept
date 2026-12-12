@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { one, q } from "@/lib/db/sql";
 import { addActivity, completeTask, deleteLead, emailLead, updateLead } from "@/lib/actions/crm";
-import { LEAD_KINDS, STAGES, STAGE_LABEL, type Stage } from "@/lib/db/constants";
+import { LEAD_KINDS, STAGES, STAGE_LABEL } from "@/lib/db/constants";
 import { Field, Head, Pill, inr, when } from "@/components/console/ui";
 
 export const dynamic = "force-dynamic";
@@ -12,31 +12,31 @@ export const dynamic = "force-dynamic";
 export default async function LeadDetail({ params }: { params: Promise<{ id: string }> }) {
   await requireStaff();
   const { id } = await params;
-  const sb = await serverClient();
-  const [{ data: l }, { data: acts }, { data: orgs }, { data: mails }] = await Promise.all([
-    sb.from("leads").select("*").eq("id", id).maybeSingle(),
-    sb.from("activities").select("*").eq("lead_id", id).order("created_at", { ascending: false }),
-    sb.from("organisations").select("id,name").order("name").limit(1000),
-    sb.from("email_log").select("subject,status,created_at,template").eq("lead_id", id).order("created_at", { ascending: false }).limit(20),
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const [l, acts, orgs, mails] = await Promise.all([
+    one<Record<string, string | null> & { payload: Record<string, unknown> | null; value_inr: string }>("select * from leads where id = $1", [id]),
+    q<{ id: string; kind: string; body: string; due_on: string | null; done: boolean; created_at: string }>("select id, kind, body, due_on, done, created_at from activities where lead_id = $1 order by created_at desc", [id]),
+    q<{ id: string; name: string }>("select id, name from organisations order by name limit 2000"),
+    q<{ subject: string; status: string; created_at: string }>("select subject, status, created_at from email_log where lead_id = $1 order by created_at desc limit 20", [id]),
   ]);
   if (!l) notFound();
   const payload = Object.entries((l.payload as Record<string, unknown>) ?? {}).filter(([, v]) => v !== null && v !== "" && v !== undefined);
 
   return (
     <>
-      <Head eyebrow={`${l.kind}${l.ref ? ` · ${l.ref}` : ""}`} title={l.title} lede={[l.name, l.email, l.phone].filter(Boolean).join(" · ")}
-        actions={<><Pill v={l.stage as Stage} /><b style={{ alignSelf: "center" }}>{inr(l.value_inr)}</b></>} />
+      <Head eyebrow={`${l.kind}${l.ref ? ` · ${l.ref}` : ""}`} title={l.title ?? "Lead"} lede={[l.name, l.email, l.phone].filter(Boolean).join(" · ")}
+        actions={<><Pill v={l.stage!} /><b style={{ alignSelf: "center" }}>{inr(l.value_inr)}</b></>} />
       <div className="con-split">
         <div className="con-grid">
           <form action={updateLead.bind(null, id)} className="con-card con-form">
             <h2>Details</h2>
-            <Field label="Title"><input name="title" defaultValue={l.title} required /></Field>
+            <Field label="Title"><input name="title" defaultValue={l.title ?? ""} required /></Field>
             <div className="con-form-row">
-              <Field label="Stage"><select name="stage" defaultValue={l.stage}>{STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}</select></Field>
-              <Field label="Type"><select name="kind" defaultValue={l.kind}>{LEAD_KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field>
+              <Field label="Stage"><select name="stage" defaultValue={l.stage ?? "new"}>{STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}</select></Field>
+              <Field label="Type"><select name="kind" defaultValue={l.kind ?? "sponsor"}>{LEAD_KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field>
               <Field label="Value (₹)"><input name="value_inr" defaultValue={String(l.value_inr)} inputMode="numeric" /></Field>
             </div>
-            <Field label="Organisation"><select name="org_id" defaultValue={l.org_id ?? ""}><option value="">–</option>{(orgs ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Field>
+            <Field label="Organisation"><select name="org_id" defaultValue={l.org_id ?? ""}><option value="">–</option>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Field>
             <div className="con-form-row">
               <Field label="Contact"><input name="name" defaultValue={l.name ?? ""} /></Field>
               <Field label="Email"><input name="email" type="email" defaultValue={l.email ?? ""} /></Field>
@@ -83,7 +83,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           </form>
           <section className="con-card">
             <h2>Timeline</h2>
-            <ul className="con-timeline">{(acts ?? []).map((a) => (
+            <ul className="con-timeline">{acts.map((a) => (
               <li key={a.id} data-kind={a.kind}>
                 <time>{when(a.created_at, true)} · {a.kind}{a.due_on ? ` · due ${when(a.due_on)}` : ""}</time>
                 <span style={{ textDecoration: a.done ? "line-through" : undefined }}>{a.body}</span>
@@ -91,7 +91,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               </li>
             ))}</ul>
           </section>
-          {(mails ?? []).length > 0 && <section className="con-card"><h2>Emails</h2><ul className="con-timeline">{mails!.map((m, i) => <li key={i}><time>{when(m.created_at, true)}</time>{m.subject} <Pill v={m.status} /></li>)}</ul></section>}
+          {mails.length > 0 && <section className="con-card"><h2>Emails</h2><ul className="con-timeline">{mails.map((m, i) => <li key={i}><time>{when(m.created_at, true)}</time>{m.subject} <Pill v={m.status} /></li>)}</ul></section>}
           <form action={deleteLead.bind(null, id)} className="con-card"><button className="adm-btn adm-btn-danger" type="submit">Delete lead</button> <Link href="/admin/leads" className="adm-link">Back to leads</Link></form>
         </div>
       </div>

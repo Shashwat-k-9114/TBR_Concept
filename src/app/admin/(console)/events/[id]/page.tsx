@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { like, one, q } from "@/lib/db/sql";
 import { addAgenda, addLedger, addRegistrationByHand, deleteAgenda, setRegistrations, updateEvent, updateLedger } from "@/lib/actions/events";
 import { REG_KINDS, REG_STATUSES } from "@/lib/db/constants";
 import { Field, Head, Kpi, Pill, Tabs, when } from "@/components/console/ui";
@@ -12,12 +12,11 @@ const local = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() +
 export default async function EventAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; status?: string; q?: string }> }) {
   await requireStaff();
   const { id } = await params;
-  const { tab = "registrations", status, q } = await searchParams;
-  const sb = await serverClient();
-  const { data: e } = await sb.from("events").select("*").eq("id", id).maybeSingle();
+  const { tab = "registrations", status, q: search } = await searchParams;
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const e = await one<{ id: string; slug: string; title: string; kind: string; status: string; starts_at: string | null; ends_at: string | null; venue: string | null; city: string | null; capacity: number | null; summary: string | null; description_md: string | null; is_public: boolean; requires_approval: boolean }>("select * from events where id = $1", [id]);
   if (!e) notFound();
-  const { data: all } = await sb.from("registrations").select("status,kind").eq("event_id", id);
-  const R = all ?? [];
+  const R = await q<{ status: string }>("select status from registrations where event_id = $1", [id]);
   const base = `/admin/events/${id}`;
 
   return (
@@ -35,7 +34,7 @@ export default async function EventAdmin({ params, searchParams }: { params: Pro
         { href: `${base}?tab=registrations`, label: "Registrations" }, { href: `${base}?tab=agenda`, label: "Agenda" },
         { href: `${base}?tab=ledger`, label: "Problem Ledger" }, { href: `${base}?tab=settings`, label: "Settings" },
       ]} />
-      {tab === "registrations" && <Registrations id={id} status={status} q={q} />}
+      {tab === "registrations" && <Registrations id={id} status={status} search={search} />}
       {tab === "agenda" && <Agenda id={id} />}
       {tab === "ledger" && <Ledger id={id} />}
       {tab === "settings" && (
@@ -59,18 +58,16 @@ export default async function EventAdmin({ params, searchParams }: { params: Pro
   );
 }
 
-async function Registrations({ id, status, q }: { id: string; status?: string; q?: string }) {
-  const sb = await serverClient();
-  let query = sb.from("registrations").select("id,ref,kind,status,full_name,email,org_name,designation,created_at,checked_in_at").eq("event_id", id).order("created_at", { ascending: false }).limit(2000);
-  if (status) query = query.eq("status", status);
-  if (q) { const t = q.replace(/[%,()]/g, ""); query = query.or(`full_name.ilike.%${t}%,email.ilike.%${t}%,org_name.ilike.%${t}%`); }
-  const { data } = await query;
-  const rows = data ?? [];
+async function Registrations({ id, status, search }: { id: string; status?: string; search?: string }) {
+  const rows = await q<{ id: string; ref: string; kind: string; status: string; full_name: string; email: string; org_name: string | null; designation: string | null; created_at: string }>(
+    `select id, ref, kind, status, full_name, email, org_name, designation, created_at from registrations
+     where event_id = $1 and ($2::text is null or status = $2) and ($3::text is null or full_name ilike $3 or email ilike $3 or org_name ilike $3)
+     order by created_at desc limit 2000`, [id, status || null, search ? like(search) : null]);
   return (
     <>
       <form className="con-filters" method="get">
         <input type="hidden" name="tab" value="registrations" />
-        <input type="search" name="q" defaultValue={q} placeholder="Name, email, organisation" aria-label="Search" />
+        <input type="search" name="q" defaultValue={search} placeholder="Name, email, organisation" aria-label="Search" />
         <select name="status" defaultValue={status ?? ""} aria-label="Status"><option value="">All</option>{REG_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
         <button className="adm-btn">Filter</button><span className="adm-spacer" />
         <a className="adm-btn" href={`/api/console/export?table=registrations&event=${id}`}>Export CSV</a>
@@ -103,13 +100,12 @@ async function Registrations({ id, status, q }: { id: string; status?: string; q
 }
 
 async function Agenda({ id }: { id: string }) {
-  const sb = await serverClient();
-  const { data } = await sb.from("agenda_items").select("*").eq("event_id", id).order("starts_at");
+  const data = await q<{ id: string; starts_at: string; title: string; speakers: string | null; room: string | null }>("select id, starts_at, title, speakers, room from agenda_items where event_id = $1 order by starts_at, sort", [id]);
   return (
     <div className="con-split">
       <div className="con-table-wrap"><table className="con-table">
         <thead><tr><th>Time</th><th>Session</th><th className="adm-hide-sm">Room</th><th /></tr></thead>
-        <tbody>{(data ?? []).map((a) => (
+        <tbody>{data.map((a) => (
           <tr key={a.id}><td className="adm-nowrap">{new Date(a.starts_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" })}</td>
             <td><b>{a.title}</b><br /><small className="adm-muted">{a.speakers}</small></td><td className="adm-hide-sm">{a.room}</td>
             <td><form action={deleteAgenda.bind(null, id, a.id)}><button className="adm-btn adm-btn-small adm-btn-danger">Remove</button></form></td></tr>
@@ -128,13 +124,12 @@ async function Agenda({ id }: { id: string }) {
 }
 
 async function Ledger({ id }: { id: string }) {
-  const sb = await serverClient();
-  const { data } = await sb.from("ledger_items").select("*").eq("event_id", id).order("code");
+  const data = await q<{ id: string; code: string; problem: string; status: string; raised_by: string | null; table_no: number | null; owner_org: string | null; next_step: string | null; due_on: string | null; is_public: boolean }>("select * from ledger_items where event_id = $1 order by code", [id]);
   return (
     <>
       <p className="con-note" style={{ marginBottom: 14 }}>Every problem raised in the room gets a code, an owner and a next step. Tick “public” to show it on the event page after the event.</p>
       <div className="con-grid">
-        {(data ?? []).map((l) => (
+        {data.map((l) => (
           <form key={l.id} action={updateLedger.bind(null, id, l.id)} className="con-card con-form">
             <div className="con-card-head"><h3>{l.code} · {l.problem}</h3><Pill v={l.status} /></div>
             <small className="adm-muted">Raised by {l.raised_by ?? "–"}{l.table_no ? ` · table ${l.table_no}` : ""}</small>

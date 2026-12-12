@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireSignedIn } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { Empty, Pill, when } from "@/components/console/ui";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +16,10 @@ const APP_COPY: Record<string, string> = {
 
 export default async function Portal() {
   const me = await requireSignedIn();
-  const sb = await serverClient();
-  const [{ data: apps }, { data: regs }] = await Promise.all([
-    sb.from("applications").select("ref,season,status,created_at,college").order("created_at", { ascending: false }),
-    sb.from("registrations").select("ref,status,kind,ticket_code,events(title,starts_at,venue,city,slug)").order("created_at", { ascending: false }),
+  const [apps, regs] = await Promise.all([
+    q<{ ref: string; season: string; status: string; created_at: string; college: string | null }>("select ref, season, status, created_at, college from applications where email = $1 order by created_at desc", [me.email]),
+    q<{ ref: string; status: string; kind: string; ticket_code: string; title: string; starts_at: string | null; venue: string | null; city: string | null; slug: string }>(
+      "select r.ref, r.status, r.kind, r.ticket_code, e.title, e.starts_at, e.venue, e.city, e.slug from registrations r join events e on e.id = r.event_id where r.email = $1 order by r.created_at desc", [me.email]),
   ]);
   return (
     <div style={{ maxWidth: 860, margin: "0 auto", padding: "2rem 1.1rem 4rem" }}>
@@ -29,8 +29,8 @@ export default async function Portal() {
       </header>
       <section className="con-card" style={{ marginBottom: 16 }}>
         <h2>Tickets</h2>
-        {(regs ?? []).length === 0 ? <p className="adm-muted">No event registrations under this email.</p> : regs!.map((r) => {
-          const ev = r.events as unknown as { title: string; starts_at: string | null; venue: string | null; city: string | null; slug: string };
+        {regs.length === 0 ? <p className="adm-muted">No event registrations under this email.</p> : regs.map((r) => {
+          const ev = r;
           return (
             <div key={r.ref} style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--line)" }}>
               {(r.status === "approved" || r.status === "checked_in") && <img src={`/api/ticket/${r.ticket_code}/qr`} width={84} height={84} alt="" style={{ borderRadius: 8 }} />}
@@ -42,7 +42,7 @@ export default async function Portal() {
       </section>
       <section className="con-card">
         <h2>Applications</h2>
-        {(apps ?? []).length === 0 ? <Empty title="No applications under this email"><Link href="/register/candidate">Apply to pitch →</Link></Empty> : apps!.map((a) => (
+        {apps.length === 0 ? <Empty title="No applications under this email"><Link href="/register/candidate">Apply to pitch →</Link></Empty> : apps.map((a) => (
           <div key={a.ref} style={{ padding: "12px 0", borderTop: "1px solid var(--line)" }}>
             <b>{a.season} · {a.ref}</b> <Pill v={a.status} /><br /><small className="adm-muted">Applied {when(a.created_at)} · {a.college}</small>
             <p style={{ marginTop: 6 }}>{APP_COPY[a.status]}</p>

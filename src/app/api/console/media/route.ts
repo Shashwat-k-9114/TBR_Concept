@@ -1,8 +1,8 @@
 import sharp, { type Metadata, type Sharp } from "sharp";
 import { randomUUID } from "node:crypto";
 import { assertStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
-import { SUPABASE_URL } from "@/lib/supa/config";
+import { insert, jsonb } from "@/lib/db/sql";
+import { putFile, storageConfigured } from "@/lib/storage";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -25,6 +25,7 @@ export async function POST(req: Request) {
   if (file.size > MAX_BYTES) return Response.json({ error: "File too large after compression (max 4.4 MB)." }, { status: 413 });
   if (file.type && !TYPES.includes(file.type)) return Response.json({ error: `Unsupported type ${file.type}` }, { status: 415 });
 
+  if (!storageConfigured()) return Response.json({ error: "Image storage isn't connected yet (BLOB_READ_WRITE_TOKEN)." }, { status: 503 });
   const input = Buffer.from(await file.arrayBuffer());
   let base: Sharp;
   let meta: Metadata;
@@ -39,11 +40,9 @@ export async function POST(req: Request) {
   const H = (oriented ? meta.width : meta.height) ?? 0;
   if (!W || !H) return Response.json({ error: "Couldn't read the image size." }, { status: 422 });
 
-  const sb = await serverClient();
   const d = new Date();
   const dir = `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}`;
   const widths = [...new Set([...WIDTHS.filter((w) => w < W), Math.min(W, 2400)])].sort((a, b) => a - b);
-  const pub = (p: string) => `${SUPABASE_URL}/storage/v1/object/public/media/${p}`;
   let stored = 0;
 
   try {
@@ -53,21 +52,16 @@ export async function POST(req: Request) {
         resized.clone().avif({ quality: 62, effort: 4, chromaSubsampling: "4:2:0" }).toBuffer(),
         resized.clone().webp({ quality: 84, effort: 5, smartSubsample: true }).toBuffer(),
       ]);
-      const up = async (name: string, buf: Buffer, type: string) => {
-        const { error } = await sb.storage.from("media").upload(`${dir}/${name}`, buf, { contentType: type, cacheControl: "31536000", upsert: false });
-        if (error) throw new Error(error.message);
-        stored += buf.length;
-      };
-      await Promise.all([up(`w${w}.avif`, avif, "image/avif"), up(`w${w}.webp`, webp, "image/webp")]);
-      return { w, avif: pub(`${dir}/w${w}.avif`), webp: pub(`${dir}/w${w}.webp`) };
+      const [avifUrl, webpUrl] = await Promise.all([putFile(`${dir}/w${w}.avif`, avif, "image/avif"), putFile(`${dir}/w${w}.webp`, webp, "image/webp")]);
+      stored += avif.length + webp.length;
+      return { w, avif: avifUrl, webp: webpUrl };
     }));
     const tiny = await base.clone().resize({ width: 20 }).webp({ quality: 40 }).toBuffer();
     const alt = String(form?.get("alt") ?? "").slice(0, 300);
-    const { data, error } = await sb.from("media").insert({
-      path: dir, alt, width: Math.min(W, 2400), height: Math.round((Math.min(W, 2400) / W) * H), variants, placeholder: `data:image/webp;base64,${tiny.toString("base64")}`,
+    const data = await insert("media", {
+      path: dir, alt, width: Math.min(W, 2400), height: Math.round((Math.min(W, 2400) / W) * H), variants: jsonb(variants), placeholder: `data:image/webp;base64,${tiny.toString("base64")}`,
       bytes_original: file.size, bytes_stored: stored, credit: String(form?.get("credit") ?? "") || null, created_by: me.id,
-    }).select("*").single();
-    if (error) throw new Error(error.message);
+    });
     return Response.json({ media: data, saved: Math.max(0, 1 - stored / 2 / file.size) });
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 500 });

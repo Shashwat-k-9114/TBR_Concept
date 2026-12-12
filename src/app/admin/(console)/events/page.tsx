@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { createEvent } from "@/lib/actions/events";
 import { Field, Head, Pill, when } from "@/components/console/ui";
 
@@ -8,18 +8,18 @@ export const dynamic = "force-dynamic";
 
 export default async function Events() {
   await requireStaff();
-  const sb = await serverClient();
-  const { data } = await sb.from("events").select("id,slug,title,kind,status,starts_at,venue,capacity,is_public,registrations(count)").order("starts_at", { ascending: false });
+  const data = await q<{ id: string; slug: string; title: string; kind: string; status: string; starts_at: string | null; capacity: number | null; is_public: boolean; regs: number }>(
+    "select e.id, e.slug, e.title, e.kind, e.status, e.starts_at, e.capacity, e.is_public, (select count(*)::int from registrations r where r.event_id = e.id) as regs from events e order by e.starts_at desc nulls first");
   return (
     <>
       <Head title="Events" lede="Shows, summits and roundtables: public pages, registration with approval, QR tickets, agenda, check-in and the Problem Ledger." />
       <div className="con-split">
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th>Event</th><th>Status</th><th>Date</th><th className="con-num">Registered</th></tr></thead>
-          <tbody>{(data ?? []).map((e) => (
+          <tbody>{data.map((e) => (
             <tr key={e.id}><td><Link href={`/admin/events/${e.id}`}>{e.title}</Link><br /><small className="adm-muted">/events/{e.slug} · {e.kind}{e.is_public ? "" : " · hidden"}</small></td>
               <td><Pill v={e.status} /></td><td className="adm-nowrap">{when(e.starts_at)}</td>
-              <td className="con-num">{(e.registrations as unknown as { count: number }[])[0]?.count ?? 0}{e.capacity ? ` / ${e.capacity}` : ""}</td></tr>
+              <td className="con-num">{e.regs}{e.capacity ? ` / ${e.capacity}` : ""}</td></tr>
           ))}</tbody>
         </table></div>
         <form action={createEvent} className="con-card con-form">

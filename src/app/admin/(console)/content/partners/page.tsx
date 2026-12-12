@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { deletePartner, savePartner } from "@/lib/actions/cms";
 import { nearest, type Media } from "@/lib/media";
 import { Field, Head } from "@/components/console/ui";
@@ -10,17 +10,17 @@ const KINDS = ["recruiter", "sponsor", "college", "media", "community"];
 
 export default async function PartnersAdmin() {
   await requireStaff("editor");
-  const sb = await serverClient();
-  const { data } = await sb.from("partners").select("*, logo:media!partners_logo_id_fkey(*)").order("kind").order("sort");
+  const data = await q<{ id: string; name: string; kind: string; url: string | null; season: string | null; published: boolean; sort: number; logo_id: string | null; logo: Media | null }>(
+    `select p.*, case when m.id is null then null else json_build_object('id', m.id, 'alt', m.alt, 'width', m.width, 'height', m.height, 'variants', m.variants, 'placeholder', m.placeholder) end as logo from partners p left join media m on m.id = p.logo_id order by p.kind, p.sort`);
   return (
     <>
       <Head title="Partners" lede="Recruiters, sponsors, colleges and media partners shown on the site. Only add an organisation once it has agreed to be named." />
       <div className="con-split">
         <div className="con-grid">
-          {(data ?? []).map((p) => (
+          {data.map((p) => (
             <form key={p.id} action={savePartner.bind(null, p.id)} className="con-card con-form">
               <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                {p.logo && <img src={nearest(p.logo as Media, 480)} alt="" width={64} style={{ background: "#fff", borderRadius: 8, padding: 4 }} />}
+                {p.logo && <img src={nearest(p.logo, 480)} alt="" width={64} style={{ background: "#fff", borderRadius: 8, padding: 4 }} />}
                 <b>{p.name}</b>
               </div>
               <div className="con-form-row">

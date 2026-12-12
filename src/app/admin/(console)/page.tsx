@@ -1,55 +1,55 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { one, q } from "@/lib/db/sql";
 import { GATE2, OPEN_STAGES, STAGE_LABEL, STAGE_WEIGHT, type Stage } from "@/lib/db/constants";
-import { daysUntil, withinDays } from "@/lib/time";
+import { daysUntil } from "@/lib/time";
 import { Bar, Head, Kpi, Pill, ago, inr, lakh, when } from "@/components/console/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
   const me = await requireStaff();
-  const sb = await serverClient();
-  const today = new Date().toISOString().slice(0, 10);
-  const [leads, apps, regs, spons, due, recent, gate] = await Promise.all([
-    sb.from("leads").select("id,stage,value_inr,kind,created_at"),
-    sb.from("applications").select("status"),
-    sb.from("registrations").select("status,event_id"),
-    sb.from("sponsorships").select("status,amount_inr,cleared_inr"),
-    sb.from("leads").select("id,title,next_action,next_action_on,stage").lte("next_action_on", today).not("stage", "in", "(won,lost)").order("next_action_on").limit(8),
-    sb.from("activities").select("id,body,kind,created_at,lead_id").order("created_at", { ascending: false }).limit(10),
-    sb.from("site_settings").select("value").eq("key", "gate2").maybeSingle(),
+  const [byStage, totals, apps, regs, money, due, recent, gate] = await Promise.all([
+    q<{ stage: Stage; n: number; v: string }>("select stage, count(*)::int as n, coalesce(sum(value_inr), 0) as v from leads group by stage"),
+    one<{ week: number }>("select count(*)::int as week from leads where created_at > now() - interval '7 days'"),
+    q<{ status: string; n: number }>("select status, count(*)::int as n from applications group by status"),
+    q<{ status: string; n: number }>("select status, count(*)::int as n from registrations group by status"),
+    one<{ signed: string; cleared: string; lead_signed: string }>(
+      `select coalesce((select sum(amount_inr) from sponsorships where status in ('signed', 'advance_cleared', 'paid')), 0) as signed,
+              coalesce((select sum(cleared_inr) from sponsorships where status <> 'cancelled'), 0) as cleared,
+              coalesce((select sum(value_inr) from leads where kind = 'sponsor' and stage in ('signed', 'cleared', 'won')
+                         and not exists (select 1 from sponsorships s where s.lead_id = leads.id)), 0) as lead_signed`),
+    q<{ id: string; title: string; next_action: string | null; next_action_on: string }>("select id, title, next_action, next_action_on from leads where next_action_on <= current_date and stage not in ('won', 'lost') order by next_action_on limit 8"),
+    q<{ id: string; body: string; kind: string; created_at: string; lead_id: string | null }>("select id, body, kind, created_at, lead_id from activities order by created_at desc limit 10"),
+    one<{ value: Partial<typeof GATE2> }>("select value from site_settings where key = 'gate2'"),
   ]);
-  const g = { ...GATE2, ...((gate.data?.value as object) ?? {}) };
-  const L = leads.data ?? [];
-  const open = L.filter((l) => OPEN_STAGES.includes(l.stage as Stage));
-  const weighted = open.reduce((a, l) => a + Number(l.value_inr) * STAGE_WEIGHT[l.stage as Stage], 0);
-  const signed = (spons.data ?? []).filter((s) => ["signed", "advance_cleared", "paid"].includes(s.status)).reduce((a, s) => a + Number(s.amount_inr), 0)
-    + L.filter((l) => l.kind === "sponsor" && ["signed", "cleared", "won"].includes(l.stage)).reduce((a, l) => a + Number(l.value_inr), 0);
-  const cleared = (spons.data ?? []).reduce((a, s) => a + Number(s.cleared_inr), 0);
+  const g = { ...GATE2, ...(gate?.value ?? {}) };
+  const stageRow = (s: Stage) => byStage.find((r) => r.stage === s) ?? { n: 0, v: "0" };
+  const openN = OPEN_STAGES.reduce((a, s) => a + stageRow(s).n, 0);
+  const openV = OPEN_STAGES.reduce((a, s) => a + Number(stageRow(s).v), 0);
+  const weighted = OPEN_STAGES.reduce((a, s) => a + Number(stageRow(s).v) * STAGE_WEIGHT[s], 0);
+  const signed = Number(money?.signed ?? 0) + Number(money?.lead_signed ?? 0);
+  const cleared = Number(money?.cleared ?? 0);
   const daysToGate = daysUntil(g.date);
-  const byStage = OPEN_STAGES.map((s) => ({ s, n: open.filter((l) => l.stage === s).length, v: open.filter((l) => l.stage === s).reduce((a, l) => a + Number(l.value_inr), 0) }));
-  const A = apps.data ?? [];
-  const R = regs.data ?? [];
-  const week = L.filter((l) => withinDays(l.created_at, 7)).length;
+  const count = (rows: { status: string; n: number }[], s?: string) => rows.filter((r) => !s || r.status === s).reduce((a, r) => a + r.n, 0);
 
   return (
     <>
-      <Head eyebrow={`Good ${new Date().getHours() < 12 ? "morning" : "day"}, ${(me.full_name ?? me.email).split(/[ @]/)[0]}`} title="Dashboard" lede="Pipeline, candidates, events and what needs you today."
+      <Head eyebrow={`Hello, ${(me.full_name ?? me.email).split(/[ @]/)[0]}`} title="Dashboard" lede="Pipeline, candidates, events and what needs you today."
         actions={<><Link className="adm-btn" href="/admin/leads/new">New lead</Link><Link className="adm-btn adm-btn-primary" href="/admin/email">Send email</Link></>} />
 
       <div className="con-kpis">
-        <Kpi label="Open pipeline" value={lakh(open.reduce((a, l) => a + Number(l.value_inr), 0))} sub={`${open.length} leads`} />
+        <Kpi label="Open pipeline" value={lakh(openV)} sub={`${openN} leads`} />
         <Kpi label="Weighted" value={lakh(weighted)} sub="by stage probability" />
-        <Kpi label="New this week" value={week} sub="leads" />
-        <Kpi label="Applications" value={A.length} sub={`${A.filter((a) => a.status === "received").length} to review`} />
-        <Kpi label="Registrations" value={R.length} sub={`${R.filter((r) => r.status === "pending").length} to approve`} />
+        <Kpi label="New this week" value={totals?.week ?? 0} sub="leads" />
+        <Kpi label="Applications" value={count(apps)} sub={`${count(apps, "received")} to review`} />
+        <Kpi label="Registrations" value={count(regs)} sub={`${count(regs, "pending")} to approve`} />
       </div>
 
       <div className="con-grid con-grid-2">
         <section className="con-card">
           <div className="con-card-head"><h2>Gate 2 · Alignment Room 2027</h2><span className="con-pill" data-tone={daysToGate < 21 ? "bad" : "gold"}>{daysToGate > 0 ? `${daysToGate} days` : "today"}</span></div>
-          <p className="adm-muted" style={{ fontSize: "0.85rem" }}>Decision on {when(g.date)}. Proceed to The Lalit only if both lines are met; otherwise switch to the S0 fallback.</p>
+          <p className="adm-muted" style={{ fontSize: "0.85rem" }}>Decision on {when(g.date)}. Proceed with the full venue only if both lines are met; otherwise switch to the fallback plan.</p>
           <p style={{ marginTop: 14 }}><b>{inr(signed)}</b> signed of {inr(g.signedTarget)} <span className="adm-muted">({inr(g.signedWithLevers)} with all levers)</span></p>
           <Bar value={signed} target={g.signedTarget} ok={signed >= g.signedTarget} />
           <p style={{ marginTop: 12 }}><b>{inr(cleared)}</b> cleared of {inr(g.clearedTarget)}</p>
@@ -60,16 +60,16 @@ export default async function Dashboard() {
         <section className="con-card">
           <div className="con-card-head"><h2>Pipeline by stage</h2><Link href="/admin/pipeline" className="adm-link">Board →</Link></div>
           <table className="con-table"><tbody>
-            {byStage.map(({ s, n, v }) => (
-              <tr key={s}><td><Link href={`/admin/leads?stage=${s}`}>{STAGE_LABEL[s]}</Link></td><td className="con-num">{n}</td><td className="con-num">{inr(v)}</td></tr>
+            {OPEN_STAGES.map((s) => (
+              <tr key={s}><td><Link href={`/admin/leads?stage=${s}`}>{STAGE_LABEL[s]}</Link></td><td className="con-num">{stageRow(s).n}</td><td className="con-num">{inr(stageRow(s).v)}</td></tr>
             ))}
           </tbody></table>
         </section>
 
         <section className="con-card">
           <div className="con-card-head"><h2>Due today or overdue</h2></div>
-          {(due.data ?? []).length === 0 ? <p className="adm-muted">Nothing overdue. Good.</p> : (
-            <ul className="con-timeline">{(due.data ?? []).map((d) => (
+          {due.length === 0 ? <p className="adm-muted">Nothing overdue.</p> : (
+            <ul className="con-timeline">{due.map((d) => (
               <li key={d.id}><time>{when(d.next_action_on)}</time><Link href={`/admin/leads/${d.id}`}>{d.title}</Link><br /><span className="adm-muted">{d.next_action}</span></li>
             ))}</ul>
           )}
@@ -77,16 +77,18 @@ export default async function Dashboard() {
 
         <section className="con-card">
           <div className="con-card-head"><h2>Recent activity</h2></div>
-          <ul className="con-timeline">{(recent.data ?? []).map((a) => (
-            <li key={a.id} data-kind={a.kind}><time>{ago(a.created_at)} · {a.kind}</time>{a.lead_id ? <Link href={`/admin/leads/${a.lead_id}`}>{a.body}</Link> : a.body}</li>
-          ))}</ul>
+          {recent.length === 0 ? <p className="adm-muted">Activity from forms, emails and the team appears here.</p> : (
+            <ul className="con-timeline">{recent.map((a) => (
+              <li key={a.id} data-kind={a.kind}><time>{ago(a.created_at)} · {a.kind}</time>{a.lead_id ? <Link href={`/admin/leads/${a.lead_id}`}>{a.body}</Link> : a.body}</li>
+            ))}</ul>
+          )}
         </section>
 
         <section className="con-card">
           <div className="con-card-head"><h2>Candidates</h2><Link href="/admin/applications" className="adm-link">Review →</Link></div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {["received", "screening", "shortlisted", "selected", "not_selected"].map((s) => (
-              <Link key={s} href={`/admin/applications?status=${s}`} style={{ textDecoration: "none" }}><Pill v={s} /> <b>{A.filter((a) => a.status === s).length}</b></Link>
+              <Link key={s} href={`/admin/applications?status=${s}`} style={{ textDecoration: "none" }}><Pill v={s} /> <b>{count(apps, s)}</b></Link>
             ))}
           </div>
         </section>

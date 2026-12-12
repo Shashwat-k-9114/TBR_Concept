@@ -5,7 +5,7 @@ import { clientIp, json, limitHit, makeRef, readJson, sameOrigin } from "@/lib/s
 import { appendRow, sheetsConfigured } from "@/lib/sheets";
 import { fieldErrors } from "@/lib/validation";
 import { after } from "next/server";
-import { serviceConfigured } from "@/lib/supa/config";
+import { dbConfigured } from "@/lib/db/sql";
 import { intake, notifyIntake } from "@/lib/db/intake";
 
 export const runtime = "nodejs";
@@ -37,7 +37,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ form: string }
   const parsed = (spec.schema as ZodType<Record<string, unknown>>).safeParse(body);
   if (!parsed.success) return json({ error: "validation", fields: fieldErrors(parsed.error) }, 422);
 
-  const useDb = serviceConfigured();
+  const useDb = dbConfigured();
   const useSheet = sheetsConfigured();
   if (!useDb && !useSheet) {
     console.error("[submit] neither Supabase nor the Google Sheet is configured");

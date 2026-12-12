@@ -1,128 +1,111 @@
-# The Believing Room platform: setup
+# The Believing Room platform: setup and go-live
 
-This repository (TBR_Concept) is the production website. It deploys to the Vercel project `tbr-concept`.
+This repository is the production website for thebelievingroom.com. It deploys to the Vercel project `tbr-concept`.
 
-This branch adds the following to the site:
-
-- **The cinematic 3D home** at `/`. The source is in `cinematic/` and is built into `public/home.html`.
-- **The team console** at `/admin`. It has these parts:
-  - Dashboard and the Gate 2 tracker
-  - Leads, pipeline board, candidates and organisations, including CSV import and export
-  - Events: registrations with approval, QR tickets, agenda, Problem Ledger and a check-in scanner
-  - Sponsorships
-  - Branded email through Resend
-  - Team access
-- **A CMS** for the gallery, blog, social posts and reels, partners, FAQs and site settings. It includes automatic image compression: each upload is stored as AVIF and WebP at four sizes, with EXIF and location data stripped.
-- **The portal** at `/portal`. Candidates and delegates sign in with their email and see their application status and QR passes.
+- **`/`** is the cinematic 3D home. Its source is in `cinematic/`, built into `public/home.html`.
 - **Public pages:**
+  - about, recruiters, colleges, sponsors, FAQ, legal pages and `/verify`
   - `/gallery`
-  - `/blog` and `/blog/<slug>`, plus an RSS feed
-  - Event pages at `/events/<slug>` with registration
+  - `/blog` (with RSS)
+  - `/events/<slug>` with registration
   - `/ticket/<code>`
-  - `/unsubscribe`
+- **`/admin`** is the team console:
+  - dashboard with the Gate 2 tracker
+  - leads, the pipeline board, candidates and organisations (CSV import and export)
+  - events: registration approval, QR tickets, agenda, Problem Ledger and a phone-camera check-in scanner
+  - sponsorships
+  - branded email through Resend
+  - team access
+- **The content manager** covers the gallery, blog, social posts and reels, partners, FAQs and site settings. It compresses images automatically: AVIF and WebP at four sizes, with EXIF and location data stripped.
+- **`/portal`** lets candidates and delegates sign in with an emailed code and see their status and QR pass.
 
-Until the environment variables below are set, the site keeps working as before:
+## How it fits together
 
-- Forms still go to the Google Sheet.
-- `/admin` shows a checklist instead of the console.
-- The legacy sheet viewer has moved to `/admin/sheets`.
+| Piece | Service |
+|---|---|
+| Database | **Neon Postgres** (serverless HTTP driver). Schema in `db/migrations/` |
+| Sign-in | Passwordless email code or link. Sessions are signed cookies; roles are read from the database on every request |
+| Images | **Vercel Blob** |
+| Email | **Resend** (transactional, broadcasts, delivery webhook) |
+| Schedules | Vercel Cron: 08:00 IST team digest, 09:00 IST event reminders |
 
-## 1. Supabase (about 10 minutes)
+Every console page, server action and API route checks the person's role on the server. Public pages only ever select published rows. Until `DATABASE_URL` and `AUTH_SECRET` are set, the site still works: forms go to the Google Sheet, and `/admin` shows a setup checklist.
 
-1. Create a project in **Mumbai (ap-south-1)**. Your organisation is on the free plan, which allows two active projects, and two are already active (ask-mizoram and conversational-commerce-research-lab). Either pause one of them or upgrade the organisation to Pro.
-2. Open **SQL Editor**, paste all of `supabase/migrations/0001_platform.sql` and run it. The script is safe to run again. It creates:
-   - every table, with row-level security
-   - the public `media` storage bucket
-   - the two seeded events (Season 01 is public; the Alignment Room 2027 is a hidden draft)
-   - the sponsorship rate card
-3. Give yourself founder access. Run this once in the SQL editor:
-   ```sql
-   insert into team_allowlist (email, role, full_name) values ('kashyapshashwat77@gmail.com', 'founder', 'Shashwat Kashyap');
+## 1. Database (Neon, about 3 minutes)
+
+1. In Vercel, open **tbr-concept → Storage → Create database → Neon** (the Neon integration is already installed on your team). Choose region **Singapore (AWS ap-southeast-1)**, the closest Neon region to India; the site's server functions run in Singapore too (`vercel.json` → `regions`) so each query is a short hop and connect it to the project for Production and Preview. This adds `DATABASE_URL`.
+2. Create the tables. Copy the connection string from Neon, then from this folder run:
+   ```bash
+   npm install
+   DATABASE_URL="postgres://…" npm run db:migrate
    ```
-   After that, add everyone else from **Console → Team access**. There are three roles:
-   - `team`: everything
-   - `editor`: website content only, for social-media interns
-   - `founder`: can also change who has access
-4. Go to **Authentication → URL configuration**:
-   - Site URL: `https://www.thebelievingroom.com`
-   - Redirect URLs: add `https://www.thebelievingroom.com/auth/callback`, `https://*.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`.
-5. Go to **Authentication → Emails → SMTP** and switch on custom SMTP using Resend, so sign-in emails come from your own domain:
-   - host `smtp.resend.com`
-   - port `465`
-   - user `resend`
-   - password: your Resend API key
-   - sender: `hello@thebelievingroom.com`
+   Or paste `db/migrations/0001_platform.sql` into the Neon SQL editor. Either way, it's safe to run again.
 
-   In the **Magic link** template, include `{{ .Token }}` so people can type the 6-digit code. This helps on phones that open links in a different browser.
-
-## 2. Resend
-
-1. Add and verify the domain `thebelievingroom.com`. Resend gives you the SPF, DKIM and MX records to add at your DNS host.
-2. Create an API key with sending access.
-3. Optional: add a webhook to `https://www.thebelievingroom.com/api/resend/webhook` for the events sent, delivered, bounced, complained, opened and clicked. Copy its signing secret (`whsec_…`). Bounces and complaints are then added to the unsubscribe list automatically, and the console's sent log shows delivery status.
-
-## 3. Vercel environment variables (Production and Preview)
+## 2. Environment variables in Vercel (Production and Preview)
 
 | Variable | Value |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project settings → API → URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the publishable (anon) key |
-| `SUPABASE_SERVICE_ROLE_KEY` | the secret service-role key. Server only; never prefix it with `NEXT_PUBLIC_` |
-| `RESEND_API_KEY` | from Resend |
-| `RESEND_WEBHOOK_SECRET` | the `whsec_…` secret, if you set up the webhook |
+| `DATABASE_URL` | added by the Neon integration |
+| `AUTH_SECRET` | 32+ random characters. Changing it signs everyone out |
+| `FOUNDER_EMAILS` | e.g. `kashyapshashwat77@gmail.com`. These people become founders when they first sign in |
+| `BLOB_READ_WRITE_TOKEN` | added when a Blob store is connected (Storage → Blob) |
+| `RESEND_API_KEY` | Resend → API keys |
 | `EMAIL_FROM` | `The Believing Room <hello@thebelievingroom.com>` |
 | `EMAIL_REPLY_TO` | `connect@thebelievingroom.com` |
-| `TEAM_EMAILS` | comma-separated inboxes that receive new-lead alerts and the daily digest |
-| `CRON_SECRET` | any long random string. Vercel sends it to the cron routes |
+| `TEAM_EMAILS` | inboxes for new-lead alerts and the daily digest |
+| `CRON_SECRET` | any long random string |
+| `RESEND_WEBHOOK_SECRET` | optional, from the Resend webhook (step 3) |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.thebelievingroom.com` |
+| `GOOGLE_SHEET_WEBHOOK_URL`, `GOOGLE_SHEET_SECRET`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | copy from the old `thebelievingroom` project. The sheet stays as a mirror of every form, and `/admin/sheets` keeps working |
 
-Keep the existing variables: `NEXT_PUBLIC_SITE_URL`, the Google Sheet variables and `ADMIN_*`. The Google Sheet stays as a mirror of every form submission.
+Redeploy after changing variables.
 
-Redeploy after adding them. The scheduled jobs in `vercel.json` run every day:
+## 3. Resend
 
-- 08:00 IST: team digest
-- 09:00 IST: event reminders to approved guests, the day before the event
+1. Verify the domain `thebelievingroom.com`. Resend gives you the SPF, DKIM and MX records to add at your DNS host.
+2. Create an API key with sending access.
+3. Optional: add a webhook to `https://www.thebelievingroom.com/api/resend/webhook` for the events sent, delivered, bounced, complained, opened and clicked. Bounces and complaints then unsubscribe that address automatically, and the console's sent log shows delivery status.
 
-## 4. First day in the console
+Sign-in emails also go through Resend. Without it, nobody can receive a code on the live site.
 
-1. **Gallery:** upload the Season 01 photos. They start as drafts. Tick **Consent confirmed**, then **Live on site**. Tick **Feature on home** for the six photos you want on the home page band.
-2. **Social & reels:** paste the Instagram or YouTube links, and upload a 9:16 cover frame for each one.
-3. **Organisations:** import the prospect database CSV. Then add leads, or import them too.
-4. **Events → The Alignment Room 2027:**
-   - Confirm the date and venue under Settings.
-   - Write the description.
-   - Tick **Show the public page** only after the Gate 2 decision.
-5. **Blog:** publish the Season 01 recap.
+## 4. First sign-in
 
-## Editing the 3D home
+Go to `/admin/login`, enter a `FOUNDER_EMAILS` address and type the 6-digit code. Then add the rest of the team under **Team access**. There are three roles:
+
+- `team`: everything
+- `editor`: website content only, for interns
+- `founder`: can also change who has access
+
+Removing someone signs them out everywhere at once.
+
+## 5. Going live on thebelievingroom.com
+
+1. Check the `tbr-concept` production deployment:
+   - submit a form, and confirm the lead and the email
+   - register for a test event, approve it, and scan the QR code at `/admin/checkin`
+   - upload a photo
+2. In Vercel, remove `thebelievingroom.com` and `www.thebelievingroom.com` from the old `thebelievingroom` project and add them to `tbr-concept`. The DNS records stay the same, because both projects are on the same team.
+3. Keep the old project for a week. Rolling back means moving the domains back.
+
+## Day one in the console
+
+1. **Gallery:** upload the Season 01 photos. Tick **Consent confirmed**, then **Live on site**. Tick **Feature on home** for the photos you want on the home page band.
+2. **Social & reels:** paste the Instagram or YouTube links, and add a 9:16 cover frame to each.
+3. **Organisations:** import the prospect CSV. Then create leads, or import them too.
+4. **Events → The Alignment Room 2027:** confirm the date and venue, and tick **Show the public page** after the Gate 2 decision.
+5. **Blog:** publish the Season 01 recap. Add an FAQ block: answer engines quote it.
+
+## Local development
 
 ```bash
-cd cinematic && npm install && node sync.mjs
+npm install
+npm run db:local                      # terminal 1: in-memory Postgres on :5433
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres AUTH_SECRET=$(openssl rand -hex 32) FOUNDER_EMAILS=you@example.com
+npm run db:migrate && npm run dev     # terminal 2
 ```
 
-This builds the scene and copies `home.html` and its assets into `public/`. Commit both folders. The copy is in `cinematic/index.html`, which also holds the JSON-LD; the AI summary is in `cinematic/public/llms.txt`. The Season 01 numbers on the home page also update live from **Site settings**.
+Without Resend, the sign-in code is filled in for you in development. Uploaded images go to `public/uploads/`, which git ignores.
 
-## How the parts connect
+To edit the 3D home: `cd cinematic && npm install && npm run sync`, then commit `cinematic/` and `public/`.
 
-```
-Website forms ─▶ /api/submit/<form> ─▶ Supabase (lead or application) + Google Sheet mirror
-                                    └▶ Resend: acknowledgement to the sender, alert to TEAM_EMAILS
-Event page   ─▶ /api/events/<slug>/register ─▶ registration (pending or auto-approved) ─▶ QR ticket email
-Console      ─▶ server actions (role-checked; Supabase row-level security as a second lock)
-CMS upload   ─▶ browser pre-shrink ─▶ /api/console/media ─▶ sharp ─▶ Storage (AVIF + WebP at 480/960/1600/2400)
-Public pages ─▶ cookie-free reads of published rows only, cached and refreshed within 2–5 minutes
-```
-
-Checks: `npm run typecheck && npm run lint && npm test`. `node scripts/check-sql.mjs` validates the SQL migration against an embedded Postgres (PGlite).
-
-## Going live on thebelievingroom.com
-
-The domain is currently attached to the older Vercel project, `thebelievingroom`, which builds the The-Believing-Room repository. To switch over:
-
-1. Merge `platform-v1` into `main` here. `tbr-concept.vercel.app` then serves the full site.
-2. Copy that older project's environment variables into `tbr-concept` (Production and Preview): `NEXT_PUBLIC_SITE_URL=https://www.thebelievingroom.com`, `GOOGLE_SHEET_WEBHOOK_URL`, `GOOGLE_SHEET_SECRET`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` and the YouTube links. Then add the platform variables from step 3 above.
-3. Check the `tbr-concept` production deployment end to end:
-   - submit a form, and confirm the lead appears in `/admin` and the email arrives
-   - register for a test event, and check in with the QR code
-   - upload a photo
-4. In Vercel, remove `thebelievingroom.com` and `www.thebelievingroom.com` from the old project and add them to `tbr-concept`. The DNS records stay the same, because both projects are on the same Vercel account. Then redeploy.
-5. Keep the old project paused for a week as a fallback. Rolling back only means moving the domains back.
+Checks: `npm run typecheck && npm run lint && npm test && npm run db:check`.

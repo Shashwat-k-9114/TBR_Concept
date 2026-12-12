@@ -1,5 +1,5 @@
 import "server-only";
-import { adminClient } from "@/lib/supa/admin";
+import { insert, one, q } from "@/lib/db/sql";
 import type { FormKey } from "@/lib/forms";
 import { acknowledgement, teamAlert } from "@/lib/email/templates";
 import { sendMail, teamInbox } from "@/lib/email/send";
@@ -10,38 +10,35 @@ const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 async function upsertOrg(kind: string, name: string | null, extra: D = {}) {
   if (!name) return null;
-  const sb = adminClient();
-  const { data: found } = await sb.from("organisations").select("id").ilike("name", name).eq("kind", kind).maybeSingle();
-  if (found) return found.id as string;
-  const { data } = await sb.from("organisations").insert({ kind, name, ...extra }).select("id").single();
-  return (data?.id as string) ?? null;
+  const found = await one<{ id: string }>("select id from organisations where lower(name) = lower($1) and kind = $2", [name, kind]);
+  if (found) return found.id;
+  return (await insert<{ id: string }>("organisations", { kind, name, ...extra }, "id")).id;
 }
 
-/** Turns a validated public form into CRM records. Returns ids for the follow-up emails. */
-export async function intake(form: FormKey, d: D, ref: string | undefined) {
-  const sb = adminClient();
+export type IntakeResult = { name: string; email: string | null; summary: [string, string][]; link: string; leadId: string | null };
+
+/** Turns a validated public form into CRM records. */
+export async function intake(form: FormKey, d: D, ref: string): Promise<IntakeResult> {
   const email = s(d.email);
-  let lead: D = { ref: ref ?? null, kind: form, source: `web:${form}`, payload: d, email };
   let summary: [string, string][] = [];
   let name = "";
+  let lead: D = { ref, kind: form, source: `web:${form}`, payload: d, email };
 
   switch (form) {
     case "candidate": {
       name = s(d.fullName) ?? "";
-      const { data: app } = await sb.from("applications").insert({
+      const app = await insert<{ id: string }>("applications", {
         ref, full_name: name, email, phone: s(d.phone), college: s(d.college), course: s(d.course), grad_year: d.gradYear ?? null,
         industry: s(d.industry), skills: s(d.skills), pitch_summary: s(d.pitchSummary), experience: s(d.experience),
         links: { portfolio: d.portfolioUrl ?? null, github: d.githubUrl ?? null, linkedin: d.linkedinUrl ?? null, resume: d.resumeUrl ?? null },
         consents: { terms: d.consentTerms, privacy: d.consentPrivacy, filming: d.consentFilming, publishPitch: d.consentPublishPitch, showNameCollege: d.consentShowNameCollege, promoClips: d.consentPromoClips },
-      }).select("id").single();
+      }, "id");
       summary = [["Name", name], ["College", s(d.college) ?? "–"], ["Industry", s(d.industry) ?? "–"]];
-      await sb.from("activities").insert({ kind: "system", body: `Candidate application ${ref} received.` });
-      lead = null as unknown as D; // candidates live in applications, not the sales pipeline
-      return { name, email, summary, link: `${siteUrl}/admin/applications/${app?.id ?? ""}`, leadId: null };
+      return { name, email, summary, link: `${siteUrl}/admin/applications/${app.id}`, leadId: null };
     }
     case "audience":
       name = s(d.name) ?? "";
-      lead = { ...lead, title: `Audience · ${name}`, name, phone: s(d.phone), value_inr: 0 };
+      lead = { ...lead, title: `Audience · ${name}`, name, phone: s(d.phone) };
       summary = [["Name", name], ["Tickets", String(d.quantity ?? 1)]];
       break;
     case "waitlist":
@@ -77,13 +74,13 @@ export async function intake(form: FormKey, d: D, ref: string | undefined) {
       break;
   }
 
-  const { data: row } = await sb.from("leads").insert(lead).select("id").single();
-  if (row) await sb.from("activities").insert({ lead_id: row.id, kind: "system", body: `Created from the ${form} form${ref ? ` (${ref})` : ""}.` });
-  return { name, email, summary, link: `${siteUrl}/admin/leads/${row?.id ?? ""}`, leadId: (row?.id as string) ?? null };
+  const row = await insert<{ id: string }>("leads", lead, "id");
+  await q("insert into activities (lead_id, kind, body) values ($1, 'system', $2)", [row.id, `Created from the ${form} form (${ref}).`]);
+  return { name, email, summary, link: `${siteUrl}/admin/leads/${row.id}`, leadId: row.id };
 }
 
 /** Runs after the response is sent: acknowledgement to the sender, alert to the team. */
-export async function notifyIntake(form: string, ref: string, r: { name: string; email: string | null; summary: [string, string][]; link: string; leadId: string | null }) {
+export async function notifyIntake(form: string, ref: string, r: IntakeResult) {
   const jobs: Promise<unknown>[] = [];
   if (r.email) jobs.push(sendMail(r.email, acknowledgement(form, r.name, ref), { leadId: r.leadId }));
   const team = teamInbox();

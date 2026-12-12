@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { addTeamMember, removeTeamMember } from "@/lib/actions/crm";
 import { Field, Head, Pill, when } from "@/components/console/ui";
 
@@ -7,18 +7,18 @@ export const dynamic = "force-dynamic";
 
 export default async function Team() {
   const me = await requireStaff();
-  const sb = await serverClient();
-  const { data } = await sb.from("team_allowlist").select("*").order("added_at");
+  const data = await q<{ email: string; full_name: string | null; role: string; created_at: string; last_login_at: string | null }>(
+    "select email, full_name, role, created_at, last_login_at from users where role in ('founder', 'team', 'editor') order by created_at");
   const founder = me.role === "founder";
   return (
     <>
       <Head title="Team access" lede="Who can sign in to the console. Founders and team see everything; editors only manage website content (gallery, blog, social, partners, FAQs)." />
       <div className="con-split">
         <div className="con-table-wrap"><table className="con-table">
-          <thead><tr><th>Email</th><th>Name</th><th>Role</th><th className="adm-hide-sm">Added</th><th /></tr></thead>
-          <tbody>{(data ?? []).map((t) => (
-            <tr key={t.email}><td>{t.email}</td><td>{t.full_name}</td><td><Pill v={t.role} /></td><td className="adm-hide-sm">{when(t.added_at)}</td>
-              <td>{founder && t.email !== me.email && <form action={removeTeamMember.bind(null, t.email)}><button className="adm-btn adm-btn-small adm-btn-danger">Remove</button></form>}</td></tr>
+          <thead><tr><th>Email</th><th>Name</th><th>Role</th><th className="adm-hide-sm">Last sign-in</th><th /></tr></thead>
+          <tbody>{data.map((t) => (
+            <tr key={t.email}><td>{t.email}</td><td>{t.full_name}</td><td><Pill v={t.role} /></td><td className="adm-hide-sm">{t.last_login_at ? when(t.last_login_at, true) : "not yet"}</td>
+              <td>{founder && t.email.toLowerCase() !== me.email.toLowerCase() && <form action={removeTeamMember.bind(null, t.email)}><button className="adm-btn adm-btn-small adm-btn-danger">Remove</button></form>}</td></tr>
           ))}</tbody>
         </table></div>
         {founder ? (

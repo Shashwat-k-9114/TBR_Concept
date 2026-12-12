@@ -123,3 +123,19 @@ export function teamDigest(rows: [string, string][], due: string[]): Mail {
   const r = renderEmail({ preheader: "Your daily pipeline digest.", eyebrow: "Daily digest", title: "Today at The Believing Room", blocks, signoff: false });
   return { subject: "[TBR] Daily digest", ...r, template: "team_digest" };
 }
+
+export function loginEmail(code: string, link: string): Mail {
+  const r = renderEmail({
+    preheader: `Your sign-in code is ${code}. It expires in 15 minutes.`,
+    eyebrow: "Sign in",
+    title: "Your sign-in code",
+    blocks: [
+      { t: "html", html: `<p style="margin:0 0 18px;font:600 38px/1 'Courier New',monospace;letter-spacing:.22em;color:#cbae76">${code}</p>` },
+      { t: "p", text: "Type this code on the sign-in screen, or tap the button. Both expire in 15 minutes and work once." },
+      { t: "button", label: "Sign in", href: link },
+      { t: "p", text: "If you didn't ask to sign in, you can ignore this email." },
+    ],
+    signoff: false,
+  });
+  return { subject: `${code} is your sign-in code`, ...r, template: "login" };
+}

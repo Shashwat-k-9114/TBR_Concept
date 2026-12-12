@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { adminClient } from "@/lib/supa/admin";
-import { serviceConfigured } from "@/lib/supa/config";
+import { dbConfigured, one } from "@/lib/db/sql";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your ticket", robots: { index: false, follow: false } };
@@ -9,10 +8,11 @@ export const metadata: Metadata = { title: "Your ticket", robots: { index: false
 /** What a scanned QR opens on a guest's phone: their pass. Staff scan the same QR in the console to check them in. */
 export default async function Ticket({ params }: { params: Promise<{ code: string }> }) {
   const code = (await params).code.replace(/[^a-f0-9]/gi, "");
-  if (!serviceConfigured() || code.length < 16) notFound();
-  const { data: r } = await adminClient().from("registrations").select("full_name,org_name,kind,status,ref,events(title,starts_at,venue,city)").eq("ticket_code", code).maybeSingle();
+  if (!dbConfigured() || code.length < 16) notFound();
+  const r = await one<{ full_name: string; org_name: string | null; kind: string; status: string; ref: string; title: string; starts_at: string | null; venue: string | null; city: string | null }>(
+    "select r.full_name, r.org_name, r.kind, r.status, r.ref, e.title, e.starts_at, e.venue, e.city from registrations r join events e on e.id = r.event_id where r.ticket_code = $1", [code.toLowerCase()]);
   if (!r) notFound();
-  const ev = r.events as unknown as { title: string; starts_at: string | null; venue: string | null; city: string | null };
+  const ev = r;
   const ok = r.status === "approved" || r.status === "checked_in";
   return (
     <section data-theme="dark" className="grid min-h-[100svh] place-items-center bg-[#160f1c] px-5 py-28">

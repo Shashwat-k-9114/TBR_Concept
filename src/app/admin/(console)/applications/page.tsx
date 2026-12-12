@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { like, q } from "@/lib/db/sql";
 import { APP_STATUSES } from "@/lib/db/constants";
 import { Empty, Head, Pill, ago } from "@/components/console/ui";
 
@@ -8,20 +8,18 @@ export const dynamic = "force-dynamic";
 
 export default async function Applications({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; season?: string }> }) {
   await requireStaff();
-  const { status, q, season } = await searchParams;
-  const sb = await serverClient();
-  let query = sb.from("applications").select("id,ref,full_name,email,college,industry,status,score,season,created_at").order("created_at", { ascending: false }).limit(1000);
-  if (status) query = query.eq("status", status);
-  if (season) query = query.eq("season", season);
-  if (q) { const t = q.replace(/[%,()]/g, ""); query = query.or(`full_name.ilike.%${t}%,email.ilike.%${t}%,college.ilike.%${t}%,ref.ilike.%${t}%`); }
-  const { data } = await query;
-  const rows = data ?? [];
+  const { status, q: query, season } = await searchParams;
+  const rows = await q<{ id: string; ref: string; full_name: string; email: string; college: string | null; industry: string | null; status: string; score: number | null; season: string; created_at: string }>(
+    `select id, ref, full_name, email, college, industry, status, score, season, created_at from applications
+     where ($1::text is null or status = $1) and ($2::text is null or season = $2)
+       and ($3::text is null or full_name ilike $3 or email ilike $3 or college ilike $3 or ref ilike $3)
+     order by created_at desc limit 1000`, [status || null, season || null, query ? like(query) : null]);
   return (
     <>
       <Head title="Candidates" lede="Applications to pitch on the show. Students never pay; nobody is published without their consent."
         actions={<a className="adm-btn" href="/api/console/export?table=applications">Export CSV</a>} />
       <form className="con-filters" method="get">
-        <input type="search" name="q" defaultValue={q} placeholder="Name, college, email, ref…" aria-label="Search" />
+        <input type="search" name="q" defaultValue={query} placeholder="Name, college, email, ref…" aria-label="Search" />
         <select name="status" defaultValue={status ?? ""} aria-label="Status"><option value="">All statuses</option>{APP_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}</select>
         <input name="season" defaultValue={season} placeholder="Season (S02)" style={{ maxWidth: 120 }} aria-label="Season" />
         <button className="adm-btn">Filter</button><span className="adm-spacer" /><span className="adm-muted">{rows.length}</span>

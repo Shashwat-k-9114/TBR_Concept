@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
-import { registrationApproved, registrationDeclined, registrationWaitlist } from "@/lib/email/templates";
+import { insert, one, q, update } from "@/lib/db/sql";
+import { makeRef } from "@/lib/security";
+import { registrationApproved, registrationDeclined, registrationWaitlist, type EventLite } from "@/lib/email/templates";
 import { sendMail } from "@/lib/email/send";
 
 const str = (f: FormData, k: string) => {
@@ -14,36 +15,41 @@ const str = (f: FormData, k: string) => {
 /** datetime-local inputs are IST wall-clock; store as an instant. */
 const ist = (v: string | null) => (v ? new Date(`${v}:00+05:30`).toISOString() : null);
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
+const REG = ["pending", "approved", "waitlist", "declined", "checked_in", "cancelled"];
 
 export async function createEvent(f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
   const title = str(f, "title") ?? "Untitled event";
-  const { data, error } = await sb.from("events").insert({
-    title, slug: str(f, "slug") ?? slugify(title), kind: str(f, "kind") ?? "summit", starts_at: ist(str(f, "starts_at")), ends_at: ist(str(f, "ends_at")),
-    venue: str(f, "venue"), city: str(f, "city"), capacity: str(f, "capacity") ? Number(str(f, "capacity")) : null,
-  }).select("id").single();
-  if (error) throw new Error(error.message.includes("duplicate") ? "That web address (slug) is taken." : error.message);
-  redirect(`/admin/events/${data.id}`);
+  let id: string;
+  try {
+    id = (await insert<{ id: string }>("events", {
+      title, slug: slugify(str(f, "slug") ?? title), kind: str(f, "kind") ?? "summit", starts_at: ist(str(f, "starts_at")), ends_at: ist(str(f, "ends_at")),
+      venue: str(f, "venue"), city: str(f, "city"), capacity: str(f, "capacity") ? Number(str(f, "capacity")) : null,
+    }, "id")).id;
+  } catch (e) {
+    throw new Error(/duplicate|unique/i.test((e as Error).message) ? "That web address (slug) is taken." : (e as Error).message);
+  }
+  redirect(`/admin/events/${id}`);
 }
 
 export async function updateEvent(id: string, f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  const { error } = await sb.from("events").update({
-    title: str(f, "title"), slug: str(f, "slug"), kind: str(f, "kind"), status: str(f, "status"), starts_at: ist(str(f, "starts_at")), ends_at: ist(str(f, "ends_at")),
-    venue: str(f, "venue"), city: str(f, "city"), capacity: str(f, "capacity") ? Number(str(f, "capacity")) : null, summary: str(f, "summary"),
-    description_md: str(f, "description_md"), is_public: f.get("is_public") === "on", requires_approval: f.get("requires_approval") === "on",
-  }).eq("id", id);
-  if (error) throw new Error(error.message);
+  await update("events", id, {
+    title: str(f, "title") ?? undefined, slug: str(f, "slug") ? slugify(str(f, "slug")!) : undefined, kind: str(f, "kind") ?? undefined, status: str(f, "status") ?? undefined,
+    starts_at: ist(str(f, "starts_at")), ends_at: ist(str(f, "ends_at")), venue: str(f, "venue"), city: str(f, "city"),
+    capacity: str(f, "capacity") ? Number(str(f, "capacity")) : null, summary: str(f, "summary"), description_md: str(f, "description_md"),
+    is_public: f.get("is_public") === "on", requires_approval: f.get("requires_approval") === "on",
+  });
   revalidatePath(`/admin/events/${id}`);
   revalidatePath("/events/[slug]", "page");
+  revalidatePath("/sitemap.xml");
 }
 
-async function notifyRegistration(sb: Awaited<ReturnType<typeof serverClient>>, ids: string[], status: string, sentBy: string) {
-  const { data } = await sb.from("registrations").select("id,full_name,email,ticket_code,ref,events(title,starts_at,venue,city,slug)").in("id", ids);
-  await Promise.allSettled((data ?? []).map((r) => {
-    const ev = r.events as unknown as { title: string; starts_at: string | null; venue: string | null; city: string | null; slug: string };
+async function notifyRegistrations(ids: string[], status: string, sentBy: string) {
+  const rows = await q<{ full_name: string; email: string; ticket_code: string; ref: string; title: string; starts_at: string | null; venue: string | null; city: string | null; slug: string }>(
+    "select r.full_name, r.email, r.ticket_code, r.ref, e.title, e.starts_at, e.venue, e.city, e.slug from registrations r join events e on e.id = r.event_id where r.id = any($1::uuid[])", [ids]);
+  await Promise.allSettled(rows.map((r) => {
+    const ev: EventLite = { title: r.title, starts_at: r.starts_at, venue: r.venue, city: r.city, slug: r.slug };
     const mail = status === "approved" ? registrationApproved(r.full_name, ev, r.ticket_code, r.ref) : status === "waitlist" ? registrationWaitlist(r.full_name, ev) : status === "declined" ? registrationDeclined(r.full_name, ev) : null;
     return mail ? sendMail(r.email, mail, { sentBy }) : Promise.resolve();
   }));
@@ -51,88 +57,87 @@ async function notifyRegistration(sb: Awaited<ReturnType<typeof serverClient>>, 
 
 export async function setRegistrations(eventId: string, f: FormData) {
   const me = await assertStaff();
-  const ids = f.getAll("ids").map(String).filter(Boolean);
+  const ids = f.getAll("ids").map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x));
   const status = str(f, "status");
-  if (!ids.length || !status) return;
-  const sb = await serverClient();
-  await sb.from("registrations").update({ status, ...(status === "checked_in" ? { checked_in_at: new Date().toISOString() } : {}) }).in("id", ids);
-  if (f.get("notify") === "on") await notifyRegistration(sb, ids, status, me.id);
+  if (!ids.length || !status || !REG.includes(status)) return;
+  await q(`update registrations set status = $1, checked_in_at = case when $1 = 'checked_in' then coalesce(checked_in_at, now()) else checked_in_at end
+           where id = any($2::uuid[]) and event_id = $3`, [status, ids, eventId]);
+  if (f.get("notify") === "on") await notifyRegistrations(ids, status, me.id);
   revalidatePath(`/admin/events/${eventId}`);
 }
 
 export async function addRegistrationByHand(eventId: string, f: FormData) {
   const me = await assertStaff();
-  const sb = await serverClient();
-  const { makeRef } = await import("@/lib/security");
-  const { data } = await sb.from("registrations").insert({
-    event_id: eventId, ref: makeRef("TBR-D"), kind: str(f, "kind") ?? "vip", status: "approved", full_name: str(f, "full_name") ?? "Guest", email: (str(f, "email") ?? "").toLowerCase(),
+  const email = (str(f, "email") ?? "").toLowerCase();
+  if (!email) throw new Error("An email is required.");
+  const r = await insert<{ id: string }>("registrations", {
+    event_id: eventId, ref: makeRef("TBR-D"), kind: str(f, "kind") ?? "vip", status: "approved", full_name: str(f, "full_name") ?? "Guest", email,
     phone: str(f, "phone"), org_name: str(f, "org_name"), designation: str(f, "designation"),
-  }).select("id").single();
-  if (data && f.get("notify") === "on") await notifyRegistration(sb, [data.id], "approved", me.id);
+  }, "id");
+  if (f.get("notify") === "on") await notifyRegistrations([r.id], "approved", me.id);
   revalidatePath(`/admin/events/${eventId}`);
 }
 
 /** Scanner and manual check-in. Accepts a raw ticket code or a scanned ticket URL. */
 export async function checkIn(eventId: string, raw: string): Promise<{ ok: boolean; message: string; name?: string; org?: string; kind?: string }> {
   await assertStaff();
-  const code = raw.trim().split("/").filter(Boolean).pop()?.replace(/[^a-f0-9]/gi, "") ?? "";
-  if (code.length < 8) return { ok: false, message: "That isn't a ticket code." };
-  const sb = await serverClient();
-  const { data: r } = await sb.from("registrations").select("id,event_id,full_name,org_name,kind,status,checked_in_at").eq("ticket_code", code).maybeSingle();
+  const code = raw.trim().split("/").filter(Boolean).pop()?.replace(/[^a-f0-9]/gi, "").toLowerCase() ?? "";
+  if (code.length < 16) return { ok: false, message: "That isn't a ticket code." };
+  const r = await one<{ id: string; event_id: string; full_name: string; org_name: string | null; kind: string; status: string; checked_in_at: string | null }>(
+    "select id, event_id, full_name, org_name, kind, status, checked_in_at from registrations where ticket_code = $1", [code]);
   if (!r) return { ok: false, message: "No ticket with that code." };
   if (r.event_id !== eventId) return { ok: false, message: "This ticket is for a different event.", name: r.full_name };
-  if (r.status === "checked_in") return { ok: false, message: `Already checked in at ${new Date(r.checked_in_at!).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}.`, name: r.full_name, org: r.org_name ?? undefined };
-  if (r.status !== "approved") return { ok: false, message: `Not approved (status: ${r.status}).`, name: r.full_name };
-  await sb.from("registrations").update({ status: "checked_in", checked_in_at: new Date().toISOString() }).eq("id", r.id);
+  if (r.status === "checked_in") return { ok: false, message: `Already checked in at ${new Date(r.checked_in_at!).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" })}.`, name: r.full_name, org: r.org_name ?? undefined };
+  if (r.status !== "approved") return { ok: false, message: `Not approved (status: ${r.status.replace("_", " ")}).`, name: r.full_name };
+  // The status guard makes a double scan from two phones check in only once.
+  const done = await one("update registrations set status = 'checked_in', checked_in_at = now() where id = $1 and status = 'approved' returning 1", [r.id]);
+  if (!done) return { ok: false, message: "Already checked in.", name: r.full_name };
   return { ok: true, message: "Welcome in.", name: r.full_name, org: r.org_name ?? undefined, kind: r.kind };
 }
 
 export async function addAgenda(eventId: string, f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  await sb.from("agenda_items").insert({ event_id: eventId, starts_at: ist(str(f, "starts_at")), ends_at: ist(str(f, "ends_at")), title: str(f, "title"), room: str(f, "room"), speakers: str(f, "speakers"), kind: str(f, "kind") ?? "session" });
+  await insert("agenda_items", { event_id: eventId, starts_at: ist(str(f, "starts_at")), ends_at: ist(str(f, "ends_at")), title: str(f, "title"), room: str(f, "room"), speakers: str(f, "speakers"), kind: str(f, "kind") ?? "session" }, "id");
   revalidatePath(`/admin/events/${eventId}`);
 }
 export async function deleteAgenda(eventId: string, id: string) {
   await assertStaff();
-  const sb = await serverClient();
-  await sb.from("agenda_items").delete().eq("id", id);
+  await q("delete from agenda_items where id = $1 and event_id = $2", [id, eventId]);
   revalidatePath(`/admin/events/${eventId}`);
 }
 
 export async function addLedger(eventId: string, f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  const { count } = await sb.from("ledger_items").select("id", { count: "exact", head: true }).eq("event_id", eventId);
-  await sb.from("ledger_items").insert({ event_id: eventId, code: `PL-${String((count ?? 0) + 1).padStart(3, "0")}`, problem: str(f, "problem"), raised_by: str(f, "raised_by"), owner_org: str(f, "owner_org"), owner_name: str(f, "owner_name"), next_step: str(f, "next_step"), due_on: str(f, "due_on"), table_no: str(f, "table_no") ? Number(str(f, "table_no")) : null });
+  const n = await one<{ n: number }>("select count(*)::int as n from ledger_items where event_id = $1", [eventId]);
+  await insert("ledger_items", { event_id: eventId, code: `PL-${String((n?.n ?? 0) + 1).padStart(3, "0")}`, problem: str(f, "problem"), raised_by: str(f, "raised_by"), owner_org: str(f, "owner_org"), owner_name: str(f, "owner_name"), next_step: str(f, "next_step"), due_on: str(f, "due_on"), table_no: str(f, "table_no") ? Number(str(f, "table_no")) : null }, "id");
   revalidatePath(`/admin/events/${eventId}`);
 }
 export async function updateLedger(eventId: string, id: string, f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  await sb.from("ledger_items").update({ status: str(f, "status"), is_public: f.get("is_public") === "on", owner_org: str(f, "owner_org"), next_step: str(f, "next_step"), due_on: str(f, "due_on") }).eq("id", id);
+  await update("ledger_items", id, { status: str(f, "status") ?? undefined, is_public: f.get("is_public") === "on", owner_org: str(f, "owner_org"), next_step: str(f, "next_step"), due_on: str(f, "due_on") });
   revalidatePath(`/admin/events/${eventId}`);
 }
 
 // ---------------------------------------------------------------- sponsorships
 export async function addTier(f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  await sb.from("sponsor_tiers").insert({ event_id: str(f, "event_id"), name: str(f, "name"), price_inr: Number(str(f, "price_inr") ?? 0), units: Number(str(f, "units") ?? 1), summit_share: Number(str(f, "summit_share") ?? 1), benefits: str(f, "benefits") });
+  await insert("sponsor_tiers", { event_id: str(f, "event_id"), name: str(f, "name"), price_inr: Number(str(f, "price_inr") ?? 0), units: Number(str(f, "units") ?? 1), summit_share: Number(str(f, "summit_share") ?? 1), benefits: str(f, "benefits") }, "id");
   revalidatePath("/admin/sponsorships");
 }
 export async function addSponsorship(f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  const { data: tier } = await sb.from("sponsor_tiers").select("price_inr,summit_share").eq("id", str(f, "tier_id")!).single();
-  await sb.from("sponsorships").insert({ tier_id: str(f, "tier_id"), org_id: str(f, "org_id"), lead_id: str(f, "lead_id"), status: str(f, "status") ?? "proposed", amount_inr: Number(str(f, "amount_inr") ?? 0) || Number(tier?.price_inr ?? 0) * Number(tier?.summit_share ?? 1), cleared_inr: Number(str(f, "cleared_inr") ?? 0), signed_on: str(f, "signed_on"), notes: str(f, "notes") });
+  const tier = await one<{ price_inr: string; summit_share: string }>("select price_inr, summit_share from sponsor_tiers where id = $1", [str(f, "tier_id")]);
+  if (!tier) throw new Error("Choose a tier.");
+  await insert("sponsorships", {
+    tier_id: str(f, "tier_id"), org_id: str(f, "org_id"), lead_id: str(f, "lead_id"), status: str(f, "status") ?? "proposed",
+    amount_inr: Number(str(f, "amount_inr") ?? 0) || Number(tier.price_inr) * Number(tier.summit_share), cleared_inr: Number(str(f, "cleared_inr") ?? 0), signed_on: str(f, "signed_on"), notes: str(f, "notes"),
+  }, "id");
   revalidatePath("/admin/sponsorships");
   revalidatePath("/admin");
 }
 export async function updateSponsorship(id: string, f: FormData) {
   await assertStaff();
-  const sb = await serverClient();
-  await sb.from("sponsorships").update({ status: str(f, "status"), amount_inr: Number(str(f, "amount_inr") ?? 0), cleared_inr: Number(str(f, "cleared_inr") ?? 0), signed_on: str(f, "signed_on") }).eq("id", id);
+  await update("sponsorships", id, { status: str(f, "status") ?? undefined, amount_inr: Number(str(f, "amount_inr") ?? 0), cleared_inr: Number(str(f, "cleared_inr") ?? 0), signed_on: str(f, "signed_on") });
   revalidatePath("/admin/sponsorships");
   revalidatePath("/admin");
 }

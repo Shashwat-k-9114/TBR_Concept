@@ -1,7 +1,9 @@
 import "server-only";
+import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { supabaseConfigured } from "./supa/config";
-import { serverClient } from "./supa/server";
+import { dbConfigured, one } from "@/lib/db/sql";
+import { USER_COOKIE, authConfigured, readSession } from "@/lib/session";
 
 export type Role = "founder" | "team" | "editor" | "candidate" | "college" | "company" | "sponsor" | "delegate" | "member";
 export type Profile = { id: string; email: string; full_name: string | null; role: Role };
@@ -9,14 +11,17 @@ export type Profile = { id: string; email: string; full_name: string | null; rol
 const TEAM: Role[] = ["founder", "team"];
 const EDITORS: Role[] = ["founder", "team", "editor"];
 
-export async function currentProfile(): Promise<Profile | null> {
-  if (!supabaseConfigured()) return null;
-  const sb = await serverClient();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return null;
-  const { data: p } = await sb.from("profiles").select("id,email,full_name,role").eq("id", data.user.id).maybeSingle();
-  return (p as Profile | null) ?? { id: data.user.id, email: data.user.email ?? "", full_name: null, role: "member" };
-}
+export const platformConfigured = () => dbConfigured() && authConfigured();
+
+/** The signed-in user for this request, read once and cached for the render. */
+export const currentProfile = cache(async (): Promise<Profile | null> => {
+  if (!platformConfigured()) return null;
+  const claims = await readSession((await cookies()).get(USER_COOKIE)?.value);
+  if (!claims) return null;
+  const u = await one<Profile & { session_version: number }>("select id, email, full_name, role, session_version from users where id = $1", [claims.uid]);
+  if (!u || u.session_version !== claims.ver) return null;
+  return { id: u.id, email: u.email, full_name: u.full_name, role: u.role };
+});
 
 export const isTeam = (p: Profile | null) => !!p && TEAM.includes(p.role);
 export const isEditor = (p: Profile | null) => !!p && EDITORS.includes(p.role);
@@ -25,11 +30,11 @@ export const isEditor = (p: Profile | null) => !!p && EDITORS.includes(p.role);
 export async function requireStaff(level: "team" | "editor" = "team"): Promise<Profile> {
   const p = await currentProfile();
   if (!p) redirect("/admin/login");
-  if (!(level === "team" ? isTeam(p) : isEditor(p))) redirect("/admin/login?denied=1");
+  if (!(level === "team" ? isTeam(p) : isEditor(p))) redirect(isEditor(p) ? "/admin/content/gallery" : "/admin/login?denied=1");
   return p;
 }
 
-/** API/server-action guard: returns the profile or throws a 403-style error. */
+/** Server-action and route guard. Throws instead of redirecting. */
 export async function assertStaff(level: "team" | "editor" = "team"): Promise<Profile> {
   const p = await currentProfile();
   if (!(level === "team" ? isTeam(p) : isEditor(p))) throw new Error("Not allowed. Please sign in with a team account.");

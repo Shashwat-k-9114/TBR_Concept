@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { saveSetting } from "@/lib/actions/cms";
 import { GATE2 } from "@/lib/db/constants";
 import { Field, Head } from "@/components/console/ui";
@@ -8,9 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Settings() {
   const me = await requireStaff("editor");
-  const sb = await serverClient();
-  const { data } = await sb.from("site_settings").select("key,value");
-  const get = (k: string) => (data?.find((d) => d.key === k)?.value ?? {}) as Record<string, string | number | boolean>;
+  const data = await q<{ key: string; value: Record<string, string | number | boolean> }>("select key, value from site_settings");
+  const get = (k: string) => (data.find((d) => d.key === k)?.value ?? {}) as Record<string, string | number | boolean>;
   const a = get("announcement"), s = get("season01"), g = { ...GATE2, ...get("gate2") };
   return (
     <>

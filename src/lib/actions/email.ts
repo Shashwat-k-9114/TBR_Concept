@@ -1,7 +1,7 @@
 "use server";
 
 import { assertStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { q } from "@/lib/db/sql";
 import { broadcast } from "@/lib/email/templates";
 import { sendBatch, sendMail, unsubscribeUrl } from "@/lib/email/send";
 
@@ -9,28 +9,18 @@ export type Segment = { source: "leads" | "applications" | "registrations"; kind
 export type Draft = { subject: string; title: string; body: string; ctaLabel?: string; ctaHref?: string };
 
 async function recipients(seg: Segment) {
-  const sb = await serverClient();
-  let rows: { email: string | null; name?: string | null; full_name?: string | null; id?: string }[] = [];
+  let rows: { email: string | null; name: string | null; id: string | null }[];
   if (seg.source === "leads") {
-    let q = sb.from("leads").select("id,email,name").not("email", "is", null).limit(10000);
-    if (seg.kind) q = q.eq("kind", seg.kind);
-    if (seg.stage) q = q.eq("stage", seg.stage);
-    rows = (await q).data ?? [];
+    rows = await q("select id, email, name from leads where email is not null and ($1::text is null or kind::text = $1) and ($2::text is null or stage::text = $2) limit 10000", [seg.kind ?? null, seg.stage ?? null]);
   } else if (seg.source === "applications") {
-    let q = sb.from("applications").select("email,full_name").limit(10000);
-    if (seg.status) q = q.eq("status", seg.status);
-    if (seg.season) q = q.eq("season", seg.season);
-    rows = (await q).data ?? [];
+    rows = await q("select null as id, email, full_name as name from applications where ($1::text is null or status = $1) and ($2::text is null or season = $2) limit 10000", [seg.status ?? null, seg.season ?? null]);
   } else {
-    let q = sb.from("registrations").select("email,full_name").limit(10000);
-    if (seg.event) q = q.eq("event_id", seg.event);
-    if (seg.status) q = q.eq("status", seg.status);
-    rows = (await q).data ?? [];
+    rows = await q("select null as id, email, full_name as name from registrations where ($1::uuid is null or event_id = $1) and ($2::text is null or status = $2) limit 10000", [seg.event ?? null, seg.status ?? null]);
   }
   const seen = new Map<string, { email: string; name: string; leadId: string | null }>();
   for (const r of rows) {
     const e = r.email?.trim().toLowerCase();
-    if (e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && !seen.has(e)) seen.set(e, { email: e, name: (r.name ?? r.full_name ?? "").split(" ")[0], leadId: seg.source === "leads" ? r.id ?? null : null });
+    if (e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && !seen.has(e)) seen.set(e, { email: e, name: (r.name ?? "").split(" ")[0], leadId: r.id });
   }
   return [...seen.values()];
 }

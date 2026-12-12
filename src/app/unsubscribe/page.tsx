@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { adminClient } from "@/lib/supa/admin";
-import { serviceConfigured } from "@/lib/supa/config";
+import { dbConfigured, q } from "@/lib/db/sql";
 import { verifyUnsubscribe } from "@/lib/email/send";
 import { LiquidButton } from "@/components/liquid/LiquidButton";
 import { PageShell } from "@/components/layout/PageShell";
@@ -11,7 +10,7 @@ export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false
 async function unsubscribe(f: FormData) {
   "use server";
   const e = String(f.get("e") ?? ""), s = String(f.get("s") ?? "");
-  if (serviceConfigured() && verifyUnsubscribe(e, s)) await adminClient().from("unsubscribes").upsert({ email: e.toLowerCase(), reason: "link" });
+  if (dbConfigured() && verifyUnsubscribe(e, s)) await q("insert into unsubscribes (email, reason) values ($1, 'link') on conflict (email) do nothing", [e.toLowerCase()]);
 }
 
 export default async function Unsub({ searchParams }: { searchParams: Promise<{ e?: string; s?: string }> }) {

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
-import { serverClient } from "@/lib/supa/server";
+import { one } from "@/lib/db/sql";
 import { deletePost, savePost } from "@/lib/actions/cms";
 import type { Media } from "@/lib/media";
 import { Field, Head } from "@/components/console/ui";
@@ -14,10 +14,11 @@ export default async function EditPost({ params, searchParams }: { params: Promi
   const { id } = await params;
   const { saved } = await searchParams;
   const isNew = id === "new";
-  const sb = await serverClient();
-  const p = isNew ? null : (await sb.from("posts").select("*, cover:media!posts_cover_id_fkey(*)").eq("id", id).maybeSingle()).data;
+  if (!isNew && !/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const p = isNew ? null : await one<{ title: string; slug: string; status: string; excerpt: string | null; body_md: string; faq: { q: string; a: string }[]; tags: string[]; author: string; published_at: string | null; seo_title: string | null; seo_description: string | null; cover: Media | null }>(
+    `select p.*, case when m.id is null then null else json_build_object('id', m.id, 'alt', m.alt, 'width', m.width, 'height', m.height, 'variants', m.variants, 'placeholder', m.placeholder) end as cover from posts p left join media m on m.id = p.cover_id where p.id = $1`, [id]);
   if (!isNew && !p) notFound();
-  const faqText = ((p?.faq as { q: string; a: string }[]) ?? []).map((x) => `Q: ${x.q}\nA: ${x.a}`).join("\n\n");
+  const faqText = (p?.faq ?? []).map((x) => `Q: ${x.q}\nA: ${x.a}`).join("\n\n");
   return (
     <>
       <Head title={isNew ? "New article" : p!.title} eyebrow={p?.status === "published" ? `Live at /blog/${p.slug}` : "Draft"}
@@ -39,7 +40,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
             <Field label="Author"><input name="author" defaultValue={p?.author ?? "The Believing Room Team"} /></Field>
             <button className="adm-btn adm-btn-primary" type="submit">Save</button>
           </div>
-          <div className="con-card con-form"><MediaPicker name="cover_id" label="Cover image" initial={(p?.cover as Media | null) ?? null} /></div>
+          <div className="con-card con-form"><MediaPicker name="cover_id" label="Cover image" initial={p?.cover ?? null} /></div>
           <div className="con-card con-form">
             <h3>Search & sharing</h3>
             <Field label="SEO title" hint="≤ 60 characters"><input name="seo_title" defaultValue={p?.seo_title ?? ""} maxLength={70} /></Field>
