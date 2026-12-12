@@ -394,7 +394,7 @@ end $$;
 
 -- ---------------------------------------------------------------- seed: the events and the sponsorship rate card
 insert into events (slug, title, kind, status, starts_at, ends_at, venue, city, capacity, summary, is_public, requires_approval) values
-  ('season-01', 'The Believing Room — Season 01', 'show', 'done', '2026-11-01 04:30:00+00', '2026-11-01 11:30:00+00', 'BIT Noida auditorium', 'Greater Noida', null,
+  ('season-01', 'The Believing Room: Season 01', 'show', 'done', '2026-11-01 04:30:00+00', '2026-11-01 11:30:00+00', 'BIT Noida auditorium', 'Greater Noida', null,
    'The first filming of The Believing Room. 20 candidates pitched live to a panel of 16 recruiters across four disciplines, and 10 were selected. Free for candidates and the audience.', true, false),
   ('alignment-room-2027', 'The Alignment Room 2027', 'summit', 'draft', '2027-03-04 03:30:00+00', '2027-03-04 12:00:00+00', 'To be confirmed', 'New Delhi', 350,
    'An invitation-only summit for Delhi-NCR’s university leaders and corporate hiring leaders. Two ecosystems. One room. On the record.', false, true)
