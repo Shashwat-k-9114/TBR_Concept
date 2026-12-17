@@ -8,7 +8,7 @@ import { Field, Head, Pill, inr, when } from "@/components/console/ui";
 export const dynamic = "force-dynamic";
 
 export default async function Org({ params }: { params: Promise<{ id: string }> }) {
-  await requireStaff();
+  const me = await requireStaff();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [o, contacts, leads] = await Promise.all([
@@ -16,6 +16,7 @@ export default async function Org({ params }: { params: Promise<{ id: string }> 
     q<{ id: string; full_name: string; designation: string | null; email: string | null; phone: string | null; source_url: string | null; verified_on: string | null }>("select id, full_name, designation, email, phone, source_url, verified_on from contacts where org_id = $1 order by full_name", [id]),
     q<{ id: string; title: string; stage: string; value_inr: string }>("select id, title, stage, value_inr from leads where org_id = $1 order by created_at desc", [id]),
   ]);
+  const invoices = me.role === "founder" ? await q<{ id: string; number: string; total_inr: string; paid_inr: string; status: string; issued_on: string }>("select id, number, round(amount_inr * (1 + case when tax_mode = 'none' then 0 else gst_rate end), 2) total_inr, paid_inr, status, issued_on from invoices where org_id = $1 order by issued_on desc", [id]) : [];
   if (!o) notFound();
   return (
     <>
@@ -34,6 +35,12 @@ export default async function Org({ params }: { params: Promise<{ id: string }> 
           <h3 style={{ marginTop: 18 }}>Leads</h3>
           {leads.map((l) => <p key={l.id} style={{ marginTop: 6 }}><Link href={`/admin/leads/${l.id}`}>{l.title}</Link> <Pill v={l.stage} /> {inr(l.value_inr)}</p>)}
         </section>
+        {me.role === "founder" && (
+          <section className="con-card">
+            <div className="con-card-head"><h2>Invoices</h2><a className="adm-link" href={`/admin/finance/invoices/new?org=${id}`}>New invoice</a></div>
+            {invoices.length === 0 ? <p className="adm-muted">No invoices yet.</p> : <ul className="con-timeline">{invoices.map((v) => <li key={v.id}><time>{when(v.issued_on)}</time><a href={`/admin/finance/invoices/${v.id}`}>{v.number}</a> · {inr(v.total_inr)} · paid {inr(v.paid_inr)} <Pill v={v.status} /></li>)}</ul>}
+          </section>
+        )}
         <form action={createContact.bind(null, id)} className="con-card con-form">
           <h2>Add contact</h2>
           <p className="adm-muted" style={{ fontSize: "0.82rem" }}>Public professional details only, with the page you found them on.</p>

@@ -56,11 +56,16 @@ export async function POST(req: Request) {
       stored += avif.length + webp.length;
       return { w, avif: avifUrl, webp: webpUrl };
     }));
+    // A JPEG of the largest size for Instagram and other platforms that refuse AVIF/WebP.
+    const top = Math.min(W, 2400);
+    const jpeg = await base.clone().resize({ width: Math.min(top, 1440), withoutEnlargement: true }).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+    const jpegUrl = await putFile(`${dir}/social.jpg`, jpeg, "image/jpeg");
+    stored += jpeg.length;
     const tiny = await base.clone().resize({ width: 20 }).webp({ quality: 40 }).toBuffer();
     const alt = String(form?.get("alt") ?? "").slice(0, 300);
     const data = await insert("media", {
       path: dir, alt, width: Math.min(W, 2400), height: Math.round((Math.min(W, 2400) / W) * H), variants: jsonb(variants), placeholder: `data:image/webp;base64,${tiny.toString("base64")}`,
-      bytes_original: file.size, bytes_stored: stored, credit: String(form?.get("credit") ?? "") || null, created_by: me.id,
+      jpeg_url: jpegUrl, bytes_original: file.size, bytes_stored: stored, credit: String(form?.get("credit") ?? "") || null, created_by: me.id,
     });
     return Response.json({ media: data, saved: Math.max(0, 1 - stored / 2 / file.size) });
   } catch (e) {

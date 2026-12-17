@@ -21,7 +21,7 @@ const schema = z.object({
   kind: z.enum(["delegate", "sponsor_guest", "media", "audience"], { error: "Choose one" }),
   interests: opt(500), dietary: opt(120), accessibility: opt(200),
   consentPrivacy: z.literal(true, { error: "Please accept the privacy notice" }),
-  consentFilming: z.boolean().default(false), consentUpdates: z.boolean().default(false),
+  consentFilming: z.boolean().default(false), consentUpdates: z.boolean().default(false), consentWhatsapp: z.boolean().default(false),
 });
 
 export async function POST(req: Request, ctx: { params: Promise<{ slug: string }> }) {
@@ -50,12 +50,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ slug: string }
     if ((c?.n ?? 0) >= ev.capacity) status = "waitlist";
   }
   const ref = makeRef("TBR-D");
-  const lead = await insert<{ id: string }>("leads", { ref, kind: "delegate", title: `Delegate · ${d.organisation}`, name: d.fullName, email: d.email, phone: d.phone, source: `event:${ev.slug}`, payload: d, stage: "new" }, "id");
+  const lead = await insert<{ id: string }>("leads", { ref, kind: "delegate", title: `Delegate · ${d.organisation}`, name: d.fullName, email: d.email, phone: d.phone, source: `event:${ev.slug}`, payload: d, stage: "new",
+    ...(d.consentWhatsapp && d.phone ? { whatsapp_optin: true, whatsapp_optin_at: new Date().toISOString() } : {}) }, "id");
   let reg: { ticket_code: string };
   try {
     reg = await insert<{ ticket_code: string }>("registrations", {
       event_id: ev.id, ref, kind: d.kind, status, full_name: d.fullName, email: d.email, phone: d.phone, org_name: d.organisation, designation: d.designation,
-      dietary: d.dietary, accessibility: d.accessibility, interests: d.interests ? [d.interests] : [], consents: { privacy: true, filming: d.consentFilming, updates: d.consentUpdates }, lead_id: lead.id,
+      dietary: d.dietary, accessibility: d.accessibility, interests: d.interests ? [d.interests] : [], consents: { privacy: true, filming: d.consentFilming, updates: d.consentUpdates, whatsapp: d.consentWhatsapp }, lead_id: lead.id,
     }, "ticket_code");
   } catch {
     return json({ error: "server", message: "We couldn't save that. Please try again." }, 502);

@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertStaff } from "@/lib/auth";
@@ -63,6 +64,7 @@ export async function setRegistrations(eventId: string, f: FormData) {
   await q(`update registrations set status = $1, checked_in_at = case when $1 = 'checked_in' then coalesce(checked_in_at, now()) else checked_in_at end
            where id = any($2::uuid[]) and event_id = $3`, [status, ids, eventId]);
   if (f.get("notify") === "on") await notifyRegistrations(ids, status, me.id);
+  await audit(me.id, "registration.status", "event", eventId, `${ids.length} registration${ids.length === 1 ? "" : "s"} → ${status}`);
   revalidatePath(`/admin/events/${eventId}`);
 }
 

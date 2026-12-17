@@ -7,13 +7,19 @@ const TABLES: Record<string, string> = {
   organisations: "kind,name,city,segment,priority,website,notes,created_at",
   registrations: "ref,kind,status,full_name,email,phone,org_name,designation,dietary,accessibility,checked_in_at,created_at",
   email_log: "to_email,template,subject,status,error,created_at",
+  transactions: "occurred_on,kind,category,description,amount_inr,gst_inr,method,reference,counterparty,partner,created_at",
+  invoices: "number,status,issued_on,due_on,amount_inr,tax_mode,paid_inr,created_at",
+  tasks: "title,status,priority,due_on,completed_at,created_at",
 };
+const FOUNDERS_ONLY = new Set(["transactions", "invoices"]);
 
 /** CSV download of a console table. Cells starting with = + - @ are neutralised for spreadsheet safety. */
 export async function GET(req: Request) {
-  try { await assertStaff(); } catch { return new Response("Forbidden", { status: 403 }); }
+  let me;
+  try { me = await assertStaff(); } catch { return new Response("Forbidden", { status: 403 }); }
   const url = new URL(req.url);
   const table = url.searchParams.get("table") ?? "";
+  if (FOUNDERS_ONLY.has(table) && me.role !== "founder") return new Response("Founders only", { status: 403 });
   const cols = TABLES[table];
   if (!cols) return new Response("Unknown table", { status: 400 });
   const ev = url.searchParams.get("event");

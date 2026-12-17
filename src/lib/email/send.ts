@@ -25,7 +25,7 @@ type SendOpts = { leadId?: string | null; sentBy?: string | null; marketing?: bo
 
 async function log(rows: Record<string, unknown>[]) {
   if (!dbConfigured() || !rows.length) return;
-  const keys = ["to_email", "template", "subject", "resend_id", "status", "error", "lead_id", "sent_by"];
+  const keys = ["to_email", "template", "subject", "resend_id", "status", "error", "lead_id", "sent_by", "campaign_id"];
   try { await insertMany("email_log", rows.map((r) => Object.fromEntries(keys.map((k) => [k, r[k] ?? null])))); } catch (e) { console.error("[email] log failed", (e as Error).message); }
 }
 
@@ -54,7 +54,7 @@ export async function sendMail(to: string | string[], mail: Mail, opts: SendOpts
 }
 
 /** Personalised bulk send through Resend's batch API (100 per call). Skips anyone who unsubscribed. */
-export async function sendBatch(items: { to: string; mail: Mail; leadId?: string | null }[], sentBy?: string | null): Promise<{ sent: number; failed: number; skipped: number }> {
+export async function sendBatch(items: { to: string; mail: Mail; leadId?: string | null }[], sentBy?: string | null, campaignId?: string | null): Promise<{ sent: number; failed: number; skipped: number }> {
   let sent = 0, failed = 0, skipped = 0;
   let unsubscribed = new Set<string>();
   if (dbConfigured()) {
@@ -73,7 +73,7 @@ export async function sendBatch(items: { to: string; mail: Mail; leadId?: string
         })),
       );
       const ids = (data as { data?: { id: string }[] } | null)?.data ?? [];
-      await log(chunk.map((c, k) => ({ to_email: c.to, template: c.mail.template, subject: c.mail.subject, resend_id: ids[k]?.id ?? null, status: error ? "failed" : "sent", error: error?.message ?? null, lead_id: c.leadId ?? null, sent_by: sentBy ?? null })));
+      await log(chunk.map((c, k) => ({ to_email: c.to, template: c.mail.template, subject: c.mail.subject, resend_id: ids[k]?.id ?? null, status: error ? "failed" : "sent", error: error?.message ?? null, lead_id: c.leadId ?? null, sent_by: sentBy ?? null, campaign_id: campaignId ?? null })));
       if (error) failed += chunk.length; else sent += chunk.length;
     } catch {
       failed += chunk.length;

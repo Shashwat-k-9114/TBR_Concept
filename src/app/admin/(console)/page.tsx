@@ -23,6 +23,10 @@ export default async function Dashboard() {
     q<{ id: string; body: string; kind: string; created_at: string; lead_id: string | null }>("select id, body, kind, created_at, lead_id from activities order by created_at desc limit 10"),
     one<{ value: Partial<typeof GATE2> }>("select value from site_settings where key = 'gate2'"),
   ]);
+  const [myTasks, week] = await Promise.all([
+    q<{ id: string; title: string; due_on: string | null; lead_id: string | null }>("select id, title, due_on, lead_id from tasks where assignee_id = $1 and status <> 'done' order by due_on nulls last, created_at limit 8", [me.id]),
+    q<{ id: string; title: string; status: string; scheduled_at: string; platforms: string[] }>("select id, title, status, scheduled_at, platforms from social_posts where scheduled_at between now() - interval '1 hour' and now() + interval '7 days' and status <> 'published' order by scheduled_at limit 8"),
+  ]);
   const g = { ...GATE2, ...(gate?.value ?? {}) };
   const stageRow = (s: Stage) => byStage.find((r) => r.stage === s) ?? { n: 0, v: "0" };
   const openN = OPEN_STAGES.reduce((a, s) => a + stageRow(s).n, 0);
@@ -76,7 +80,25 @@ export default async function Dashboard() {
         </section>
 
         <section className="con-card">
-          <div className="con-card-head"><h2>Recent activity</h2></div>
+          <div className="con-card-head"><h2>My tasks</h2><Link href="/admin/tasks" className="adm-link">All tasks →</Link></div>
+          {myTasks.length === 0 ? <p className="adm-muted">Nothing assigned to you.</p> : (
+            <ul className="con-timeline">{myTasks.map((t) => (
+              <li key={t.id}><time>{t.due_on ? `due ${when(t.due_on)}` : "no date"}</time>{t.lead_id ? <Link href={`/admin/leads/${t.lead_id}`}>{t.title}</Link> : t.title}</li>
+            ))}</ul>
+          )}
+        </section>
+
+        <section className="con-card">
+          <div className="con-card-head"><h2>Posting this week</h2><Link href="/admin/social" className="adm-link">Calendar →</Link></div>
+          {week.length === 0 ? <p className="adm-muted">Nothing scheduled for the next 7 days.</p> : (
+            <ul className="con-timeline">{week.map((p) => (
+              <li key={p.id}><time>{when(p.scheduled_at, true)} · {p.platforms.join(", ")}</time><Link href={`/admin/social/${p.id}`}>{p.title}</Link> <Pill v={p.status} /></li>
+            ))}</ul>
+          )}
+        </section>
+
+        <section className="con-card">
+          <div className="con-card-head"><h2>Recent activity</h2><Link href="/admin/activity" className="adm-link">Everything →</Link></div>
           {recent.length === 0 ? <p className="adm-muted">Activity from forms, emails and the team appears here.</p> : (
             <ul className="con-timeline">{recent.map((a) => (
               <li key={a.id} data-kind={a.kind}><time>{ago(a.created_at)} · {a.kind}</time>{a.lead_id ? <Link href={`/admin/leads/${a.lead_id}`}>{a.body}</Link> : a.body}</li>

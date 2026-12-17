@@ -46,6 +46,7 @@ export function RegisterForm({ slug, approval }: { slug: string; approval: boole
       <Check name="consentPrivacy" required error={errors.consentPrivacy}>I agree to the <a href="/privacy" className="underline">privacy notice</a>.</Check>
       <Check name="consentFilming">I understand parts of the event may be photographed or filmed.</Check>
       <Check name="consentUpdates">Send me occasional updates about future events.</Check>
+      <Check name="consentWhatsapp">I&apos;m happy to get event reminders and updates on WhatsApp at the number above. Reply STOP at any time.</Check>
       <LiquidButton type="submit" variant="primary" size="lg" disabled={busy}>{busy ? "Sending…" : approval ? "Request invitation" : "Register"}</LiquidButton>
     </form>
   );

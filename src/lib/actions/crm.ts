@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertStaff } from "@/lib/auth";
@@ -76,8 +77,9 @@ export async function emailLead(leadId: string, f: FormData) {
 }
 
 export async function deleteLead(id: string) {
-  await assertStaff();
-  await q("delete from leads where id = $1", [id]);
+  const me = await assertStaff();
+  const gone = await one<{ title: string }>("delete from leads where id = $1 returning title", [id]);
+  if (gone) await audit(me.id, "lead.delete", "lead", null, `Deleted lead “${gone.title}”`);
   revalidatePath("/admin/leads");
   redirect("/admin/leads");
 }
@@ -142,6 +144,7 @@ export async function importRows(kind: "organisations" | "leads", rows: Record<s
       try { created += await insertMany("leads", batch.slice(i, i + 200)); } catch { skipped += batch.slice(i, i + 200).length; }
     }
   }
+  await audit(me.id, `${kind}.import`, kind === "leads" ? "lead" : "org", null, `Imported ${created} ${kind} from CSV (${skipped} skipped)`);
   revalidatePath(`/admin/${kind}`);
   return { created, skipped };
 }
@@ -155,6 +158,7 @@ export async function setApplication(id: string, f: FormData) {
   if (f.get("notify") === "on" && app && status !== app.status && (status === "shortlisted" || status === "selected" || status === "not_selected")) {
     await sendMail(app.email, applicationDecision(app.full_name, status, str(f, "message") ?? undefined), { sentBy: me.id });
   }
+  if (app && status && status !== app.status) await audit(me.id, "application.status", "application", id, `${app.full_name}: ${app.status} → ${status}`);
   revalidatePath(`/admin/applications/${id}`);
   revalidatePath("/admin/applications");
 }
@@ -168,6 +172,7 @@ export async function addTeamMember(f: FormData) {
   if (!email || !["founder", "team", "editor"].includes(role)) return;
   await q(`insert into users (email, full_name, role) values ($1, $2, $3)
            on conflict (email) do update set role = excluded.role, full_name = coalesce(users.full_name, excluded.full_name)`, [email, str(f, "full_name"), role]);
+  await audit(me.id, "team.add", "team", null, `Gave ${email} ${role} access`);
   revalidatePath("/admin/team");
 }
 
@@ -177,5 +182,6 @@ export async function removeTeamMember(email: string) {
   if (email.toLowerCase() === me.email.toLowerCase()) throw new Error("You can't remove yourself.");
   // Demote and end every open session for that person.
   await q("update users set role = 'member', session_version = session_version + 1 where email = $1", [email]);
+  await audit(me.id, "team.remove", "team", null, `Removed console access for ${email}`);
   revalidatePath("/admin/team");
 }

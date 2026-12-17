@@ -17,10 +17,16 @@ export async function GET(req: Request) {
             (select count(*)::int from applications where created_at > now() - interval '1 day') as apps,
             (select count(*)::int from registrations where created_at > now() - interval '1 day') as regs`);
   const due = await q<{ title: string; next_action: string | null }>("select title, next_action from leads where next_action_on <= current_date and stage not in ('won', 'lost') order by next_action_on limit 25");
-  if (!c || c.leads + c.apps + c.regs + due.length === 0) return Response.json({ skipped: "nothing to report" });
+  const tasks = await q<{ title: string; who: string | null }>("select t.title, coalesce(u.full_name, u.email) who from tasks t left join users u on u.id = t.assignee_id where t.status <> 'done' and t.due_on <= current_date order by t.due_on limit 25");
+  const posts = await q<{ title: string; status: string; platforms: string[] }>("select title, status, platforms from social_posts where (scheduled_at at time zone 'Asia/Kolkata')::date = (now() at time zone 'Asia/Kolkata')::date and status <> 'published' order by scheduled_at");
+  if (!c || c.leads + c.apps + c.regs + due.length + tasks.length + posts.length === 0) return Response.json({ skipped: "nothing to report" });
   await sendMail(teamInbox(), teamDigest(
     [["New leads (24h)", String(c.leads)], ["New candidate applications", String(c.apps)], ["New event registrations", String(c.regs)]],
-    due.map((d) => `${d.title}${d.next_action ? `: ${d.next_action}` : ""}`),
+    [
+      ...due.map((d) => `${d.title}${d.next_action ? `: ${d.next_action}` : ""}`),
+      ...tasks.map((t) => `Task: ${t.title}${t.who ? ` (${t.who})` : ""}`),
+      ...posts.map((p) => `Posting today on ${p.platforms.join(", ")}: ${p.title} (${p.status})`),
+    ],
   ));
   return Response.json({ ok: true });
 }

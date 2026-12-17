@@ -21,8 +21,8 @@ export async function updateMedia(id: string, alt: string, credit: string | null
 
 export async function deleteMedia(id: string) {
   await assertStaff("editor");
-  const m = await one<{ variants: { avif: string; webp: string }[] }>("delete from media where id = $1 returning variants", [id]);
-  if (m) await removeFiles(m.variants.flatMap((v) => [v.avif, v.webp]));
+  const m = await one<{ variants: { avif: string; webp: string }[]; jpeg_url: string | null }>("delete from media where id = $1 returning variants, jpeg_url", [id]);
+  if (m) await removeFiles([...m.variants.flatMap((v) => [v.avif, v.webp]), ...(m.jpeg_url ? [m.jpeg_url] : [])]);
   touchPublic();
 }
 

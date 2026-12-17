@@ -85,6 +85,33 @@ Removing someone signs them out everywhere at once.
 2. In Vercel, remove `thebelievingroom.com` and `www.thebelievingroom.com` from the old `thebelievingroom` project and add them to `tbr-concept`. The DNS records stay the same, because both projects are on the same team.
 3. Keep the old project for a week. Rolling back means moving the domains back.
 
+## 6. Finance, tasks, activity, campaigns and the social calendar
+
+All of this lives in the console and links back to leads, organisations and events.
+
+- **Finance** (founders only, hidden from the team and interns): transactions (income, expenses, partner capital and drawings), GST invoices with a printable PDF and a private client link, payments that update the invoice and the matching sponsorship, monthly budgets against actual spend, and an overview with cash position, runway, receivables, event P&L and GST. Fill in **Finance → Company details** first (legal name, GSTIN, PAN, bank, UPI). Invoices are numbered TBR/2026-27/001 by financial year. The invoice template is a working draft, not reviewed by a chartered accountant: have your CA check the GST treatment before the first real invoice.
+- **Tasks**: a board per person, also on each lead. Due tasks appear in the morning digest.
+- **Activity**: who did what, when. Money entries only show to founders.
+- **Campaigns**: email or WhatsApp to any CRM audience (leads by type and stage, event registrations, candidates, organisation contacts). Schedule them and the hourly job sends them. Unsubscribed addresses are always skipped.
+- **WhatsApp**: only people with a recorded opt-in are included in WhatsApp campaigns (the event registration form now asks; the team can also record a consent given in person on the lead page). Replies of STOP remove the opt-in.
+- **Social calendar**: month view and status board. Editors draft and submit for review; the team approves. Drag a post to another day to move it. Paste the live link when it's posted and it can appear in the website's reels strip.
+
+### WhatsApp Business (optional, when you're ready)
+
+Until this is set up, WhatsApp works in **click-to-chat mode**: one tap opens WhatsApp on a phone with the message filled in, and the console records it.
+
+1. In Meta Business Suite, create a WhatsApp Business account and add a phone number that is not already on the WhatsApp app.
+2. In developers.facebook.com, create an app with the WhatsApp product, generate a permanent System User token with whatsapp_business_messaging and whatsapp_business_management.
+3. In Vercel, add WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_WABA_ID, WHATSAPP_VERIFY_TOKEN (any random string) and META_APP_SECRET, then redeploy.
+4. In the app's WhatsApp → Configuration, set the webhook to https://thebelievingroom.com/api/whatsapp/webhook with the same verify token, and subscribe to **messages**.
+5. Create message templates in WhatsApp Manager (marketing ones need approval). Approved templates appear in the campaign editor. Meta charges per conversation; check current rates in WhatsApp Manager before a large send.
+
+### Instagram auto-publishing (optional)
+
+Needs an Instagram professional account linked to a Facebook Page and an app with instagram_content_publish. Add INSTAGRAM_TOKEN and INSTAGRAM_USER_ID in Vercel. Approved posts with "publish automatically" ticked then go out at their time; you can also press "Publish to Instagram now". LinkedIn, YouTube and X stay manual: post, then paste the link.
+
+The hourly job (/api/cron/hourly) needs Vercel Pro; on Hobby, scheduled campaigns and auto-posts wait until you press Send or Publish.
+
 ## Day one in the console
 
 1. **Gallery:** upload the Season 01 photos. Tick **Consent confirmed**, then **Live on site**. Tick **Feature on home** for the photos you want on the home page band.

@@ -46,3 +46,15 @@ export async function requireSignedIn(next = "/portal"): Promise<Profile> {
   if (!p) redirect(`/portal/login?next=${encodeURIComponent(next)}`);
   return p;
 }
+
+/** Company financials are founders-only. */
+export async function requireFounder(): Promise<Profile> {
+  const p = await requireStaff();
+  if (p.role !== "founder") redirect("/admin?founders=1");
+  return p;
+}
+export async function assertFounder(): Promise<Profile> {
+  const p = await assertStaff();
+  if (p.role !== "founder") throw new Error("Only founders can see or change the company's finances.");
+  return p;
+}

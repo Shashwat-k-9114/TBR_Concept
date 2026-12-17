@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  */
 export function SiteChrome({ before, after, children }: { before: ReactNode; after: ReactNode; children: ReactNode }) {
   const p = usePathname();
-  const inAdmin = p.startsWith("/admin") || p.startsWith("/portal") || p.startsWith("/ticket/");
+  const inAdmin = p.startsWith("/admin") || p.startsWith("/portal") || p.startsWith("/ticket/") || p.startsWith("/invoice/");
   if (inAdmin) return <main id="main">{children}</main>;
   return (
     <>
