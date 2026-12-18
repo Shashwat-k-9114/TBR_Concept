@@ -46,7 +46,9 @@ for (const f of readdirSync("db/migrations").filter((f) => f.endsWith(".sql")).s
   if (done.has(f)) { console.log(`skip ${f}`); continue; }
   const stmts = splitSql(readFileSync(`db/migrations/${f}`, "utf8")).map((s) => [s]);
   try {
-    await runTx([...stmts, ["insert into schema_migrations (name) values ($1)", [f]]]);
+    // Preview and production builds can start together against one database. The advisory lock makes the second wait;
+    // every migration is written to be re-runnable, so it then re-applies harmlessly and the record is kept once.
+    await runTx([["select pg_advisory_xact_lock(7240011)"], ...stmts, ["insert into schema_migrations (name) values ($1) on conflict (name) do nothing", [f]]]);
     console.log(`applied ${f} (${stmts.length} statements)`);
   } catch (e) {
     console.error(`failed ${f}: ${e.message}`);
