@@ -90,7 +90,10 @@ export async function checkIn(eventId: string, raw: string): Promise<{ ok: boole
   if (!r) return { ok: false, message: "No ticket with that code." };
   if (r.event_id !== eventId) return { ok: false, message: "This ticket is for a different event.", name: r.full_name };
   if (r.status === "checked_in") return { ok: false, message: `Already checked in at ${new Date(r.checked_in_at!).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" })}.`, name: r.full_name, org: r.org_name ?? undefined };
-  if (r.status !== "approved") return { ok: false, message: `Not approved (status: ${r.status.replace("_", " ")}).`, name: r.full_name };
+  if (r.status !== "approved") {
+    const why: Record<string, string> = { pending: "is still waiting for approval. Approve them on the event page first", waitlist: "is on the waitlist", declined: "was declined", cancelled: "was cancelled" };
+    return { ok: false, message: `Don't let them in yet: this registration ${why[r.status] ?? `is ${r.status.replace("_", " ")}`}.`, name: r.full_name };
+  }
   // The status guard makes a double scan from two phones check in only once.
   const done = await one("update registrations set status = 'checked_in', checked_in_at = now() where id = $1 and status = 'approved' returning 1", [r.id]);
   if (!done) return { ok: false, message: "Already checked in.", name: r.full_name };
@@ -142,4 +145,14 @@ export async function updateSponsorship(id: string, f: FormData) {
   await update("sponsorships", id, { status: str(f, "status") ?? undefined, amount_inr: Number(str(f, "amount_inr") ?? 0), cleared_inr: Number(str(f, "cleared_inr") ?? 0), signed_on: str(f, "signed_on") });
   revalidatePath("/admin/sponsorships");
   revalidatePath("/admin");
+}
+
+/** One tap from the event page: show it on the website and take registrations, or take it down again. */
+export async function setEventLive(id: string, live: boolean) {
+  const me = await assertStaff();
+  const e = await one<{ slug: string; title: string }>(
+    live ? "update events set status = 'open', is_public = true where id = $1 returning slug, title" : "update events set status = 'closed' where id = $1 returning slug, title", [id]);
+  if (!e) return;
+  await audit(me.id, live ? "event.open" : "event.close", "event", id, `${e.title}: registration ${live ? "opened and shown on the website" : "closed"}`);
+  revalidatePath(`/admin/events/${id}`); revalidatePath("/admin/events"); revalidatePath(`/events/${e.slug}`); revalidatePath("/events"); revalidatePath("/");
 }

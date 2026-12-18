@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { q } from "@/lib/db/sql";
-import { Head, ago, when } from "@/components/console/ui";
+import { Head, ago, when, say } from "@/components/console/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +39,7 @@ export default async function Activity({ searchParams }: { searchParams: Promise
       </section>
       <form className="con-filters" method="get">
         <select name="who" defaultValue={who ?? ""} aria-label="Person"><option value="">Everyone</option>{people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
-        <select name="what" defaultValue={what ?? ""} aria-label="Type"><option value="">Everything</option>{["lead", "campaign", "whatsapp", "post", "event", "task", "application", ...(founder ? ["invoice", "transaction"] : []), "team"].map((k) => <option key={k}>{k}</option>)}</select>
+        <select name="what" defaultValue={what ?? ""} aria-label="Type"><option value="">Everything</option>{["lead", "campaign", "whatsapp", "post", "event", "task", "application", ...(founder ? ["invoice", "transaction"] : []), "team"].map((k) => <option key={k} value={k}>{say(k)}</option>)}</select>
         <select name="days" defaultValue={days} aria-label="Period"><option value="1">Today</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option></select>
         <button className="adm-btn">Filter</button>
       </form>

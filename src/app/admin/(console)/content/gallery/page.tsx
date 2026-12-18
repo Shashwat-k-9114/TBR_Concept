@@ -2,8 +2,9 @@ import { requireStaff } from "@/lib/auth";
 import { q } from "@/lib/db/sql";
 import { removeGalleryItem, updateGalleryItem } from "@/lib/actions/cms";
 import { nearest, type Media } from "@/lib/media";
-import { Empty, Head, Pill } from "@/components/console/ui";
+import { Empty, Head, Pill, say } from "@/components/console/ui";
 import { GalleryUpload } from "@/components/console/GalleryUpload";
+import { Submit, Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,10 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
   const albums = allAlbums.map((a) => a.album);
   return (
     <>
-      <Head title="Gallery" lede="Photos for the website gallery and the home page. A photo can only go live once you confirm everyone recognisable in it consented to publication." />
+      <Head help="website" title="Gallery" lede="Photos for the website gallery and the home page. A photo can only go live once you confirm everyone recognisable in it consented to publication." />
       <GalleryUpload />
       <form className="con-filters" method="get" style={{ marginTop: 18 }}>
-        <select name="album" defaultValue={album ?? ""} aria-label="Album"><option value="">All albums</option>{albums.map((a) => <option key={a}>{a}</option>)}</select>
+        <select name="album" defaultValue={album ?? ""} aria-label="Album"><option value="">All albums</option>{albums.map((a) => <option key={a} value={a}>{say(a)}</option>)}</select>
         <button className="adm-btn">Show</button><span className="adm-spacer" />
         <span className="adm-muted">{items.filter((i) => i.published).length} live · {items.length} total</span>
       </form>
@@ -40,9 +41,9 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
                     <label className="con-check"><input type="checkbox" name="consent_ok" defaultChecked={it.consent_ok} /> Consent confirmed</label>
                     <label className="con-check"><input type="checkbox" name="published" defaultChecked={it.published} /> Live on site</label>
                     <label className="con-check"><input type="checkbox" name="featured" defaultChecked={it.featured} /> Feature on home</label>
-                    <button className="adm-btn adm-btn-small">Save</button>
+                    <Submit kind="default" small>Save</Submit>
                   </form>
-                  <form action={removeGalleryItem.bind(null, it.id)}><button className="adm-link" style={{ fontSize: "0.78rem" }}>Remove from gallery</button></form>
+                  <form action={removeGalleryItem.bind(null, it.id)}><Confirm kind="link" message="Remove this photo from the gallery? The file stays in the media library.">Remove from gallery</Confirm></form>
                 </figcaption>
               </figure>
             );

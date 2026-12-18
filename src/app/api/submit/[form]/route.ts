@@ -1,5 +1,5 @@
 import type { ZodType } from "zod";
-import { candidateRegistrationOpen, submissionsOpen } from "@/config/site";
+import { registrationState } from "@/lib/db/public";
 import { cell, FORMS, isFormKey } from "@/lib/forms";
 import { clientIp, json, limitHit, makeRef, readJson, sameOrigin } from "@/lib/security";
 import { appendRow, sheetsConfigured } from "@/lib/sheets";
@@ -18,10 +18,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ form: string }
   const { form } = await ctx.params;
   if (!isFormKey(form)) return json({ error: "not_found", message: "Unknown form." }, 404);
   if (!sameOrigin(req)) return json({ error: "forbidden", message: "Cross-site request blocked." }, 403);
-  if (form === "audience" && !submissionsOpen.audience) {
+  const reg = form === "audience" || form === "candidate" ? await registrationState() : null;
+  if (form === "audience" && !reg?.audienceOpen) {
     return json({ error: "closed", message: "Audience registration is paused right now." }, 403);
   }
-  if (form === "candidate" && !candidateRegistrationOpen()) {
+  if (form === "candidate" && !reg?.candidateOpen) {
     return json({ error: "closed", message: "Candidate registration has closed." }, 403);
   }
   if (!limitHit(`${form}:${clientIp(req)}`, 6)) {

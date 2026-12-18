@@ -4,6 +4,7 @@ import { addSocial, deleteSocial, updateSocial } from "@/lib/actions/cms";
 import { nearest, type Media } from "@/lib/media";
 import { Empty, Field, Head, Pill, when } from "@/components/console/ui";
 import { MediaPicker } from "@/components/console/MediaPicker";
+import { Submit, Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function SocialAdmin() {
     `select s.*, case when m.id is null then null else json_build_object('id', m.id, 'alt', m.alt, 'width', m.width, 'height', m.height, 'variants', m.variants, 'placeholder', m.placeholder) end as thumb from social_items s left join media m on m.id = s.thumb_id order by s.sort, s.posted_on desc nulls last`);
   return (
     <>
-      <Head title="Social & reels" lede="Instagram reels and posts, YouTube Shorts and videos, LinkedIn posts. They appear in the “From the room” strip on the home page and the gallery. Nothing loads from Instagram until a visitor taps, so the site stays fast." />
+      <Head help="website" title="Social & reels" lede="Instagram reels and posts, YouTube Shorts and videos, LinkedIn posts. They appear in the “From the room” strip on the home page and the gallery. Nothing loads from Instagram until a visitor taps, so the site stays fast." />
       <div className="con-split">
         <div>
           {data.length === 0 ? <Empty title="Nothing yet">Paste a link on the right.</Empty> : (
@@ -29,10 +30,10 @@ export default async function SocialAdmin() {
                       <input type="hidden" name="thumb_id" value={s.thumb_id ?? ""} />
                       <input name="sort" type="number" defaultValue={s.sort} aria-label="Order" />
                       <label className="con-check"><input type="checkbox" name="published" defaultChecked={s.published} /> Live</label>
-                      <button className="adm-btn adm-btn-small">Save</button>
+                      <Submit kind="default" small>Save</Submit>
                     </form>
                     <small className="adm-muted">{when(s.posted_on)}</small>
-                    <form action={deleteSocial.bind(null, s.id)}><button className="adm-link" style={{ fontSize: "0.78rem" }}>Delete</button></form>
+                    <form action={deleteSocial.bind(null, s.id)}><Confirm kind="link" message="Remove this from the website's reels strip?">Delete</Confirm></form>
                   </figcaption>
                 </figure>
               ))}
@@ -45,7 +46,7 @@ export default async function SocialAdmin() {
           <Field label="Caption"><input name="title" /></Field>
           <Field label="Posted on"><input name="posted_on" type="date" /></Field>
           <MediaPicker name="thumb_id" label="Cover frame (recommended, 9:16)" />
-          <div><button className="adm-btn adm-btn-primary">Add</button></div>
+          <div><Submit pendingText="Adding…" doneText="Added ✓">Add</Submit></div>
         </form>
       </div>
     </>

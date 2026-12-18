@@ -16,7 +16,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
      order by created_at desc limit 1000`, [status || null, season || null, query ? like(query) : null]);
   return (
     <>
-      <Head title="Candidates" lede="Applications to pitch on the show. Students never pay; nobody is published without their consent."
+      <Head help="candidates" title="Candidates" lede="Applications to pitch on the show. Students never pay; nobody is published without their consent."
         actions={<a className="adm-btn" href="/api/console/export?table=applications">Export CSV</a>} />
       <form className="con-filters" method="get">
         <input type="search" name="q" defaultValue={query} placeholder="Name, college, email, ref…" aria-label="Search" />
@@ -24,7 +24,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
         <input name="season" defaultValue={season} placeholder="Season (S02)" style={{ maxWidth: 120 }} aria-label="Season" />
         <button className="adm-btn">Filter</button><span className="adm-spacer" /><span className="adm-muted">{rows.length}</span>
       </form>
-      {rows.length === 0 ? <Empty title="No applications yet">They arrive here from the candidate form.</Empty> : (
+      {rows.length === 0 ? <Empty title="No applications yet" action={{ href: "/admin/content/settings", label: "Check applications are open" }}>They arrive here from the candidate form on the website, but only while applications are switched on.</Empty> : (
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th>Candidate</th><th>College</th><th className="adm-hide-sm">Industry</th><th>Status</th><th className="con-num">Score</th><th className="adm-hide-sm">Applied</th></tr></thead>
           <tbody>{rows.map((r) => (

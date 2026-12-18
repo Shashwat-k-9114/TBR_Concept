@@ -44,7 +44,7 @@ export default async function FinanceOverview() {
 
   return (
     <>
-      <Head eyebrow={`Founders only · FY ${fy.label}`} title="Finance" lede="Every rupee in and out, linked to the deals, organisations and events in the CRM. Amounts exclude GST unless marked."
+      <Head help="money" eyebrow={`Founders only · FY ${fy.label}`} title="Finance" lede="Every rupee in and out, linked to the deals, organisations and events in the CRM. Amounts exclude GST unless marked."
         actions={<><Link className="adm-btn" href="/admin/finance/transactions#add">Add transaction</Link><Link className="adm-btn adm-btn-primary" href="/admin/finance/invoices/new">New invoice</Link></>} />
       <FinanceTabs current="/admin/finance" />
       <div className="con-kpis">

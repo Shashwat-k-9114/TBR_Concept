@@ -6,6 +6,7 @@ import type { Media } from "@/lib/media";
 import { Field, Head } from "@/components/console/ui";
 import { MediaPicker } from "@/components/console/MediaPicker";
 import { MarkdownEditor } from "@/components/console/MarkdownEditor";
+import { Submit, Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
             <Field label="Web address"><input name="slug" defaultValue={p?.slug ?? ""} placeholder="from the title" /></Field>
             <Field label="Tags" hint="Comma-separated"><input name="tags" defaultValue={(p?.tags ?? []).join(", ")} /></Field>
             <Field label="Author"><input name="author" defaultValue={p?.author ?? "The Believing Room Team"} /></Field>
-            <button className="adm-btn adm-btn-primary" type="submit">Save</button>
+            <Submit>Save</Submit>
           </div>
           <div className="con-card con-form"><MediaPicker name="cover_id" label="Cover image" initial={p?.cover ?? null} /></div>
           <div className="con-card con-form">
@@ -48,7 +49,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
           </div>
         </div>
       </form>
-      {!isNew && <form action={deletePost.bind(null, id)} style={{ marginTop: 16 }}><button className="adm-btn adm-btn-danger">Delete article</button></form>}
+      {!isNew && <form action={deletePost.bind(null, id)} style={{ marginTop: 16 }}><Confirm message="Delete this article? If it is published it disappears from the website.">Delete article</Confirm></form>}
     </>
   );
 }

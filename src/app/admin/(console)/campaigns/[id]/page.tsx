@@ -9,6 +9,7 @@ import { Head, Kpi, Pill, when } from "@/components/console/ui";
 import { CampaignEditor } from "@/components/console/CampaignEditor";
 import { CampaignSend } from "@/components/console/CampaignSend";
 import { ManualWa } from "@/components/console/ManualWa";
+import { Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
   const manualSent = manual.length ? new Set((await q<{ phone: string }>("select phone from wa_messages where campaign_id = $1", [id])).map((r) => r.phone)) : new Set<string>();
   return (
     <>
-      <Head eyebrow={`${c.channel === "email" ? "Email" : "WhatsApp"} campaign`} title={c.name} actions={<Pill v={c.status} />}
+      <Head help="campaign" eyebrow={`${c.channel === "email" ? "Email" : "WhatsApp"} campaign`} title={c.name} actions={<Pill v={c.status} />}
         lede={c.sent_at ? `Sent ${when(c.sent_at, true)}` : c.scheduled_at ? `Scheduled for ${when(c.scheduled_at, true)} IST` : undefined} />
       {saved && <p className="con-note" role="status" style={{ marginBottom: 12 }}>Saved.</p>}
       {c.error && <p className="con-note" style={{ marginBottom: 12, borderColor: "var(--adm-danger)" }}>Last attempt failed: {c.error}</p>}
@@ -56,7 +57,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
               <ManualWa campaignId={id} rows={manual.map((r) => ({ phone: r.phone!, name: r.name, leadId: r.leadId, done: manualSent.has(r.phone!), href: waLink(r.phone!, fill(c.body ?? "", r)), text: fill(c.body ?? "", r) }))} />
             </section>
           )}
-          {(c.status === "draft" || c.status === "failed") && <form action={deleteCampaign.bind(null, id)} style={{ marginTop: 16 }}><button className="adm-btn adm-btn-danger">Delete draft</button></form>}
+          {(c.status === "draft" || c.status === "failed") && <form action={deleteCampaign.bind(null, id)} style={{ marginTop: 16 }}><Confirm message="Delete this draft campaign?">Delete draft</Confirm></form>}
         </>
       )}
     </>

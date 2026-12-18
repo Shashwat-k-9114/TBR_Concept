@@ -15,7 +15,7 @@ export default async function NewCampaign({ searchParams }: { searchParams: Prom
   ]);
   return (
     <>
-      <Head title={channel === "email" ? "New email campaign" : "New WhatsApp campaign"} />
+      <Head help="campaign" title={channel === "email" ? "New email campaign" : "New WhatsApp campaign"} />
       <CampaignEditor channel={channel} events={events} templates={templates.filter((t) => t.status === "APPROVED")} waLive={whatsappConfigured()} />
     </>
   );

@@ -16,7 +16,7 @@ export default async function NewInvoice({ searchParams }: { searchParams: Promi
   ]);
   return (
     <>
-      <Head eyebrow="Founders only" title="New invoice" />
+      <Head help="invoice" eyebrow="Founders only" title="New invoice" />
       <FinanceTabs current="/admin/finance/invoices" />
       <InvoiceForm orgs={orgs} events={events} leads={leads} preselectLead={lead} preselectOrg={org} />
     </>

@@ -3,6 +3,7 @@ import { one } from "@/lib/db/sql";
 import { saveFinanceSettings } from "@/lib/actions/finance";
 import { Field, Head } from "@/components/console/ui";
 import { FinanceTabs } from "../tabs";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function FinanceSettings() {
   const v = (await one<{ value: Record<string, string> }>("select value from site_settings where key = 'finance'"))?.value ?? {};
   return (
     <>
-      <Head eyebrow="Founders only" title="Company details" lede="What appears on every invoice. Add the GSTIN once the LLP is registered for GST; until then invoices go out without GST." />
+      <Head help="invoice" eyebrow="Founders only" title="Company details" lede="What appears on every invoice. Add the GSTIN once the LLP is registered for GST; until then invoices go out without GST." />
       <FinanceTabs current="/admin/finance/settings" />
       <form action={saveFinanceSettings} className="con-card con-form" style={{ maxWidth: 760 }}>
         <Field label="Legal name"><input name="legal_name" defaultValue={v.legal_name ?? "The Believing Room LLP"} /></Field>
@@ -26,7 +27,7 @@ export default async function FinanceSettings() {
           <Field label="UPI ID"><input name="upi" defaultValue={v.upi ?? ""} /></Field>
           <Field label="Invoice prefix" hint="Numbers look like TBR/2026-27/001"><input name="invoice_prefix" defaultValue={v.invoice_prefix ?? "TBR"} maxLength={8} /></Field>
         </div>
-        <div><button className="adm-btn adm-btn-primary">Save</button></div>
+        <div><Submit>Save</Submit></div>
       </form>
     </>
   );

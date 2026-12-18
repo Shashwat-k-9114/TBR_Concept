@@ -4,6 +4,7 @@ import { one, q } from "@/lib/db/sql";
 import { GATE2, OPEN_STAGES, STAGE_LABEL, STAGE_WEIGHT, type Stage } from "@/lib/db/constants";
 import { daysUntil, istDate, istHour } from "@/lib/time";
 import { platformShort } from "@/lib/social";
+import { setupChecklist } from "@/lib/setup";
 import { Bar, Head, Kpi, Pill, ago, inr, lakh, when } from "@/components/console/ui";
 
 export const dynamic = "force-dynamic";
@@ -109,6 +110,10 @@ export default async function OpsCenter({ searchParams }: { searchParams: Promis
     { href: "/admin/checkin", label: "Check-in", show: team },
   ].filter((x) => x.show);
   const hour = istHour();
+  const setup = team ? await setupChecklist(founder) : null;
+  const todo = setup?.items.filter((i) => !i.done) ?? [];
+  const required = setup?.items.filter((i) => !i.optional) ?? [];
+  const doneCount = required.filter((i) => i.done).length;
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", timeZone: "UTC" });
@@ -118,6 +123,34 @@ export default async function OpsCenter({ searchParams }: { searchParams: Promis
         title={`${hello}, ${(me.full_name ?? me.email).split(/[ @]/)[0]}`} lede="Everything that needs the company today, in one place." />
 
       {(sp.team || sp.founders) && <p className="con-note" role="status" style={{ marginBottom: 12 }}>{sp.founders ? "Finance is visible to founders only." : "That section is for the core team. Ask a founder if you need it."}</p>}
+      {setup?.health.map((h) => (
+        <div key={h.text} className="con-banner" data-tone={h.tone}><div><b>{h.text}</b></div><Link href={h.href} className="adm-btn">{h.cta}</Link></div>
+      ))}
+
+      {todo.length > 0 && (
+        <details className="con-card con-setup con-collapse" open={doneCount < Math.ceil(required.length / 2) || todo.some((i) => i.id === "email")}>
+          <summary>
+            <div><h2>Get the company set up</h2><small className="adm-muted">{doneCount} of {required.length} done</small></div>
+          </summary>
+          <div className="con-progress" role="progressbar" aria-valuemin={0} aria-valuemax={required.length} aria-valuenow={doneCount}><i style={{ width: `${(doneCount / required.length) * 100}%` }} /></div>
+          <ol className="con-steps">
+            {todo.map((i) => (
+              <li key={i.id}>
+                <span className="con-tick" aria-hidden />
+                <div><b>{i.title}</b><small>{i.why}</small></div>
+                <Link href={i.href} className="adm-btn adm-btn-small">{i.cta}</Link>
+              </li>
+            ))}
+            {setup!.items.some((i) => i.done) && (
+              <li data-done>
+                <span className="con-tick" aria-hidden>✓</span>
+                <div><small>Done: {setup!.items.filter((i) => i.done).map((i) => i.title.replace(/ \(optional\)$/, "").toLowerCase()).join(", ")}.</small></div>
+              </li>
+            )}
+          </ol>
+        </details>
+      )}
+
       <nav className="con-quick" aria-label="Quick add">
         {actions.map((x) => <Link key={x.href} href={x.href} className="con-quick-btn"><span aria-hidden>＋</span>{x.label}</Link>)}
       </nav>

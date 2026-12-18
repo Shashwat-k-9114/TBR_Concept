@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertStaff } from "@/lib/auth";
@@ -151,8 +152,16 @@ export async function deleteFaq(id: string) {
 
 export async function saveSetting(key: string, f: FormData) {
   const me = await assertStaff("editor");
-  if (!["announcement", "season01", "gate2"].includes(key)) throw new Error("Unknown setting.");
-  if (key === "gate2" && me.role === "editor") throw new Error("Only the team can change Gate 2.");
+  if (!["announcement", "season01", "gate2", "registration"].includes(key)) throw new Error("Unknown setting.");
+  if ((key === "gate2" || key === "registration") && me.role === "editor") throw new Error("Only the team can change this.");
+  if (key === "registration") {
+    const close = String(f.get("candidate_closes_at") ?? "").trim();
+    const value = { candidate_open: f.get("candidate_open") === "on", candidate_closes_at: close ? new Date(`${close}:00+05:30`).toISOString() : null, audience_open: f.get("audience_open") === "on" };
+    await q("insert into site_settings (key, value, updated_at) values ($1, $2, now()) on conflict (key) do update set value = excluded.value, updated_at = now()", [key, JSON.stringify(value)]);
+    await audit(me.id, "settings.registration", "settings", null, `Candidate applications ${value.candidate_open ? "open" : "closed"}${value.candidate_closes_at ? ` until ${close.replace("T", " ")} IST` : ""}; audience tickets ${value.audience_open ? "open" : "closed"}`);
+    revalidatePath("/admin/content/settings"); touchPublic("/register/candidate", "/register/audience");
+    return;
+  }
   const entries = [...f.entries()].filter(([k]) => !k.startsWith("$"));
   const value = Object.fromEntries(entries.map(([k, v]) => {
     const s = String(v).trim();

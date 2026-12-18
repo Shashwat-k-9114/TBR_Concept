@@ -4,8 +4,9 @@ import { requireFounder } from "@/lib/auth";
 import { q } from "@/lib/db/sql";
 import { deleteTxn, saveTxn } from "@/lib/actions/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, METHODS } from "@/lib/finance";
-import { Empty, Field, Head, inr, when } from "@/components/console/ui";
+import { Empty, Field, Head, inr, when, say } from "@/components/console/ui";
 import { FinanceTabs } from "../tabs";
+import { Submit, Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 const KIND_LABEL: Record<string, string> = { income: "Income", expense: "Expense", capital: "Capital in", drawing: "Drawing" };
@@ -26,7 +27,7 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
   const sum = (k: string) => rows.filter((r) => r.kind === k).reduce((a, r) => a + Number(r.amount_inr), 0);
   return (
     <>
-      <Head eyebrow="Founders only" title="Transactions" lede="Money in, money out, and what the partners put in or took out." actions={<a className="adm-btn" href={`/api/console/export?table=transactions`}>Export CSV</a>} />
+      <Head help="money" eyebrow="Founders only" title="Transactions" lede="Money in, money out, and what the partners put in or took out." actions={<a className="adm-btn" href={`/api/console/export?table=transactions`}>Export CSV</a>} />
       <FinanceTabs current="/admin/finance/transactions" />
       <form className="con-filters" method="get">
         <input type="search" name="q" defaultValue={term ?? ""} placeholder="Search" aria-label="Search transactions" />
@@ -47,7 +48,7 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
               <td className="adm-hide-sm">{r.category}</td>
               <td className="adm-hide-sm"><small>{[r.org, r.event].filter(Boolean).join(" · ") || "–"}{r.invoice_id && <> · <Link href={`/admin/finance/invoices/${r.invoice_id}`}>invoice</Link></>}</small></td>
               <td className="con-num" style={{ color: r.kind === "income" || r.kind === "capital" ? "var(--adm-ok)" : undefined }}>{r.kind === "expense" || r.kind === "drawing" ? "−" : "+"}{inr(Number(r.amount_inr) + Number(r.gst_inr))}{Number(r.gst_inr) > 0 && <><br /><small className="adm-muted">incl. GST {inr(r.gst_inr)}</small></>}</td>
-              <td><form action={deleteTxn.bind(null, r.id)}><button className="adm-link" style={{ fontSize: "0.78rem" }}>Delete</button></form></td>
+              <td><form action={deleteTxn.bind(null, r.id)}><Confirm kind="link" message="Delete this transaction? Totals and reports change straight away.">Delete</Confirm></form></td>
             </tr>
           ))}</tbody>
         </table></div>
@@ -58,8 +59,8 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
           <Field label="Type"><select name="kind" defaultValue="expense">{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
           <Field label="Date"><input name="occurred_on" type="date" defaultValue={istDate()} required /></Field>
           <Field label="Category"><select name="category" defaultValue={EXPENSE_CATEGORIES[0]}>
-            <optgroup label="Income">{INCOME_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</optgroup>
-            <optgroup label="Expense">{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</optgroup>
+            <optgroup label="Income">{INCOME_CATEGORIES.map((c) => <option key={c} value={c}>{say(c)}</option>)}</optgroup>
+            <optgroup label="Expense">{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{say(c)}</option>)}</optgroup>
             <optgroup label="Partners"><option>Capital</option><option>Drawing</option></optgroup>
           </select></Field>
         </div>
@@ -67,7 +68,7 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
         <div className="con-form-row">
           <Field label="Amount ₹ (before GST)"><input name="amount_inr" inputMode="decimal" required /></Field>
           <Field label="GST ₹"><input name="gst_inr" inputMode="decimal" placeholder="0" /></Field>
-          <Field label="Paid via"><select name="method">{METHODS.map((m) => <option key={m}>{m}</option>)}</select></Field>
+          <Field label="Paid via"><select name="method">{METHODS.map((m) => <option key={m} value={m}>{say(m)}</option>)}</select></Field>
           <Field label="Reference / UTR"><input name="reference" /></Field>
         </div>
         <div className="con-form-row">
@@ -79,7 +80,7 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
           <Field label="Partner (capital or drawing)"><input name="partner" placeholder="Founder's name" /></Field>
           <Field label="Receipt link (optional)"><input name="receipt_url" type="url" /></Field>
         </div>
-        <div><button className="adm-btn adm-btn-primary">Save</button></div>
+        <div><Submit>Save</Submit></div>
       </form>
     </>
   );

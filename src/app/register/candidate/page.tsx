@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { CandidateForm } from "@/components/forms/CandidateForm";
 import { RegistrationCountdown } from "@/components/forms/RegistrationCountdown";
 import { PageShell } from "@/components/layout/PageShell";
-import { candidateRegistrationOpen, registration } from "@/config/site";
+import { registrationState } from "@/lib/db/public";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Apply as a candidate",
@@ -20,6 +22,7 @@ const Closed = () => (
 
 export default async function CandidateRegistration({ searchParams }: { searchParams: Promise<{ industry?: string }> }) {
   const { industry } = await searchParams;
+  const reg = await registrationState();
   return (
     <PageShell
       eyebrow="Candidate registration"
@@ -28,10 +31,10 @@ export default async function CandidateRegistration({ searchParams }: { searchPa
       art="candidate"
     >
       <div className="mx-auto max-w-3xl">
-        {!candidateRegistrationOpen() ? (
+        {!reg.candidateOpen ? (
           <Closed />
-        ) : registration.candidateClosesAt ? (
-          <RegistrationCountdown closesAt={registration.candidateClosesAt} closed={<Closed />}>
+        ) : reg.candidateClosesAt ? (
+          <RegistrationCountdown closesAt={reg.candidateClosesAt} closed={<Closed />}>
             <CandidateForm defaultIndustry={industry} />
           </RegistrationCountdown>
         ) : (

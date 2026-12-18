@@ -25,15 +25,15 @@ export default async function Campaigns() {
   const pct = (a: number, b?: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
   return (
     <>
-      <Head title="Campaigns" lede="Email and WhatsApp campaigns to any audience in the CRM: leads by type and stage, event registrations, candidates, organisation contacts. Schedule them, then watch delivery, opens and clicks."
+      <Head help="campaign" title="Campaigns" lede="Email and WhatsApp campaigns to any audience in the CRM: leads by type and stage, event registrations, candidates, organisation contacts. Schedule them, then watch delivery, opens and clicks."
         actions={<><Link className="adm-btn" href="/admin/campaigns/new?channel=whatsapp">New WhatsApp campaign</Link><Link className="adm-btn adm-btn-primary" href="/admin/campaigns/new?channel=email">New email campaign</Link></>} />
       <div className="con-kpis">
         <Kpi label="Emails this month" value={n("email")} />
-        <Kpi label="WhatsApp this month" value={n("whatsapp")} sub={whatsappConfigured() ? "via Cloud API" : "click-to-chat mode"} />
+        <Kpi label="WhatsApp this month" value={n("whatsapp")} sub={whatsappConfigured() ? "sent automatically" : "sent from your phone"} />
         <Kpi label="Campaigns sent" value={rows.filter((r) => r.status === "sent").length} />
         <Kpi label="Scheduled" value={rows.filter((r) => r.status === "scheduled").length} />
       </div>
-      {rows.length === 0 ? <Empty title="No campaigns yet">Start with a Season 02 announcement to your waitlist.</Empty> : (
+      {rows.length === 0 ? <Empty title="No campaigns yet" action={{ href: "/admin/campaigns/new?channel=email", label: "Write your first email" }}>Start with a Season 02 announcement to your waitlist.</Empty> : (
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th>Campaign</th><th>Status</th><th className="con-num">Sent</th><th className="con-num">Delivered</th><th className="con-num adm-hide-sm">Opened / read</th><th className="con-num adm-hide-sm">Clicked</th></tr></thead>
           <tbody>{rows.map((r) => (
@@ -43,7 +43,7 @@ export default async function Campaigns() {
           ))}</tbody>
         </table></div>
       )}
-      <p className="adm-muted" style={{ fontSize: "0.8rem", marginTop: 12 }}>Open and click rates need the Resend webhook; WhatsApp read receipts need the WhatsApp webhook (see SETUP-PLATFORM.md).</p>
+      <p className="adm-muted" style={{ fontSize: "0.8rem", marginTop: 12 }}>Delivered, opened and clicked numbers appear once email tracking is switched on (Help → Connect email, last step).</p>
     </>
   );
 }

@@ -5,6 +5,7 @@ import { one } from "@/lib/db/sql";
 import { setApplication } from "@/lib/actions/crm";
 import { APP_STATUSES } from "@/lib/db/constants";
 import { Field, Head, Pill, when } from "@/components/console/ui";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function Application({ params }: { params: Promise<{ id: st
   const consents = (a.consents ?? {}) as Record<string, boolean>;
   return (
     <>
-      <Head eyebrow={`${a.ref} · ${a.season} · applied ${when(a.created_at)}`} title={a.full_name} lede={[a.college, a.course, a.grad_year].filter(Boolean).join(" · ")} actions={<Pill v={a.status} />} />
+      <Head help="candidates" eyebrow={`${a.ref} · ${a.season} · applied ${when(a.created_at)}`} title={a.full_name} lede={[a.college, a.course, a.grad_year].filter(Boolean).join(" · ")} actions={<Pill v={a.status} />} />
       <div className="con-split">
         <div className="con-grid">
           <section className="con-card"><h2>Pitch</h2><p className="adm-pre">{a.pitch_summary || "–"}</p></section>
@@ -44,7 +45,7 @@ export default async function Application({ params }: { params: Promise<{ id: st
           <Field label="Panel notes (internal)"><textarea name="panel_notes" rows={5} defaultValue={a.panel_notes ?? ""} /></Field>
           <label className="con-check"><input type="checkbox" name="notify" defaultChecked /> Email the candidate when status becomes shortlisted, selected or not selected</label>
           <Field label="Personal note in the email (optional)"><textarea name="message" rows={3} /></Field>
-          <div><button className="adm-btn adm-btn-primary" type="submit">Save decision</button></div>
+          <div><Submit>Save decision</Submit></div>
         </form>
       </div>
     </>

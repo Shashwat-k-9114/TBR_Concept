@@ -10,7 +10,7 @@ export default async function BlogAdmin() {
   const data = await q<{ id: string; title: string; slug: string; status: string; published_at: string | null; updated_at: string; tags: string[] }>("select id, title, slug, status, published_at, updated_at, tags from posts order by updated_at desc");
   return (
     <>
-      <Head title="Blog" lede="Articles for /blog. Each post gets Article structured data, an FAQ block if you add one, and a place in the sitemap and llms.txt." actions={<Link className="adm-btn adm-btn-primary" href="/admin/content/blog/new">New article</Link>} />
+      <Head help="website" title="Blog" lede="Articles for /blog. Each post gets Article structured data, an FAQ block if you add one, and a place in the sitemap and llms.txt." actions={<Link className="adm-btn adm-btn-primary" href="/admin/content/blog/new">New article</Link>} />
       {data.length === 0 ? <Empty title="No articles yet">Write the first one: the Season 01 recap is a strong start.</Empty> : (
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th>Title</th><th>Status</th><th className="adm-hide-sm">Published</th><th className="adm-hide-sm">Edited</th></tr></thead>

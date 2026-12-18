@@ -3,8 +3,9 @@ import { requireStaff } from "@/lib/auth";
 import { like, q } from "@/lib/db/sql";
 import { createOrg } from "@/lib/actions/crm";
 import { ORG_KINDS } from "@/lib/db/constants";
-import { Empty, Field, Head } from "@/components/console/ui";
+import { Empty, Field, Head, say } from "@/components/console/ui";
 import { ImportCsv } from "@/components/console/ImportCsv";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +18,11 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ k
      from organisations o where ($1::text is null or o.kind::text = $1) and ($2::text is null or o.name ilike $2) order by o.name limit 2000`, [kind || null, query ? like(query) : null]);
   return (
     <>
-      <Head title="Organisations" lede="Colleges, companies, sponsors, media and associations, with their contacts. Import the prospect databases as CSV."
+      <Head help="leads" title="Organisations" lede="Colleges, companies, sponsors, media and associations, with their contacts. Import the prospect databases as CSV."
         actions={<a className="adm-btn" href="/api/console/export?table=organisations">Export CSV</a>} />
       <form className="con-filters" method="get">
         <input type="search" name="q" defaultValue={query} placeholder="Search" aria-label="Search" />
-        <select name="kind" defaultValue={kind ?? ""} aria-label="Type"><option value="">All types</option>{ORG_KINDS.map((k) => <option key={k}>{k}</option>)}</select>
+        <select name="kind" defaultValue={kind ?? ""} aria-label="Type"><option value="">All types</option>{ORG_KINDS.map((k) => <option key={k} value={k}>{say(k)}</option>)}</select>
         <button className="adm-btn">Filter</button><span className="adm-spacer" /><span className="adm-muted">{rows.length}</span>
       </form>
       {rows.length === 0 ? <Empty title="No organisations yet">Add one below or import a CSV.</Empty> : (
@@ -35,11 +36,11 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ k
       <div className="con-grid con-grid-2" style={{ marginTop: 18 }}>
         <form action={createOrg} className="con-card con-form">
           <h2>Add organisation</h2>
-          <div className="con-form-row"><Field label="Name"><input name="name" required /></Field><Field label="Type"><select name="kind">{ORG_KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field></div>
+          <div className="con-form-row"><Field label="Name"><input name="name" required /></Field><Field label="Type"><select name="kind">{ORG_KINDS.map((k) => <option key={k} value={k}>{say(k)}</option>)}</select></Field></div>
           <div className="con-form-row"><Field label="City"><input name="city" /></Field><Field label="Segment"><input name="segment" /></Field><Field label="Priority"><input name="priority" placeholder="A / B / C" /></Field></div>
           <Field label="Website"><input name="website" type="url" /></Field>
           <Field label="Notes"><textarea name="notes" rows={2} /></Field>
-          <div><button className="adm-btn adm-btn-primary">Add</button></div>
+          <div><Submit pendingText="Adding…" doneText="Added ✓">Add</Submit></div>
         </form>
         <section className="con-card">
           <h2>Import CSV</h2>

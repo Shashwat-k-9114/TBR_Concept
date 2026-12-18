@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { like, one, q } from "@/lib/db/sql";
-import { addAgenda, addLedger, addRegistrationByHand, deleteAgenda, setRegistrations, updateEvent, updateLedger } from "@/lib/actions/events";
+import { addAgenda, addLedger, addRegistrationByHand, deleteAgenda, setRegistrations, setEventLive, updateEvent, updateLedger } from "@/lib/actions/events";
 import { REG_KINDS, REG_STATUSES } from "@/lib/db/constants";
-import { Field, Head, Kpi, Pill, Tabs, when } from "@/components/console/ui";
+import { Field, Head, Kpi, Pill, Tabs, when, say } from "@/components/console/ui";
+import { Submit, Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 const local = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() + 5.5 * 3600000).toISOString().slice(0, 16) : "");
@@ -21,7 +22,7 @@ export default async function EventAdmin({ params, searchParams }: { params: Pro
 
   return (
     <>
-      <Head eyebrow={`${e.kind} · ${when(e.starts_at, true)}`} title={e.title} lede={[e.venue, e.city].filter(Boolean).join(", ")}
+      <Head help="events" eyebrow={`${e.kind} · ${when(e.starts_at, true)}`} title={e.title} lede={[e.venue, e.city].filter(Boolean).join(", ")}
         actions={<><Pill v={e.status} /><a className="adm-btn" href={`/events/${e.slug}`} target="_blank" rel="noreferrer">Public page ↗</a><Link className="adm-btn adm-btn-primary" href={`/admin/checkin?event=${id}`}>Check-in</Link></>} />
       <div className="con-kpis">
         <Kpi label="Registered" value={R.length} sub={e.capacity ? `of ${e.capacity}` : undefined} />
@@ -30,6 +31,18 @@ export default async function EventAdmin({ params, searchParams }: { params: Pro
         <Kpi label="Checked in" value={R.filter((r) => r.status === "checked_in").length} />
         <Kpi label="Waitlist" value={R.filter((r) => r.status === "waitlist").length} />
       </div>
+      {(e.status === "draft" || !e.is_public) && (
+        <form action={setEventLive.bind(null, id, true)} className="con-banner">
+          <div><b>This event is not on the website yet.</b><small>People can only register once it is open. You can still add guests by hand below.</small></div>
+          <button className="adm-btn adm-btn-primary">Open registration and show it</button>
+        </form>
+      )}
+      {e.status === "open" && e.is_public && (
+        <div className="con-banner" data-tone="ok">
+          <div><b>Registration is open.</b><small>Share <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer">/events/{e.slug}</a>. {e.requires_approval ? "Each registration waits for your approval below." : "Registrations are approved automatically."}</small></div>
+          <form action={setEventLive.bind(null, id, false)}><button className="adm-btn">Close registration</button></form>
+        </div>
+      )}
       <Tabs current={`${base}?tab=${tab}`} items={[
         { href: `${base}?tab=registrations`, label: "Registrations" }, { href: `${base}?tab=agenda`, label: "Agenda" },
         { href: `${base}?tab=ledger`, label: "Problem Ledger" }, { href: `${base}?tab=settings`, label: "Settings" },
@@ -51,7 +64,7 @@ export default async function EventAdmin({ params, searchParams }: { params: Pro
           <Field label="Description (Markdown)"><textarea name="description_md" rows={10} defaultValue={e.description_md ?? ""} /></Field>
           <label className="con-check"><input type="checkbox" name="is_public" defaultChecked={e.is_public} /> Show the public page at /events/{e.slug}</label>
           <label className="con-check"><input type="checkbox" name="requires_approval" defaultChecked={e.requires_approval} /> Registrations need approval (invitation-only)</label>
-          <div><button className="adm-btn adm-btn-primary">Save</button></div>
+          <div><Submit>Save</Submit></div>
         </form>
       )}
     </>
@@ -68,16 +81,16 @@ async function Registrations({ id, status, search }: { id: string; status?: stri
       <form className="con-filters" method="get">
         <input type="hidden" name="tab" value="registrations" />
         <input type="search" name="q" defaultValue={search} placeholder="Name, email, organisation" aria-label="Search" />
-        <select name="status" defaultValue={status ?? ""} aria-label="Status"><option value="">All</option>{REG_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+        <select name="status" defaultValue={status ?? ""} aria-label="Status"><option value="">All</option>{REG_STATUSES.map((s) => <option key={s} value={s}>{say(s)}</option>)}</select>
         <button className="adm-btn">Filter</button><span className="adm-spacer" />
         <a className="adm-btn" href={`/api/console/export?table=registrations&event=${id}`}>Export CSV</a>
       </form>
       <form action={setRegistrations.bind(null, id)}>
         <div className="con-filters">
           <span>With selected:</span>
-          <select name="status" defaultValue="approved" aria-label="New status">{REG_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+          <select name="status" defaultValue="approved" aria-label="New status">{REG_STATUSES.map((s) => <option key={s} value={s}>{say(s)}</option>)}</select>
           <label className="con-check"><input type="checkbox" name="notify" defaultChecked /> Email them (approved sends the QR ticket)</label>
-          <button className="adm-btn adm-btn-primary">Apply</button>
+          <Submit>Apply</Submit>
         </div>
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th style={{ width: 32 }}><span className="adm-sr-only">Select</span></th><th>Name</th><th>Organisation</th><th>Type</th><th>Status</th><th className="adm-hide-sm">Registered</th></tr></thead>
@@ -90,10 +103,10 @@ async function Registrations({ id, status, search }: { id: string; status?: stri
       </form>
       <form action={addRegistrationByHand.bind(null, id)} className="con-card con-form" style={{ marginTop: 18, maxWidth: 820 }}>
         <h2>Add a guest by hand</h2>
-        <div className="con-form-row"><Field label="Name"><input name="full_name" required /></Field><Field label="Email"><input name="email" type="email" required /></Field><Field label="Type"><select name="kind" defaultValue="vip">{REG_KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field></div>
+        <div className="con-form-row"><Field label="Name"><input name="full_name" required /></Field><Field label="Email"><input name="email" type="email" required /></Field><Field label="Type"><select name="kind" defaultValue="vip">{REG_KINDS.map((k) => <option key={k} value={k}>{say(k)}</option>)}</select></Field></div>
         <div className="con-form-row"><Field label="Organisation"><input name="org_name" /></Field><Field label="Designation"><input name="designation" /></Field><Field label="Phone"><input name="phone" /></Field></div>
         <label className="con-check"><input type="checkbox" name="notify" defaultChecked /> Send the confirmation with QR ticket</label>
-        <div><button className="adm-btn">Add guest</button></div>
+        <div><Submit kind="default" pendingText="Adding…" doneText="Added ✓">Add guest</Submit></div>
       </form>
     </>
   );
@@ -108,7 +121,7 @@ async function Agenda({ id }: { id: string }) {
         <tbody>{data.map((a) => (
           <tr key={a.id}><td className="adm-nowrap">{new Date(a.starts_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" })}</td>
             <td><b>{a.title}</b><br /><small className="adm-muted">{a.speakers}</small></td><td className="adm-hide-sm">{a.room}</td>
-            <td><form action={deleteAgenda.bind(null, id, a.id)}><button className="adm-btn adm-btn-small adm-btn-danger">Remove</button></form></td></tr>
+            <td><form action={deleteAgenda.bind(null, id, a.id)}><Confirm small message="Remove this agenda item?">Remove</Confirm></form></td></tr>
         ))}</tbody>
       </table></div>
       <form action={addAgenda.bind(null, id)} className="con-card con-form">
@@ -117,7 +130,7 @@ async function Agenda({ id }: { id: string }) {
         <div className="con-form-row"><Field label="Starts (IST)"><input name="starts_at" type="datetime-local" required /></Field><Field label="Ends"><input name="ends_at" type="datetime-local" /></Field></div>
         <div className="con-form-row"><Field label="Room"><input name="room" /></Field><Field label="Type"><select name="kind"><option>session</option><option>keynote</option><option>panel</option><option>roundtable</option><option>break</option><option>networking</option></select></Field></div>
         <Field label="Speakers" hint="Only confirmed speakers. Leave blank until confirmed."><input name="speakers" /></Field>
-        <div><button className="adm-btn adm-btn-primary">Add</button></div>
+        <div><Submit pendingText="Adding…" doneText="Added ✓">Add</Submit></div>
       </form>
     </div>
   );
@@ -140,7 +153,7 @@ async function Ledger({ id }: { id: string }) {
               <Field label="Status"><select name="status" defaultValue={l.status}><option>open</option><option>owned</option><option>in_progress</option><option>done</option><option>dropped</option></select></Field>
             </div>
             <label className="con-check"><input type="checkbox" name="is_public" defaultChecked={l.is_public} /> Public</label>
-            <div><button className="adm-btn adm-btn-small">Update</button></div>
+            <div><Submit kind="default" small>Update</Submit></div>
           </form>
         ))}
         <form action={addLedger.bind(null, id)} className="con-card con-form">
@@ -149,7 +162,7 @@ async function Ledger({ id }: { id: string }) {
           <div className="con-form-row"><Field label="Raised by"><input name="raised_by" /></Field><Field label="Table"><input name="table_no" type="number" /></Field></div>
           <div className="con-form-row"><Field label="Owner organisation"><input name="owner_org" /></Field><Field label="Owner name"><input name="owner_name" /></Field></div>
           <div className="con-form-row"><Field label="Next step"><input name="next_step" /></Field><Field label="Due"><input name="due_on" type="date" /></Field></div>
-          <div><button className="adm-btn adm-btn-primary">Add to ledger</button></div>
+          <div><Submit pendingText="Adding…" doneText="Added ✓">Add to ledger</Submit></div>
         </form>
       </div>
     </>

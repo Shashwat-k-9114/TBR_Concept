@@ -33,7 +33,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
   const base = `/admin/social?m=${month}${who ? `&who=${who}` : ""}`;
   return (
     <>
-      <Head title="Social media calendar" lede="Plan, write, review and publish every post in one place. Content strategists draft and submit; the team approves; approved Instagram posts can publish themselves on time."
+      <Head help="social" title="Social media calendar" lede="Plan, write, review and publish every post in one place. Content strategists draft and submit; the team approves; approved Instagram posts can publish themselves on time."
         actions={<><Link className="adm-btn" href="/admin/social/library#log">Log a live post</Link><Link className="adm-btn adm-btn-primary" href="/admin/social/new">New post</Link></>} />
       <div className="con-kpis">
         <Kpi label="Ideas & drafts" value={c("idea") + c("draft")} />

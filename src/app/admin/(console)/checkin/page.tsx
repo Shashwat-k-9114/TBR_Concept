@@ -12,7 +12,7 @@ export default async function CheckIn({ searchParams }: { searchParams: Promise<
   const current = event && events.some((e) => e.id === event) ? event : events[0]?.id;
   return (
     <>
-      <Head title="Check-in" lede="Point the camera at a ticket QR, or type the code. Works on any phone browser; use a laptop and the code box as a fallback." />
+      <Head help="events" title="Check-in" lede="Point the camera at a ticket QR, or type the code. Works on any phone browser; use a laptop and the code box as a fallback." />
       <form method="get" className="con-filters">
         <select name="event" defaultValue={current} aria-label="Event">{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select>
         <button className="adm-btn">Switch</button>

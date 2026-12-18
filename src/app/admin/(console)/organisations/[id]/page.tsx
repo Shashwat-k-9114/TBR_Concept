@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth";
 import { one, q } from "@/lib/db/sql";
 import { createContact } from "@/lib/actions/crm";
 import { Field, Head, Pill, inr, when } from "@/components/console/ui";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function Org({ params }: { params: Promise<{ id: string }> 
           <Field label="LinkedIn"><input name="linkedin" type="url" /></Field>
           <Field label="Source URL"><input name="source_url" type="url" /></Field>
           <Field label="Verified on"><input name="verified_on" type="date" /></Field>
-          <div><button className="adm-btn adm-btn-primary">Add contact</button></div>
+          <div><Submit pendingText="Adding…" doneText="Added ✓">Add contact</Submit></div>
         </form>
       </div>
     </>

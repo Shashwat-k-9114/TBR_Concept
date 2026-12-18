@@ -21,6 +21,17 @@ export async function settings() {
   };
 }
 
+/** Whether candidate applications and audience tickets are open. Set from Website → Settings; falls back to config/site.ts. */
+export type RegistrationState = { candidateOpen: boolean; candidateClosesAt: string | null; audienceOpen: boolean };
+export async function registrationState(now = Date.now()): Promise<RegistrationState> {
+  const { registration, submissionsOpen } = await import("@/config/site");
+  const row = await safe(() => q<{ value: { candidate_open?: boolean; candidate_closes_at?: string | null; audience_open?: boolean } }>("select value from site_settings where key = 'registration'"), []);
+  const v = row[0]?.value;
+  const closesAt = v ? (v.candidate_closes_at || null) : registration.candidateClosesAt;
+  const switchOn = v ? Boolean(v.candidate_open) : submissionsOpen.candidate;
+  return { candidateOpen: switchOn && (!closesAt || now < Date.parse(closesAt)), candidateClosesAt: closesAt, audienceOpen: v ? Boolean(v.audience_open) : submissionsOpen.audience };
+}
+
 export type GalleryItem = { id: string; caption: string | null; album: string; featured: boolean; media: Media };
 export const gallery = (limit = 200) => safe(() => q<GalleryItem>(
   `select g.id, g.caption, g.album, g.featured, ${MEDIA("m")} as media from gallery_items g join media m on m.id = g.media_id

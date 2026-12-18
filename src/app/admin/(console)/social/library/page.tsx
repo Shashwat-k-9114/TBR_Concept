@@ -38,7 +38,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   };
   return (
     <>
-      <Head title="Published library" lede="Every post that went live, with its link on each platform and the reach numbers the team adds. One place to find a reel to reshare or prove reach to a sponsor."
+      <Head help="social" title="Published library" lede="Every post that went live, with its link on each platform and the reach numbers the team adds. One place to find a reel to reshare or prove reach to a sponsor."
         actions={<a className="adm-btn" href="/api/console/export?table=social_posts">Export CSV</a>} />
       <SocialTabs current="library" />
       {sp.logged && <p className="con-note" role="status" style={{ marginBottom: 12 }}>Added to the library.</p>}

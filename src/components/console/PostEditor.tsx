@@ -7,6 +7,7 @@ import { nearest } from "@/lib/media";
 import { savePost } from "@/lib/actions/social";
 import type { Profile } from "@/lib/auth";
 import { Uploader } from "./Uploader";
+import { say } from "@/components/console/ui";
 
 export type PostInitial = {
   id: string; title: string; platforms: string[]; format: string; status: string; scheduled_at: string | null; caption: string; hashtags: string | null;
@@ -54,7 +55,7 @@ export function PostEditor({ staff, events, me, initial, defaultDate }: { staff:
             ))}</div>
           </div>
           <div className="con-form-row">
-            <label className="con-field"><span>Format</span><select name="format" defaultValue={initial?.format ?? "post"}>{FORMATS.map((f) => <option key={f}>{f}</option>)}</select></label>
+            <label className="con-field"><span>Format</span><select name="format" defaultValue={initial?.format ?? "post"}>{FORMATS.map((f) => <option key={f} value={f}>{say(f)}</option>)}</select></label>
             <label className="con-field"><span>Goes live (IST)</span><input type="datetime-local" name="scheduled_at" defaultValue={toLocal(initial?.scheduled_at ?? null) || defaultDate} /></label>
           </div>
           <label className="con-field"><span>Caption</span><textarea name="caption" rows={9} value={caption} onChange={(e) => setCaption(e.target.value)} />
@@ -94,8 +95,8 @@ export function PostEditor({ staff, events, me, initial, defaultDate }: { staff:
 
         <section className="con-card con-form">
           <div className="con-form-row">
-            <label className="con-field"><span>Status</span><select name="status" defaultValue={initial && statuses.includes(initial.status) ? initial.status : "draft"}>{statuses.map((s) => <option key={s}>{s}</option>)}</select>
-              {!team && <small>Submit for review when it&apos;s ready; the team approves.</small>}</label>
+            <label className="con-field"><span>Status</span><select name="status" defaultValue={initial && statuses.includes(initial.status) ? initial.status : "draft"}>{statuses.map((s) => <option key={s} value={s}>{say(s)}</option>)}</select>
+              <small>{team ? "Idea → Draft → Waiting for approval → Approved → Scheduled. Paste the live links after posting." : "When it's ready, choose “Waiting for approval”. The team approves it."}</small></label>
             <label className="con-field"><span>Owner</span><select name="assignee_id" defaultValue={initial?.assignee_id ?? me.id}><option value="">Nobody</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
           </div>
           <div className="con-form-row">

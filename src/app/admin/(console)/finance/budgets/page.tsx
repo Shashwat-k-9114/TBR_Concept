@@ -2,8 +2,9 @@ import { requireFounder } from "@/lib/auth";
 import { q } from "@/lib/db/sql";
 import { deleteBudget, saveBudget } from "@/lib/actions/finance";
 import { EXPENSE_CATEGORIES } from "@/lib/finance";
-import { Bar, Field, Head, inr } from "@/components/console/ui";
+import { Bar, Field, Head, inr, say } from "@/components/console/ui";
 import { FinanceTabs } from "../tabs";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function Budgets({ searchParams }: { searchParams: Promise<
   const planned = rows.reduce((a, r) => a + Number(r.amount_inr), 0), spent = rows.reduce((a, r) => a + Number(r.spent), 0);
   return (
     <>
-      <Head eyebrow="Founders only" title="Budgets" lede="Plan each month by category (and by event if you like); actual spend comes straight from Transactions." />
+      <Head help="money" eyebrow="Founders only" title="Budgets" lede="Plan each month by category (and by event if you like); actual spend comes straight from Transactions." />
       <FinanceTabs current="/admin/finance/budgets" />
       <form className="con-filters" method="get"><input type="month" name="month" defaultValue={month} aria-label="Month" style={{ maxWidth: 180 }} /><button className="adm-btn">Show</button><span className="adm-spacer" /><span className="adm-muted">Spent {inr(spent)} of {inr(planned)}</span></form>
       <div className="con-split">
@@ -39,10 +40,10 @@ export default async function Budgets({ searchParams }: { searchParams: Promise<
         <form action={saveBudget} className="con-card con-form">
           <h2>Set a budget</h2>
           <Field label="Month"><input type="month" name="month" defaultValue={month} required /></Field>
-          <Field label="Category"><select name="category">{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
+          <Field label="Category"><select name="category">{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{say(c)}</option>)}</select></Field>
           <Field label="Event (optional)"><select name="event_id" defaultValue=""><option value="">All</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select></Field>
           <Field label="Amount ₹"><input name="amount_inr" inputMode="decimal" required /></Field>
-          <div><button className="adm-btn adm-btn-primary">Save</button></div>
+          <div><Submit>Save</Submit></div>
         </form>
       </div>
     </>

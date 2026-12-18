@@ -13,10 +13,10 @@ export default async function Invoices() {
   const total = (r: (typeof rows)[number]) => Number(r.amount_inr) * (1 + (r.tax_mode === "none" ? 0 : Number(r.gst_rate)));
   return (
     <>
-      <Head eyebrow="Founders only" title="Invoices" lede="GST-ready invoices with a shareable link, payments recorded against them, and the deal in the CRM updated when they're paid."
+      <Head help="invoice" eyebrow="Founders only" title="Invoices" lede="GST-ready invoices with a shareable link, payments recorded against them, and the deal in the CRM updated when they're paid."
         actions={<Link className="adm-btn adm-btn-primary" href="/admin/finance/invoices/new">New invoice</Link>} />
       <FinanceTabs current="/admin/finance/invoices" />
-      {rows.length === 0 ? <Empty title="No invoices yet">Create one for your first sponsor or recruiter.</Empty> : (
+      {rows.length === 0 ? <Empty title="No invoices yet" action={{ href: "/admin/finance/invoices/new", label: "Create an invoice" }}>Create one for your first sponsor or recruiter.</Empty> : (
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th>Number</th><th>Client</th><th className="adm-hide-sm">Issued</th><th className="adm-hide-sm">Due</th><th>Status</th><th className="con-num">Total</th><th className="con-num adm-hide-sm">Paid</th></tr></thead>
           <tbody>{rows.map((r) => (

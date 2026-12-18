@@ -3,7 +3,7 @@ import { requireFounder } from "@/lib/auth";
 import { one, q } from "@/lib/db/sql";
 import { emailInvoice, recordPayment, setInvoiceStatus } from "@/lib/actions/finance";
 import { INCOME_CATEGORIES, METHODS } from "@/lib/finance";
-import { Field, Head, Pill, inr, when } from "@/components/console/ui";
+import { Field, Head, Pill, inr, when, say } from "@/components/console/ui";
 import { InvoiceSheet, type Company, type InvoiceData } from "@/components/finance/InvoiceSheet";
 import { PrintButton } from "@/components/finance/PrintButton";
 import { InvoiceForm } from "@/components/console/InvoiceForm";
@@ -48,8 +48,8 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
               <form action={recordPayment.bind(null, id)} className="con-card con-form">
                 <h2>Record a payment</h2>
                 <div className="con-form-row"><Field label="Amount received ₹ (incl. GST)"><input name="amount" inputMode="decimal" required /></Field><Field label="Received on"><input name="received_on" type="date" defaultValue={new Date().toISOString().slice(0, 10)} /></Field></div>
-                <div className="con-form-row"><Field label="Via"><select name="method">{METHODS.map((m) => <option key={m}>{m}</option>)}</select></Field><Field label="UTR / reference"><input name="reference" /></Field></div>
-                <Field label="Category"><select name="category">{INCOME_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
+                <div className="con-form-row"><Field label="Via"><select name="method">{METHODS.map((m) => <option key={m} value={m}>{say(m)}</option>)}</select></Field><Field label="UTR / reference"><input name="reference" /></Field></div>
+                <Field label="Category"><select name="category">{INCOME_CATEGORIES.map((c) => <option key={c} value={c}>{say(c)}</option>)}</select></Field>
                 <div><button className="adm-btn adm-btn-primary">Save payment</button></div>
                 <p className="adm-muted" style={{ fontSize: "0.78rem" }}>Adds the income to Transactions, splits out the GST, and clears the linked sponsorship deal.</p>
               </form>

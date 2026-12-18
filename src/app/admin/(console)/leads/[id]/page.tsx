@@ -8,7 +8,8 @@ import { waLink, waPhone } from "@/lib/phone";
 import { one, q } from "@/lib/db/sql";
 import { addActivity, completeTask, deleteLead, emailLead, updateLead } from "@/lib/actions/crm";
 import { LEAD_KINDS, STAGES, STAGE_LABEL } from "@/lib/db/constants";
-import { Field, Head, Pill, inr, when } from "@/components/console/ui";
+import { Field, Head, Pill, inr, when, say } from "@/components/console/ui";
+import { Submit, Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Head eyebrow={`${l.kind}${l.ref ? ` · ${l.ref}` : ""}`} title={l.title ?? "Lead"} lede={[l.name, l.email, l.phone].filter(Boolean).join(" · ")}
+      <Head help="leads" eyebrow={`${l.kind}${l.ref ? ` · ${l.ref}` : ""}`} title={l.title ?? "Lead"} lede={[l.name, l.email, l.phone].filter(Boolean).join(" · ")}
         actions={<>
           <Pill v={l.stage!} /><b style={{ alignSelf: "center" }}>{inr(l.value_inr)}</b>
           {wa && <a className="adm-btn adm-btn-small" href={waLink(wa, `Hi ${l.name?.split(" ")[0] ?? ""}, this is The Believing Room Team. `)} target="_blank" rel="noreferrer">Open in WhatsApp</a>}
@@ -49,7 +50,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             <Field label="Title"><input name="title" defaultValue={l.title ?? ""} required /></Field>
             <div className="con-form-row">
               <Field label="Stage"><select name="stage" defaultValue={l.stage ?? "new"}>{STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}</select></Field>
-              <Field label="Type"><select name="kind" defaultValue={l.kind ?? "sponsor"}>{LEAD_KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field>
+              <Field label="Type"><select name="kind" defaultValue={l.kind ?? "sponsor"}>{LEAD_KINDS.map((k) => <option key={k} value={k}>{say(k)}</option>)}</select></Field>
               <Field label="Value (₹)"><input name="value_inr" defaultValue={String(l.value_inr)} inputMode="numeric" /></Field>
             </div>
             <Field label="Organisation"><select name="org_id" defaultValue={l.org_id ?? ""}><option value="">–</option>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Field>
@@ -64,7 +65,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               <Field label="Due"><input name="next_action_on" type="date" defaultValue={l.next_action_on ?? ""} /></Field>
             </div>
             <Field label="Lost reason (if lost)"><input name="lost_reason" defaultValue={l.lost_reason ?? ""} /></Field>
-            <div className="con-actions"><button className="adm-btn adm-btn-primary" type="submit">Save</button></div>
+            <div className="con-actions"><Submit>Save</Submit></div>
           </form>
 
           <form action={emailLead.bind(null, id)} className="con-card con-form">
@@ -76,7 +77,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                 <Field label="Button label (optional)"><input name="cta_label" /></Field>
                 <Field label="Button link"><input name="cta_href" type="url" /></Field>
               </div>
-              <div><button className="adm-btn adm-btn-primary" type="submit">Send</button></div>
+              <div><Submit pendingText="Sending…" doneText="Sent ✓">Send</Submit></div>
             </>}
           </form>
 
@@ -95,7 +96,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               <Field label="Follow-up on"><input name="due_on" type="date" /></Field>
             </div>
             <textarea name="body" rows={3} required aria-label="What happened" placeholder="What happened, what was agreed…" />
-            <div><button className="adm-btn" type="submit">Add</button></div>
+            <div><Submit kind="default" pendingText="Adding…" doneText="Added ✓">Add</Submit></div>
           </form>
           <section className="con-card con-form">
             <h2>Tasks</h2>
@@ -111,7 +112,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                 <Field label="Owner"><select name="assignee_id" defaultValue={me.id}>{staff.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
                 <Field label="Due"><input name="due_on" type="date" /></Field>
               </div>
-              <div><button className="adm-btn" type="submit">Add task</button></div>
+              <div><Submit kind="default" pendingText="Adding…" doneText="Added ✓">Add task</Submit></div>
             </form>
           </section>
           <section className="con-card">
@@ -140,7 +141,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
             ))}</ul>
           </section>
           {mails.length > 0 && <section className="con-card"><h2>Emails</h2><ul className="con-timeline">{mails.map((m, i) => <li key={i}><time>{when(m.created_at, true)}</time>{m.subject} <Pill v={m.status} /></li>)}</ul></section>}
-          <form action={deleteLead.bind(null, id)} className="con-card"><button className="adm-btn adm-btn-danger" type="submit">Delete lead</button> <Link href="/admin/leads" className="adm-link">Back to leads</Link></form>
+          <form action={deleteLead.bind(null, id)} className="con-card"><Confirm message="Delete this lead and its notes and tasks? This can't be undone.">Delete lead</Confirm> <Link href="/admin/leads" className="adm-link">Back to leads</Link></form>
         </div>
       </div>
     </>

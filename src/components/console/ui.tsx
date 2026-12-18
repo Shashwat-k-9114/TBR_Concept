@@ -14,12 +14,13 @@ export const ago = (iso: string) => {
   return `${Math.round(m / 1440)}d ago`;
 };
 
-export function Head({ title, lede, eyebrow, actions }: { title: string; lede?: string; eyebrow?: string; actions?: ReactNode }) {
+/** Page header. `help` is a guide id from lib/guides.ts: shows a “?” that opens the step-by-step guide. */
+export function Head({ title, lede, eyebrow, actions, help }: { title: string; lede?: string; eyebrow?: string; actions?: ReactNode; help?: string }) {
   return (
     <header className="con-head">
       <div>
         {eyebrow && <p className="adm-eyebrow">{eyebrow}</p>}
-        <h1>{title}</h1>
+        <h1 style={help ? { display: "flex", alignItems: "center", gap: "0.6rem" } : undefined}>{title}{help && <Link href={`/admin/help#${help}`} className="con-help-link" aria-label={`How ${title} works`} title="How this works">?</Link>}</h1>
         {lede && <p>{lede}</p>}
       </div>
       {actions && <div className="con-actions">{actions}</div>}
@@ -35,14 +36,29 @@ const TONE: Record<string, string> = {
   sent: "ok", delivered: "ok", failed: "bad", bounced: "bad", skipped: "dim", opened: "ok", clicked: "ok", complained: "bad",
   proposed: "", advance_cleared: "ok", paid: "ok", owned: "gold", in_progress: "gold", dropped: "dim",
 };
-export const Pill = ({ v }: { v: string }) => <span className="con-pill" data-tone={TONE[v] ?? ""}>{v.replace(/_/g, " ")}</span>;
+Object.assign(TONE, { part_paid: "gold", void: "dim", scheduled: "gold", sending: "gold", review: "gold", idea: "dim", read: "ok", received_wa: "gold", todo: "", doing: "gold", high: "bad" });
+
+/** Status words as a person would say them. Anything not listed is shown as-is with the first letter capitalised. */
+const SAY: Record<string, string> = {
+  new: "New", contacted: "Contacted", conversation: "In conversation", proposal: "Proposal sent", verbal: "Verbal yes", signed: "Signed", cleared: "Advance cleared",
+  won: "Won", lost: "Lost", nurture: "Nurture", received: "New application", screening: "Screening", shortlisted: "Shortlisted", selected: "Selected",
+  not_selected: "Not selected", withdrawn: "Withdrawn", pending: "Waiting for approval", approved: "Approved", waitlist: "Waitlist", declined: "Declined",
+  checked_in: "Checked in", cancelled: "Cancelled", draft: "Draft", published: "Live", open: "Registration open", closed: "Closed", live: "Live today",
+  done: "Done", sent: "Sent", delivered: "Delivered", failed: "Failed", bounced: "Bounced", skipped: "Not sent", opened: "Opened", clicked: "Clicked",
+  complained: "Marked spam", proposed: "Proposed", advance_cleared: "Advance paid", paid: "Paid", part_paid: "Part paid", void: "Cancelled",
+  scheduled: "Scheduled", sending: "Sending", review: "Waiting for approval", idea: "Idea", read: "Read", todo: "To do", doing: "Doing",
+  in_progress: "In progress", owned: "Owned", dropped: "Dropped",
+};
+export const say = (v: string) => SAY[v] ?? (v ? v[0].toUpperCase() + v.slice(1).replace(/_/g, " ") : v);
+export const Pill = ({ v }: { v: string }) => <span className="con-pill" data-tone={TONE[v] ?? ""}>{say(v)}</span>;
 
 export const Kpi = ({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) => (
   <div className="con-kpi"><span>{label}</span><b>{value}</b>{sub && <small>{sub}</small>}</div>
 );
 
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="con-empty"><b>{title}</b>{children}</div>
+/** An empty list should always say what to do next. */
+export const Empty = ({ title, children, action }: { title: string; children?: ReactNode; action?: { href: string; label: string } }) => (
+  <div className="con-empty"><b>{title}</b>{children}{action && <Link href={action.href} className="adm-btn adm-btn-primary" style={{ marginTop: 12, justifySelf: "center" }}>{action.label}</Link>}</div>
 );
 
 export function Tabs({ items, current }: { items: { href: string; label: string }[]; current: string }) {

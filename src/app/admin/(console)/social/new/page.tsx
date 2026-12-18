@@ -12,5 +12,5 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
     q<{ id: string; label: string }>("select id, coalesce(full_name, email) label from users where role in ('founder', 'team', 'editor') order by 2"),
     q<{ id: string; title: string }>("select id, title from events order by starts_at desc nulls last"),
   ]);
-  return (<><Head title="New post" /><PostEditor staff={staff} events={events} me={me} defaultDate={date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T18:00` : undefined} /></>);
+  return (<><Head help="social" title="New post" /><PostEditor staff={staff} events={events} me={me} defaultDate={date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T18:00` : undefined} /></>);
 }

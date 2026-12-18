@@ -6,6 +6,7 @@ import { listTemplates, whatsappConfigured } from "@/lib/whatsapp";
 import { waLink, waPhone } from "@/lib/phone";
 import { withinDays } from "@/lib/time";
 import { Empty, Field, Head, Pill, ago, when } from "@/components/console/ui";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -30,12 +31,12 @@ export default async function WhatsApp({ searchParams }: { searchParams: Promise
   const windowOpen = Boolean(lastIn && withinDays(lastIn.created_at, 1));
   return (
     <>
-      <Head title="WhatsApp" lede={`One inbox for the TBR WhatsApp number, linked to leads. ${optins?.n ?? 0} leads have opted in to WhatsApp updates.`}
+      <Head help="whatsapp" title="WhatsApp" lede={`One inbox for the TBR WhatsApp number, linked to leads. ${optins?.n ?? 0} leads have opted in to WhatsApp updates.`}
         actions={<Link className="adm-btn adm-btn-primary" href="/admin/campaigns/new?channel=whatsapp">New WhatsApp campaign</Link>} />
       {!live && (
         <div className="con-note" style={{ marginBottom: 16 }}>
-          <b>Click-to-chat mode.</b> The WhatsApp Business Cloud API isn&apos;t connected, so messages are sent from a phone: every lead has an “Open in WhatsApp” button, and campaigns build a tap-to-send list that the CRM tracks.
-          To send automatically, add a WhatsApp Business number in Meta and set the WHATSAPP_* variables (see SETUP-PLATFORM.md). Then this page becomes a live two-way inbox.
+          <b>You send WhatsApp messages from your phone for now.</b> Tap “Open in WhatsApp” on any lead and the message is ready to send; campaigns give you a tap-to-send list and the CRM records every message.
+          When WhatsApp Business is connected, messages go out by themselves and replies show up here. <Link href="/admin/help#whatsapp">How to connect it</Link>
         </div>
       )}
       <div className="con-split" style={{ gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.6fr)" }}>
@@ -65,7 +66,7 @@ export default async function WhatsApp({ searchParams }: { searchParams: Promise
                 ))}
               </div>
               {live && windowOpen && (
-                <form action={waReply.bind(null, phone)} className="con-form"><Field label="Reply (inside the 24-hour window)"><textarea name="body" rows={3} required /></Field><div><button className="adm-btn adm-btn-primary">Send</button></div></form>
+                <form action={waReply.bind(null, phone)} className="con-form"><Field label="Reply (inside the 24-hour window)"><textarea name="body" rows={3} required /></Field><div><Submit pendingText="Sending…" doneText="Sent ✓">Send</Submit></div></form>
               )}
               {live && !windowOpen && (
                 <form action={waSendTemplate.bind(null, phone)} className="con-form">

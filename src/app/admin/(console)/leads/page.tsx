@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { like, q } from "@/lib/db/sql";
 import { LEAD_KINDS, STAGES, STAGE_LABEL, type Stage } from "@/lib/db/constants";
-import { Empty, Head, Pill, ago, inr, when } from "@/components/console/ui";
+import { Empty, Head, Pill, ago, inr, when, say } from "@/components/console/ui";
 import { ImportCsv } from "@/components/console/ImportCsv";
 
 export const dynamic = "force-dynamic";
@@ -21,17 +21,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <Head title="Leads" lede="Every sponsor, recruiter, campus, delegate and enquiry. Forms on the website land here automatically."
+      <Head help="leads" title="Leads" lede="Every sponsor, recruiter, campus, delegate and enquiry. Forms on the website land here automatically."
         actions={<><a className="adm-btn" href={`/api/console/export?table=leads`}>Export CSV</a><Link className="adm-btn adm-btn-primary" href="/admin/leads/new">New lead</Link></>} />
       <form className="con-filters" method="get">
         <input type="search" name="q" placeholder="Search name, email, ref…" defaultValue={q_} aria-label="Search leads" />
         <select name="stage" defaultValue={stage ?? ""} aria-label="Stage"><option value="">All stages</option>{STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}</select>
-        <select name="kind" defaultValue={kind ?? ""} aria-label="Type"><option value="">All types</option>{LEAD_KINDS.map((k) => <option key={k}>{k}</option>)}</select>
+        <select name="kind" defaultValue={kind ?? ""} aria-label="Type"><option value="">All types</option>{LEAD_KINDS.map((k) => <option key={k} value={k}>{say(k)}</option>)}</select>
         <button className="adm-btn" type="submit">Filter</button>
         <span className="adm-spacer" />
         <span className="adm-muted">{rows.length} leads · {inr(total)}</span>
       </form>
-      {rows.length === 0 ? <Empty title="No leads match">Try another filter, add one by hand, or import a CSV.</Empty> : (
+      {rows.length === 0 ? <Empty title="No leads match" action={{ href: "/admin/leads/new", label: "Add a lead" }}>Try another filter, add one by hand, or import a CSV.</Empty> : (
         <div className="con-table-wrap"><table className="con-table">
           <thead><tr><th>Lead</th><th>Type</th><th>Stage</th><th className="con-num">Value</th><th className="adm-hide-sm">Next action</th><th className="adm-hide-sm">Added</th></tr></thead>
           <tbody>{rows.map((r) => (

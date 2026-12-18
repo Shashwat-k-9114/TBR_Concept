@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard, Users, KanbanSquare, GraduationCap, CalendarDays, Building2, Mail, Images, Newspaper, Clapperboard,
   Handshake, HelpCircle, Settings2, ShieldCheck, Menu, X, FileSpreadsheet, Receipt, ScanLine,
-  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun,
+  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun, LifeBuoy,
 } from "lucide-react";
 
 type Item = { href: string; label: string; icon: ReactNode; team?: boolean; founder?: boolean };
@@ -48,6 +48,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
   ] },
   { label: "Admin", items: [
     { href: "/admin/team", label: "Team access", icon: <ShieldCheck size={17} />, team: true },
+    { href: "/admin/help", label: "Help", icon: <LifeBuoy size={17} /> },
     { href: "/admin/sheets", label: "Legacy sheet", icon: <FileSpreadsheet size={17} />, team: true },
   ] },
 ];

@@ -9,6 +9,7 @@ import type { Media } from "@/lib/media";
 import { Head, Pill, when } from "@/components/console/ui";
 import { PostEditor, type PostInitial } from "@/components/console/PostEditor";
 import { PublishButton } from "@/components/console/PublishButton";
+import { Confirm } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   const canPublish = isTeam(me) && ["approved", "scheduled", "failed"].includes(p.status) && p.platforms.includes("instagram") && instagramConfigured();
   return (
     <>
-      <Head eyebrow={`${p.platforms.join(" · ")} ${p.format}${p.scheduled_at ? ` · ${when(p.scheduled_at, true)}` : ""}`} title={p.title} actions={<Pill v={p.status} />}
+      <Head help="social" eyebrow={`${p.platforms.join(" · ")} ${p.format}${p.scheduled_at ? ` · ${when(p.scheduled_at, true)}` : ""}`} title={p.title} actions={<Pill v={p.status} />}
         lede={[p.author && `By ${p.author}`, p.approver && `approved by ${p.approver}`].filter(Boolean).join(", ") || undefined} />
       {saved && <p className="con-note" role="status" style={{ marginBottom: 12 }}>Saved.</p>}
       {p.error && <p className="con-note" style={{ marginBottom: 12, borderColor: "var(--adm-danger)" }}>Publishing failed: {p.error}</p>}
@@ -54,7 +55,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
         </section>
         <section className="con-card"><h2>History</h2>
           <ul className="con-timeline">{log.map((l, i) => <li key={i}><time>{when(l.created_at, true)} · {l.actor ?? "System"}</time>{l.summary}</li>)}</ul>
-          {isTeam(me) && <form action={deletePost.bind(null, id)} style={{ marginTop: 12 }}><button className="adm-btn adm-btn-small adm-btn-danger">Delete post</button></form>}
+          {isTeam(me) && <form action={deletePost.bind(null, id)} style={{ marginTop: 12 }}><Confirm small message="Delete this post from the calendar? Posts already live on Instagram or elsewhere stay there.">Delete post</Confirm></form>}
         </section>
       </div>
     </>

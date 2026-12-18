@@ -4,6 +4,7 @@ import { q } from "@/lib/db/sql";
 import { createTask } from "@/lib/actions/tasks";
 import { Field, Head } from "@/components/console/ui";
 import { TaskBoard } from "@/components/console/TaskBoard";
+import { Submit } from "@/components/console/Buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
   ]);
   return (
     <>
-      <Head title="Tasks" lede="Who is doing what, by when. Drag a card between columns, or tap a card's buttons on a phone."
+      <Head help="leads" title="Tasks" lede="Who is doing what, by when. Drag a card between columns, or tap a card's buttons on a phone."
         actions={<><Link className="adm-btn" href="/admin/tasks?who=me" aria-current={who !== "all" ? "page" : undefined}>Mine</Link><Link className="adm-btn" href="/admin/tasks?who=all">Everyone</Link></>} />
       <TaskBoard tasks={tasks} />
       <form id="new" action={createTask} className="con-card con-form" style={{ marginTop: 18, maxWidth: 900 }}>
@@ -39,7 +40,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
           <Field label="For an event"><select name="event_id" defaultValue=""><option value="">–</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select></Field>
         </div>
         <Field label="Notes"><textarea name="notes" rows={2} /></Field>
-        <div><button className="adm-btn adm-btn-primary">Add task</button></div>
+        <div><Submit pendingText="Adding…" doneText="Added ✓">Add task</Submit></div>
       </form>
     </>
   );
