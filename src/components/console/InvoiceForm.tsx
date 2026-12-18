@@ -30,7 +30,7 @@ export function InvoiceForm({ orgs, events, leads, preselectLead, preselectOrg, 
       <div className="con-card con-form">
         <h2>Line items</h2>
         {items.map((it, i) => (
-          <div key={i} className="con-form-row" style={{ alignItems: "end", gridTemplateColumns: "minmax(0,3fr) 5rem 8rem 2rem" }}>
+          <div key={i} className="con-form-row con-line" style={{ alignItems: "end", gridTemplateColumns: "minmax(0,3fr) 5rem 8rem 2rem" }}>
             <label className="con-field"><span>Description</span><input value={it.description} onChange={(e) => set(i, "description", e.target.value)} required={i === 0} /></label>
             <label className="con-field"><span>Qty</span><input type="number" min={0} step="any" value={it.qty} onChange={(e) => set(i, "qty", e.target.value)} /></label>
             <label className="con-field"><span>Rate ₹</span><input type="number" min={0} step="any" value={it.rate} onChange={(e) => set(i, "rate", e.target.value)} /></label>

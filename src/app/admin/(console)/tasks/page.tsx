@@ -26,7 +26,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
       <Head title="Tasks" lede="Who is doing what, by when. Drag a card between columns, or tap a card's buttons on a phone."
         actions={<><Link className="adm-btn" href="/admin/tasks?who=me" aria-current={who !== "all" ? "page" : undefined}>Mine</Link><Link className="adm-btn" href="/admin/tasks?who=all">Everyone</Link></>} />
       <TaskBoard tasks={tasks} />
-      <form action={createTask} className="con-card con-form" style={{ marginTop: 18, maxWidth: 900 }}>
+      <form id="new" action={createTask} className="con-card con-form" style={{ marginTop: 18, maxWidth: 900 }}>
         <h2>New task</h2>
         <Field label="What needs doing"><input name="title" required /></Field>
         <div className="con-form-row">

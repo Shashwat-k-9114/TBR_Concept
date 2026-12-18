@@ -94,6 +94,8 @@ All of this lives in the console and links back to leads, organisations and even
 - **Activity**: who did what, when. Money entries only show to founders.
 - **Campaigns**: email or WhatsApp to any CRM audience (leads by type and stage, event registrations, candidates, organisation contacts). Schedule them and the hourly job sends them. Unsubscribed addresses are always skipped.
 - **WhatsApp**: only people with a recorded opt-in are included in WhatsApp campaigns (the event registration form now asks; the team can also record a consent given in person on the lead page). Replies of STOP remove the opt-in.
+- **Ops center** (/admin): today's agenda across tasks, lead follow-ups, posts, campaigns and events; what needs attention; the next 7 days; quick add; money this month for founders. Search everything from the box in the sidebar (press /) or the magnifier on a phone. On a phone the console has a bottom tab bar: Today, Leads, Tasks, Social, More.
+- **Published library**: every live post with its link on Instagram, YouTube, LinkedIn, X and Facebook, plus views, likes, comments and shares the team types in. Log content that is already live in one step, filter by platform, export to CSV for sponsor reports.
 - **Social calendar**: month view and status board. Editors draft and submit for review; the team approves. Drag a post to another day to move it. Paste the live link when it's posted and it can appear in the website's reels strip.
 
 ### WhatsApp Business (optional, when you're ready)

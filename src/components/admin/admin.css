@@ -62,7 +62,9 @@
   width: 100%; background: var(--adm-surface); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.5rem 0.7rem; min-height: 2.5rem;
 }
 .adm textarea { resize: vertical; min-height: 5rem; }
-.adm select { width: auto; cursor: pointer; padding-right: 1.6rem; }
+.adm select { width: auto; max-width: 100%; cursor: pointer; padding-right: 1.6rem; text-overflow: ellipsis; }
+.adm input[type="file"] { max-width: 100%; }
+.adm .con-field select, .adm .con-form select { width: 100%; }
 .adm input:focus-visible, .adm select:focus-visible, .adm textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .adm input[type="checkbox"] { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); cursor: pointer; }
 .adm label { font-size: 0.85rem; font-weight: 500; color: var(--fg-dim); }

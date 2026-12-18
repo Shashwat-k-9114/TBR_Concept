@@ -3,7 +3,8 @@ import { requireStaff } from "@/lib/auth";
 import { q } from "@/lib/db/sql";
 import { instagramConfigured } from "@/lib/instagram";
 import { istDate } from "@/lib/time";
-import { Head, Kpi, Pill, Tabs, when } from "@/components/console/ui";
+import { Head, Kpi, Pill, when } from "@/components/console/ui";
+import { SocialTabs } from "./tabs";
 import { SocialCalendar } from "@/components/console/SocialCalendar";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <Head title="Social media calendar" lede="Plan, write, review and publish every post in one place. Content strategists draft and submit; the team approves; approved Instagram posts can publish themselves on time."
-        actions={<Link className="adm-btn adm-btn-primary" href="/admin/social/new">New post</Link>} />
+        actions={<><Link className="adm-btn" href="/admin/social/library#log">Log a live post</Link><Link className="adm-btn adm-btn-primary" href="/admin/social/new">New post</Link></>} />
       <div className="con-kpis">
         <Kpi label="Ideas & drafts" value={c("idea") + c("draft")} />
         <Kpi label="Waiting for review" value={c("review")} />
@@ -41,7 +42,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
         <Kpi label="Published (60 days)" value={c("published")} />
         <Kpi label="Instagram" value={instagramConfigured() ? "Connected" : "Manual"} sub={instagramConfigured() ? "auto-publish on" : "post from the app"} />
       </div>
-      <Tabs current={view === "board" ? `${base}&view=board` : `${base}&view=calendar`} items={[{ href: `${base}&view=calendar`, label: "Calendar" }, { href: `${base}&view=board`, label: "By status" }]} />
+      <SocialTabs current={view === "board" ? "board" : "calendar"} query={`m=${month}${who ? `&who=${who}` : ""}`} />
       <div className="con-filters">
         {view !== "board" && <><Link className="adm-btn adm-btn-small" href={`/admin/social?m=${prev}${who ? `&who=${who}` : ""}`}>←</Link><b style={{ minWidth: 140, textAlign: "center" }}>{first.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</b><Link className="adm-btn adm-btn-small" href={`/admin/social?m=${next}${who ? `&who=${who}` : ""}`}>→</Link></>}
         <span className="adm-spacer" />

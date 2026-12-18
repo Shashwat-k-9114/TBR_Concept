@@ -25,10 +25,10 @@ export function InvoiceSheet({ inv, co }: { inv: InvoiceData; co: Company }) {
         .inv td{padding:9px 6px;border-bottom:1px solid #e9e1d4;vertical-align:top}.inv .r{text-align:right;white-space:nowrap}
         .inv .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.inv .tot td{border:0;padding:4px 6px}
         .inv .stamp{display:inline-block;border:2px solid #1f8a4c;color:#1f8a4c;padding:2px 10px;border-radius:6px;font-weight:700;letter-spacing:.12em;transform:rotate(-4deg)}
-        @media (max-width:640px){.inv{padding:24px 18px}.inv .grid{grid-template-columns:1fr}}
+        @media (max-width:640px){.inv{padding:22px 16px;font-size:13px;border-radius:10px}.inv .grid{grid-template-columns:1fr}.inv .tbl{overflow-x:auto;margin:0 -4px}.inv h1{font-size:24px}}
         @media print{body{background:#fff!important}.inv{box-shadow:none;border-radius:0;max-width:none;padding:0}.no-print{display:none!important}@page{size:A4;margin:16mm}}
       `}</style>
-      <header style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", borderBottom: "1px solid #e9e1d4", paddingBottom: 18 }}>
+      <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 16, alignItems: "flex-start", borderBottom: "1px solid #e9e1d4", paddingBottom: 18 }}>
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
           <img src="/brand/show-emblem-192.webp" width={56} height={56} alt="" style={{ borderRadius: "50%" }} />
           <div><b style={{ fontSize: 16 }}>{co.legal_name || "The Believing Room"}</b><div className="muted" style={{ fontSize: 12, whiteSpace: "pre-line" }}>{co.address}</div>
@@ -44,10 +44,10 @@ export function InvoiceSheet({ inv, co }: { inv: InvoiceData; co: Company }) {
         <div style={{ textAlign: "right" }}><div><span className="muted">Issued</span> {d(inv.issued_on)}</div><div><span className="muted">Due</span> {d(inv.due_on)}</div>
           {co.state && <div><span className="muted">Place of supply</span> {inv.tax_mode === "igst" ? inv.bill_to.state || "–" : co.state}</div>}</div>
       </section>
-      <table>
+      <div className="tbl"><table>
         <thead><tr><th>#</th><th>Description</th><th className="r">Qty</th><th className="r">Rate</th><th className="r">Amount</th></tr></thead>
         <tbody>{inv.items.map((it, i) => <tr key={i}><td>{i + 1}</td><td>{it.description}</td><td className="r">{it.qty}</td><td className="r">{inr(it.rate)}</td><td className="r">{inr(it.qty * it.rate)}</td></tr>)}</tbody>
-      </table>
+      </table></div>
       <section className="grid" style={{ marginTop: 18 }}>
         <div className="muted" style={{ fontSize: 12 }}>
           <div><b style={{ color: "#1d1424" }}>Amount in words:</b> {rupeesInWords(total)}</div>

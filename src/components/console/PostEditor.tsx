@@ -104,7 +104,7 @@ export function PostEditor({ staff, events, me, initial, defaultDate }: { staff:
           </div>
           <label className="con-field"><span>Notes for the team</span><textarea name="notes" rows={3} defaultValue={initial?.notes ?? ""} /></label>
           {team && <label className="con-check"><input type="checkbox" name="auto_publish" defaultChecked={initial?.auto_publish ?? false} /> Publish to Instagram automatically at the scheduled time (once approved)</label>}
-          <div className="con-actions"><button className="adm-btn adm-btn-primary" type="submit">Save</button></div>
+          <div className="con-actions con-sticky"><button className="adm-btn adm-btn-primary" type="submit">Save</button></div>
         </section>
       </div>
       <section className="con-card" aria-label="Preview">

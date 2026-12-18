@@ -7,15 +7,16 @@ import { ImportCsv } from "@/components/console/ImportCsv";
 
 export const dynamic = "force-dynamic";
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ stage?: string; kind?: string; q?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ stage?: string; kind?: string; q?: string; due?: string }> }) {
   await requireStaff();
-  const { stage, kind, q: q_ } = await searchParams;
+  const { stage, kind, q: q_, due } = await searchParams;
   const rows = await q<{ id: string; ref: string | null; title: string; name: string | null; email: string | null; kind: string; stage: Stage; value_inr: string; next_action_on: string | null; created_at: string; org: string | null }>(
     `select l.id, l.ref, l.title, l.name, l.email, l.kind, l.stage, l.value_inr, l.next_action_on, l.created_at, o.name as org
      from leads l left join organisations o on o.id = l.org_id
      where ($1::text is null or l.stage::text = $1) and ($2::text is null or l.kind::text = $2)
        and ($3::text is null or l.title ilike $3 or l.name ilike $3 or l.email ilike $3 or l.ref ilike $3 or o.name ilike $3)
-     order by l.created_at desc limit 500`, [stage || null, kind || null, q_ ? like(q_) : null]);
+       and (not $4 or (l.next_action_on <= current_date and l.stage not in ('won', 'lost')))
+     order by case when $4 then l.next_action_on end, l.created_at desc limit 500`, [stage || null, kind || null, q_ ? like(q_) : null, due === "1"]);
   const total = rows.reduce((a, r) => a + Number(r.value_inr), 0);
 
   return (

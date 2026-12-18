@@ -30,7 +30,7 @@ export const isEditor = (p: Profile | null) => !!p && EDITORS.includes(p.role);
 export async function requireStaff(level: "team" | "editor" = "team"): Promise<Profile> {
   const p = await currentProfile();
   if (!p) redirect("/admin/login");
-  if (!(level === "team" ? isTeam(p) : isEditor(p))) redirect(isEditor(p) ? "/admin/content/gallery" : "/admin/login?denied=1");
+  if (!(level === "team" ? isTeam(p) : isEditor(p))) redirect(isEditor(p) ? "/admin?team=1" : "/admin/login?denied=1");
   return p;
 }
 

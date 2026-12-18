@@ -6,6 +6,7 @@ import { assertStaff, isTeam } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { insert, one, q, update } from "@/lib/db/sql";
 import { instagramConfigured, publishInstagram } from "@/lib/instagram";
+import { METRIC_KEYS, PLATFORM_IDS, platformOf, type Metrics, type PlatformId } from "@/lib/social";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -14,6 +15,41 @@ const str = (f: FormData, k: string) => {
 const ist = (v: string | null) => (v ? new Date(`${v}:00+05:30`).toISOString() : null);
 const refresh = (id?: string) => { revalidatePath("/admin/social"); if (id) revalidatePath(`/admin/social/${id}`); revalidatePath("/admin"); };
 const EDITOR_STATUSES = ["idea", "draft", "review"];
+
+/** Reads url_<platform> and <metric>_<platform> fields. Links must be https and match their platform. */
+function readLinks(f: FormData) {
+  const urls: Partial<Record<PlatformId, string>> = {};
+  const metrics: Metrics = {};
+  for (const p of PLATFORM_IDS) {
+    const u = str(f, `url_${p}`);
+    if (u) {
+      if (!/^https:\/\//i.test(u)) return { urls, metrics, error: `The ${p} link must start with https://` };
+      const actual = platformOf(u);
+      if (actual && actual !== p) return { urls, metrics, error: `The link in the ${p} box is a ${actual} link.` };
+      urls[p] = u.slice(0, 600);
+    }
+    const m: Record<string, number> = {};
+    for (const k of METRIC_KEYS) {
+      const raw = str(f, `${k}_${p}`)?.replace(/[,\s]/g, "");
+      if (!raw) continue;
+      const n = /^\d+(\.\d+)?[kKmM]?$/.test(raw) ? Math.round(parseFloat(raw) * (/k$/i.test(raw) ? 1e3 : /m$/i.test(raw) ? 1e6 : 1)) : NaN;
+      if (Number.isFinite(n)) m[k] = n;
+    }
+    if (Object.keys(m).length) metrics[p] = m;
+  }
+  return { urls, metrics, error: null as string | null };
+}
+
+/** Adds published links to the website's reels strip, skipping ones already there. */
+async function showOnSite(urls: string[], title: string, thumb: string | null, format: string) {
+  for (const url of urls) {
+    const platform = platformOf(url);
+    const site = platform === "facebook" || !platform ? "other" : platform;
+    const fmt = url.includes("/reel") ? "reel" : url.includes("/shorts/") ? "short" : platform === "youtube" ? "video" : ["carousel"].includes(format) ? "carousel" : "post";
+    await q("insert into social_items (platform, format, url, title, thumb_id, posted_on) select $1, $2, $3, $4, $5, current_date where not exists (select 1 from social_items where url = $3)", [site, fmt, url, title, thumb]);
+  }
+  if (urls.length) { revalidatePath("/api/public/home"); revalidatePath("/gallery"); }
+}
 
 export async function savePost(id: string | null, f: FormData) {
   const me = await assertStaff("editor");
@@ -65,7 +101,9 @@ export async function publishPost(id: string, actorId: string | null): Promise<s
   const images = p.media_ids.map((m) => media.find((x) => x.id === m)?.jpeg_url).filter((u): u is string => Boolean(u && u.startsWith("https://")));
   try {
     const r = await publishInstagram({ caption: [p.caption, p.hashtags].filter(Boolean).join("\n\n").slice(0, 2200), images, videoUrl: p.video_url });
-    await q("update social_posts set status = 'published', published_at = now(), published_url = coalesce($1, published_url), external_ids = external_ids || $2::jsonb where id = $3",
+    await q(`update social_posts set status = 'published', published_at = now(), published_url = coalesce(published_url, $1),
+               published_urls = case when $1::text is null then published_urls else published_urls || jsonb_build_object('instagram', $1::text) end,
+               external_ids = external_ids || $2::jsonb where id = $3`,
       [r.permalink ?? null, JSON.stringify({ instagram: r.id }), id]);
     await audit(actorId, "post.published", "post", id, `Published “${p.title}” to Instagram`);
     refresh(id);
@@ -77,21 +115,50 @@ export async function publishPost(id: string, actorId: string | null): Promise<s
   }
 }
 
-export async function markPublished(id: string, f: FormData) {
+/** Saves the live links (and reach numbers) for every platform a post went out on. */
+export type LinkState = { ok?: boolean; error?: string } | null;
+
+export async function saveLinks(id: string, _prev: LinkState, f: FormData): Promise<LinkState> {
   const me = await assertStaff("editor");
-  const url = str(f, "published_url");
-  const p = await one<{ title: string; media_ids: string[]; format: string; caption: string }>(
-    "update social_posts set status = 'published', published_at = coalesce(published_at, now()), published_url = $1 where id = $2 returning title, media_ids, format, caption", [url, id]);
-  if (p && url && f.get("show_on_site") === "on" && /^https:\/\//.test(url)) {
-    const u = url.toLowerCase();
-    const platform = u.includes("instagram.com") ? "instagram" : u.includes("youtu") ? "youtube" : u.includes("linkedin.com") ? "linkedin" : u.includes("x.com") || u.includes("twitter.com") ? "x" : "other";
-    const format = u.includes("/reel") ? "reel" : u.includes("/shorts/") ? "short" : platform === "youtube" ? "video" : "post";
-    await q("insert into social_items (platform, format, url, title, thumb_id, posted_on) values ($1, $2, $3, $4, $5, current_date)", [platform, format, url, p.title, p.media_ids[0] ?? null]);
-    revalidatePath("/api/public/home");
-    revalidatePath("/gallery");
-  }
-  if (p) await audit(me.id, "post.published", "post", id, `Marked “${p.title}” as published`);
+  const { urls, metrics, error } = readLinks(f);
+  if (error) return { error };
+  const list = Object.values(urls);
+  const p = await one<{ title: string; media_ids: string[]; format: string; status: string }>(
+    `update social_posts set published_urls = $1::jsonb, metrics = $2::jsonb, metrics_at = case when $2::jsonb = '{}'::jsonb then metrics_at else now() end,
+       published_url = $3, status = case when $3::text is null then status else 'published' end,
+       published_at = case when $3::text is null then published_at else coalesce(published_at, now()) end, error = null
+     where id = $4 returning title, media_ids, format, status`,
+    [JSON.stringify(urls), JSON.stringify(metrics), list[0] ?? null, id]);
+  if (!p) return { error: "That post no longer exists." };
+  const site = PLATFORM_IDS.filter((x) => f.get(`site_${x}`) === "on" && urls[x]).map((x) => urls[x]!);
+  await showOnSite(site, p.title, p.media_ids[0] ?? null, p.format);
+  await audit(me.id, "post.links", "post", id, `Live links for “${p.title}”: ${Object.keys(urls).join(", ") || "none"}`);
   refresh(id);
+  revalidatePath("/admin/social/library");
+  return { ok: true };
+}
+
+/** One-step entry for content that is already live (posted from a phone, a collab, an older post). */
+export async function logPublished(_prev: LinkState, f: FormData): Promise<LinkState> {
+  const me = await assertStaff("editor");
+  const { urls, metrics, error } = readLinks(f);
+  if (error) return { error };
+  const list = Object.values(urls);
+  if (!list.length) return { error: "Paste at least one link." };
+  const day = str(f, "published_on") ?? new Date().toISOString().slice(0, 10);
+  const when = new Date(`${day}T12:00:00+05:30`).toISOString();
+  const title = str(f, "title") ?? "Untitled post";
+  const format = str(f, "format") ?? (list.some((u) => /\/reel|\/shorts\//.test(u)) ? "reel" : "post");
+  const row = await insert<{ id: string }>("social_posts", {
+    title, platforms: Object.keys(urls), format, status: "published", scheduled_at: when, published_at: when, caption: String(f.get("caption") ?? ""),
+    published_urls: urls, metrics, ...(Object.keys(metrics).length ? { metrics_at: new Date().toISOString() } : {}), published_url: list[0],
+    event_id: str(f, "event_id"), campaign_tag: str(f, "campaign_tag"), created_by: me.id, assignee_id: me.id,
+  }, "id");
+  if (f.get("show_on_site") === "on") await showOnSite(list, title, null, format);
+  await audit(me.id, "post.published", "post", row.id, `Logged live post “${title}” (${Object.keys(urls).join(", ")})`);
+  refresh(row.id);
+  revalidatePath("/admin/social/library");
+  redirect("/admin/social/library?logged=1");
 }
 
 export async function deletePost(id: string) {

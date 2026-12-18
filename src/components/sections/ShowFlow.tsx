@@ -115,6 +115,8 @@ export function ShowFlow({ steps = SHOW_STEPS, compact = false, label }: { steps
 
   const progress = Math.max(0, Math.min(1, (lit - 1) / Math.max(1, steps.length - 1)));
   return (
+    <>
+    {compact && label && <h2 className="sr-only">{label}</h2>}
     <ol ref={list} aria-label={label} className={`flow ${compact ? "flow-compact" : ""}`} style={{ ["--p" as string]: progress }}>
       <span aria-hidden className="flow-track"><span className="flow-fill" /></span>
       {steps.map((s, i) => (
@@ -129,5 +131,6 @@ export function ShowFlow({ steps = SHOW_STEPS, compact = false, label }: { steps
         </li>
       ))}
     </ol>
+    </>
   );
 }

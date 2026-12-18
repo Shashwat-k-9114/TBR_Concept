@@ -97,8 +97,13 @@ async function boot() {
     dropIntro();
   }
 }
-// start fetching the venue straight away: the page text is already painted
-setTimeout(boot, 0);
+// Fast machines start fetching the venue straight away. Phones and low-end devices let the page settle first
+// (text and the poster still are already painted), so scrolling and tapping stay responsive while it loads.
+if (tier === "high") setTimeout(boot, 0);
+else {
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(boot, { timeout: 2500 }) : setTimeout(boot, 600));
+  if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+}
 
 /* ---------- type: split headings into words, the title into letters ---------- */
 $$(".split-words").forEach((el) => {

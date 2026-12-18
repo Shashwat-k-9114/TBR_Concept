@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard, Users, KanbanSquare, GraduationCap, CalendarDays, Building2, Mail, Images, Newspaper, Clapperboard,
   Handshake, HelpCircle, Settings2, ShieldCheck, Menu, X, FileSpreadsheet, Receipt, ScanLine,
-  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight,
+  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun,
 } from "lucide-react";
 
 type Item = { href: string; label: string; icon: ReactNode; team?: boolean; founder?: boolean };
 const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Run", items: [
-    { href: "/admin", label: "Dashboard", icon: <LayoutDashboard size={17} />, team: true },
+    { href: "/admin", label: "Ops center", icon: <LayoutDashboard size={17} /> },
     { href: "/admin/activity", label: "Activity", icon: <Activity size={17} />, team: true },
     { href: "/admin/tasks", label: "Tasks", icon: <ListTodo size={17} /> },
     { href: "/admin/leads", label: "Leads", icon: <Users size={17} />, team: true },
@@ -27,6 +27,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
   ] },
   { label: "Marketing", items: [
     { href: "/admin/social", label: "Social calendar", icon: <CalendarRange size={17} /> },
+    { href: "/admin/social/library", label: "Published links", icon: <Link2 size={17} /> },
     { href: "/admin/campaigns", label: "Campaigns", icon: <Megaphone size={17} />, team: true },
     { href: "/admin/whatsapp", label: "WhatsApp", icon: <MessageCircle size={17} />, team: true },
     { href: "/admin/email", label: "Email log", icon: <Mail size={17} />, team: true },
@@ -55,15 +56,39 @@ export function ConsoleFrame({ children, me, role }: { children: ReactNode; me: 
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const team = role === "founder" || role === "team";
-  const active = (href: string) => (href === "/admin" || href === "/admin/finance" ? path === href : path === href || path.startsWith(href + "/"));
+  const active = (href: string) => (href === "/admin" || href === "/admin/finance" ? path === href : href === "/admin/social" ? path === href || (path.startsWith("/admin/social/") && !path.startsWith("/admin/social/library")) : path === href || path.startsWith(href + "/"));
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; };
+  }, [open]);
+  useEffect(() => {
+    // "/" focuses search on a keyboard, like most tools.
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== "/" || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return;
+      const box = document.querySelector<HTMLInputElement>(".con-side-search input");
+      if (box && box.offsetParent) { e.preventDefault(); box.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  const tabs: { href: string; label: string; icon: ReactNode }[] = [
+    { href: "/admin", label: "Today", icon: <Sun size={21} /> },
+    ...(team ? [{ href: "/admin/leads", label: "Leads", icon: <Users size={21} /> }] : []),
+    { href: "/admin/tasks", label: "Tasks", icon: <ListTodo size={21} /> },
+    { href: "/admin/social", label: "Social", icon: <CalendarRange size={21} /> },
+    ...(team ? [] : [{ href: "/admin/social/library", label: "Links", icon: <Link2 size={21} /> }]),
+  ];
 
   return (
     <div className="con" data-nav={open ? "open" : "closed"}>
-      <div className="con-mtop">
-        <button type="button" className="adm-icon-btn" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={20} /></button>
-        <b style={{ fontFamily: "var(--font-display)" }}>TBR Console</b>
-        <span style={{ width: 36 }} />
-      </div>
+      <header className="con-mtop">
+        <Link href="/admin" className="con-mtop-brand"><img src="/brand/show-emblem-96.webp" width={28} height={28} alt="" /><b>TBR Ops</b></Link>
+        <Link href="/admin/search" className="adm-icon-btn" aria-label="Search"><Search size={20} /></Link>
+      </header>
       <nav className="con-side" aria-label="Console" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
           <Link href="/admin" className="con-logo">
@@ -72,6 +97,10 @@ export function ConsoleFrame({ children, me, role }: { children: ReactNode; me: 
           </Link>
           <button type="button" className="adm-icon-btn con-close" aria-label="Close menu" onClick={() => setOpen(false)} style={{ display: open ? "inline-grid" : "none" }}><X size={18} /></button>
         </div>
+        <form action="/admin/search" role="search" className="con-side-search">
+          <Search size={15} aria-hidden />
+          <input type="search" name="q" placeholder="Search  ( / )" aria-label="Search everything" enterKeyHint="search" />
+        </form>
         {GROUPS.map((g) => {
           const items = g.items.filter((i) => (i.founder ? role === "founder" : team || !i.team));
           if (!items.length) return null;
@@ -92,7 +121,13 @@ export function ConsoleFrame({ children, me, role }: { children: ReactNode; me: 
           <form action="/auth/signout" method="post"><button className="adm-btn adm-btn-small" type="submit">Sign out</button></form>
         </div>
       </nav>
-      <div className="con-main">{children}</div>
+      <main className="con-main" id="main">{children}</main>
+      <nav className="con-tabbar" aria-label="Main">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} aria-current={active(t.href) ? "page" : undefined} prefetch={false}>{t.icon}<span>{t.label}</span></Link>
+        ))}
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label="All sections"><Menu size={21} /><span>More</span></button>
+      </nav>
     </div>
   );
 }

@@ -136,7 +136,7 @@ html.booth-open,html.booth-open body{overflow:hidden}
 .pb{margin:0;display:grid;gap:0;border:1px solid rgba(246,239,227,.12);border-radius:18px;overflow:hidden}
 .pb-row{display:grid;grid-template-columns:200px 1fr auto;gap:14px;align-items:start;padding:12px 16px;border-top:1px solid rgba(246,239,227,.08);background:rgba(255,255,255,.02)}
 .pb-row:first-child{border-top:0}
-.pb dt{font:500 10.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.pb dt{font:500 11.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .pb dd{margin:0;font-size:14.5px;color:var(--ivory);white-space:pre-wrap;word-break:break-word}
 .pb-edit{border:0;background:none;color:var(--faint);font:italic 500 15px var(--display);cursor:pointer;padding:0}
 .pb-edit:hover{color:var(--gold-hi)}
@@ -180,7 +180,7 @@ html.booth-open,html.booth-open body{overflow:hidden}
 .roll{position:absolute;left:0;right:0;top:100%;animation:credits 16s linear .9s infinite}
 @keyframes credits{to{transform:translateY(calc(-100% - 190px))}}
 .roll p{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 14px;font-size:13px;color:var(--ivory)}
-.roll span{text-align:right;font:500 10.5px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.roll span{text-align:right;font:500 11.5px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .roll b{text-align:left;font-weight:500}
 .roll .cr-pre,.roll .cr-end{display:block;text-align:center;font:italic 500 18px var(--display);color:var(--champ)}
 

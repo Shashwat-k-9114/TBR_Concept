@@ -10,15 +10,16 @@ import { FinanceTabs } from "../tabs";
 export const dynamic = "force-dynamic";
 const KIND_LABEL: Record<string, string> = { income: "Income", expense: "Expense", capital: "Capital in", drawing: "Drawing" };
 
-export default async function Transactions({ searchParams }: { searchParams: Promise<{ kind?: string; from?: string; to?: string; event?: string }> }) {
+export default async function Transactions({ searchParams }: { searchParams: Promise<{ kind?: string; from?: string; to?: string; event?: string; q?: string }> }) {
   await requireFounder();
-  const { kind, from, to, event } = await searchParams;
+  const { kind, from, to, event, q: term } = await searchParams;
   const [rows, orgs, events] = await Promise.all([
     q<{ id: string; kind: string; occurred_on: string; category: string; description: string; amount_inr: string; gst_inr: string; method: string; counterparty: string | null; org: string | null; event: string | null; invoice_id: string | null; partner: string | null }>(
       `select t.id, t.kind, t.occurred_on, t.category, t.description, t.amount_inr, t.gst_inr, t.method, t.counterparty, o.name org, e.title event, t.invoice_id, t.partner
        from transactions t left join organisations o on o.id = t.org_id left join events e on e.id = t.event_id
        where ($1::text is null or t.kind = $1) and ($2::date is null or t.occurred_on >= $2) and ($3::date is null or t.occurred_on <= $3) and ($4::uuid is null or t.event_id = $4)
-       order by t.occurred_on desc, t.created_at desc limit 1000`, [kind || null, from || null, to || null, event || null]),
+         and ($5::text is null or t.description ilike $5 or t.counterparty ilike $5 or t.reference ilike $5 or t.category ilike $5)
+       order by t.occurred_on desc, t.created_at desc limit 1000`, [kind || null, from || null, to || null, event || null, term ? `%${term.replace(/[%_\\]/g, "\\$&")}%` : null]),
     q<{ id: string; name: string }>("select id, name from organisations order by name limit 2000"),
     q<{ id: string; title: string }>("select id, title from events order by starts_at desc nulls last"),
   ]);
@@ -28,6 +29,7 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
       <Head eyebrow="Founders only" title="Transactions" lede="Money in, money out, and what the partners put in or took out." actions={<a className="adm-btn" href={`/api/console/export?table=transactions`}>Export CSV</a>} />
       <FinanceTabs current="/admin/finance/transactions" />
       <form className="con-filters" method="get">
+        <input type="search" name="q" defaultValue={term ?? ""} placeholder="Search" aria-label="Search transactions" />
         <select name="kind" defaultValue={kind ?? ""} aria-label="Type"><option value="">All types</option>{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <input type="date" name="from" defaultValue={from} aria-label="From" style={{ maxWidth: 160 }} />
         <input type="date" name="to" defaultValue={to} aria-label="To" style={{ maxWidth: 160 }} />

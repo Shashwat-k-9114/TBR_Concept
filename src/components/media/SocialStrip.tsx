@@ -32,7 +32,8 @@ export function SocialStrip({ items }: { items: Social[] }) {
             {playing ? (
               <iframe src={src} title={s.title ?? `${s.platform} ${s.format}`} className="absolute inset-0 h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
             ) : (
-              <button type="button" className="group absolute inset-0 text-left" onClick={() => (src ? setOpen(s.id) : window.open(s.url, "_blank", "noopener"))} aria-label={`Play ${s.title ?? s.format} from ${s.platform}`}>
+              <button type="button" className="group absolute inset-0 text-left" onClick={() => (src ? setOpen(s.id) : window.open(s.url, "_blank", "noopener"))}>
+                <span className="sr-only">Play </span>
                 {s.thumb ? <img src={nearest(s.thumb, 480)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ backgroundImage: s.thumb.placeholder ? `url(${s.thumb.placeholder})` : undefined, backgroundSize: "cover" }} />
                   : <span className="absolute inset-0" style={{ background: "radial-gradient(90% 70% at 70% 10%, rgb(203 174 118 / .25), transparent 60%), #1d1524" }} />}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-16">
