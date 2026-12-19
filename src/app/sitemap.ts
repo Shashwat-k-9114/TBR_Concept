@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const events = publicEvents();
   const [articles, live] = await Promise.all([posts(500), dbEvents()]);
   const staticSlugs = new Set(events.map((e) => e.slug));
-  const eps = publicEpisodes();
+  const eps = await publicEpisodes();
   const abs = (p: string) => `${brand.url}${p}`;
   return [
     ...STATIC.map((p) => ({ url: abs(p || "/"), changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),

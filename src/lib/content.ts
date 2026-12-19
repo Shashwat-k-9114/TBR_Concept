@@ -1,7 +1,7 @@
 import { DEFAULT_PHASE, DEFAULT_TARGET_WINDOW, type OrgCategory } from "@/config/ecosystem";
 
 /**
- * Site content, edited here and deployed. Nothing is fetched from a database.
+ * Site content. Episodes and panelists are added in the admin (stored in the database); the rest is edited here and deployed.
  * Everything below is drawn only from what the organiser has confirmed; leave a list empty until there is something real to show.
  */
 
@@ -55,11 +55,19 @@ const events: SiteEvent[] = [];
 /** Add confirmed panelists here. */
 const panelists: Panelist[] = [];
 
-export const publicEpisodes = (kind?: Episode["kind"]) => (kind ? episodes.filter((e) => e.kind === kind) : episodes);
-export const publicEpisode = (slug: string) => episodes.find((e) => e.slug === slug) ?? null;
+/** Episodes added in the admin (Website → Episodes) come first, newest release first; anything listed in code above follows. */
+export const publicEpisodes = async (kind?: Episode["kind"]) => {
+  const { storedEpisodes, toEpisode } = await import("@/lib/site/lists");
+  const all = [...(await storedEpisodes()).map(toEpisode), ...episodes].sort((a, b) => (b.releaseDate?.getTime() ?? 0) - (a.releaseDate?.getTime() ?? 0));
+  return kind ? all.filter((e) => e.kind === kind) : all;
+};
+export const publicEpisode = async (slug: string) => (await publicEpisodes()).find((e) => e.slug === slug) ?? null;
 export const publicEvents = () => events;
 export const publicEvent = (slug: string) => events.find((e) => e.slug === slug) ?? null;
-export const publicPanelists = () => panelists;
+export const publicPanelists = async () => {
+  const { storedPanelists } = await import("@/lib/site/lists");
+  return [...(await storedPanelists()), ...panelists];
+};
 
 /* ------------------------------ Ecosystem ------------------------------ */
 

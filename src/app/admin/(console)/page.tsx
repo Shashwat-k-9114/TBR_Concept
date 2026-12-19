@@ -5,7 +5,7 @@ import { GATE2, OPEN_STAGES, STAGE_LABEL, STAGE_WEIGHT, type Stage } from "@/lib
 import { daysUntil, istDate, istHour } from "@/lib/time";
 import { platformShort } from "@/lib/social";
 import { setupChecklist } from "@/lib/setup";
-import { Bar, Head, Kpi, Pill, ago, inr, lakh, when } from "@/components/console/ui";
+import { Bar, Kpi, Pill, ago, inr, lakh, when } from "@/components/console/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -119,8 +119,23 @@ export default async function OpsCenter({ searchParams }: { searchParams: Promis
   const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", timeZone: "UTC" });
   return (
     <>
-      <Head eyebrow={new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
-        title={`${hello}, ${(me.full_name ?? me.email).split(/[ @]/)[0]}`} lede="Everything that needs the company today, in one place." />
+      <section className="today-hero">
+        <div className="today-copy">
+          <p className="adm-eyebrow">{new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</p>
+          <h1 className="today-hi"><span className="c-serif">{hello},</span> {(me.full_name ?? me.email).split(/[ @]/)[0]}</h1>
+          <p className="today-lede">Everything that needs the company today, in one place.</p>
+          <div className="today-glance">
+            <span><b className="c-num">{agenda.length}</b>on today</span>
+            <span><b className="c-num">{flags.reduce((x, f) => x + f.n, 0)}</b>need attention</span>
+            {team && <span><b className="c-num">{lakh(openV)}</b>open pipeline</span>}
+            {founder && money && <span><b className="c-num">{lakh(Number(money.inc))}</b>in this month</span>}
+          </div>
+        </div>
+        <div className="today-orb" aria-hidden>
+          <i className="r1" /><i className="r2" /><i className="r3" />
+          <span className="core"><img src="/brand/show-emblem-96.webp" alt="" width={72} height={72} /></span>
+        </div>
+      </section>
 
       {(sp.team || sp.founders) && <p className="con-note" role="status" style={{ marginBottom: 12 }}>{sp.founders ? "Finance is visible to founders only." : "That section is for the core team. Ask a founder if you need it."}</p>}
       {setup?.health.map((h) => (

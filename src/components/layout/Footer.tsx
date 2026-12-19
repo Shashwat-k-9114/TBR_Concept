@@ -3,6 +3,7 @@ import { brand, socialLinks } from "@/config/site";
 import { legalNav, menuGroups } from "@/config/nav";
 import { Wordmark } from "./Wordmark";
 
+import { copy, rich, type T } from "@/lib/site/copy";
 const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Platform marks, drawn inline so the footer loads no icon font or extra request. */
@@ -24,19 +25,20 @@ function SocialIcon({ name }: { name: (typeof socialLinks)[number]["key"] }) {
   }
 }
 
-export function Footer() {
+export async function Footer() {
+  const t = await copy("site");
   return (
     <footer data-theme="dark" className="relative isolate overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [contain:paint]"><div aria-hidden className="footer-b" /></div>
       <div className="wrap grid gap-16 border-t border-[var(--line)] py-20 lg:grid-cols-[1fr_1.7fr]">
         <div>
           <Wordmark />
-          <p className="display mt-8 max-w-xs text-2xl italic text-[var(--fg-dim)]">{brand.tagline}</p>
+          <p className="display mt-8 max-w-xs text-2xl italic text-[var(--fg-dim)]">{t("tagline", brand.tagline)}</p>
           <ul className="mt-8 flex flex-wrap gap-3" aria-label="Social channels">
             {socialLinks.map((s) => (
               <li key={s.key}>
                 <a
-                  href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (opens in a new tab)`} title={s.label}
+                  href={t(`social-${s.key}`, s.href)} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (opens in a new tab)`} title={s.label}
                   className="grid size-11 place-items-center rounded-full border border-[var(--line)] text-[var(--fg-dim)] transition-colors hover:border-[#cbae76] hover:text-[#cbae76]"
                 >
                   <SocialIcon name={s.key} />
@@ -44,8 +46,8 @@ export function Footer() {
               </li>
             ))}
           </ul>
-          <a className="link-u mt-5 inline-block text-sm" href={`mailto:${brand.contactEmail}`}>
-            {brand.contactEmail}
+          <a className="link-u mt-5 inline-block text-sm" href={`mailto:${t("contact-email", brand.contactEmail)}`}>
+            {t("contact-email", brand.contactEmail)}
           </a>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-4">
@@ -68,8 +70,7 @@ export function Footer() {
       <div className="border-t border-[var(--line)]">
         <div className="wrap flex flex-col gap-4 py-7 text-xs text-[var(--fg-faint)] md:flex-row md:items-center md:justify-between">
           <p>
-            © 2026 {brand.name}. A ticket does not guarantee an internship offer.
-          </p>
+            © 2026 {brand.name}{t("a-ticket-does-not-guarantee", ". A ticket does not guarantee an internship offer.")}</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             {legalNav.map((l) => (
               <li key={l.href}>

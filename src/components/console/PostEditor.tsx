@@ -8,6 +8,8 @@ import { savePost } from "@/lib/actions/social";
 import type { Profile } from "@/lib/auth";
 import { Uploader } from "./Uploader";
 import { say } from "@/components/console/ui";
+import { PlatformPreview } from "@/components/social/PlatformPreview";
+import { Glyph } from "@/components/social/Glyph";
 
 export type PostInitial = {
   id: string; title: string; platforms: string[]; format: string; status: string; scheduled_at: string | null; caption: string; hashtags: string | null;
@@ -25,6 +27,8 @@ export function PostEditor({ staff, events, me, initial, defaultDate }: { staff:
   const [media, setMedia] = useState<Media[]>(initial?.media ?? []);
   const [video, setVideo] = useState(initial?.video_url ?? "");
   const [vBusy, setVBusy] = useState<string | null>(null);
+  const [format, setFormat] = useState(initial?.format ?? "post");
+  const [title, setTitle] = useState(initial?.title ?? "");
   const len = caption.length + (tags ? tags.length + 2 : 0);
   const limit = Math.min(...platforms.map((p) => PLATFORMS.find((x) => x[0] === p)?.[2] ?? 2200));
   const statuses = team ? ["idea", "draft", "review", "approved", "scheduled"] : ["idea", "draft", "review"];
@@ -48,14 +52,14 @@ export function PostEditor({ staff, events, me, initial, defaultDate }: { staff:
       <input type="hidden" name="video_url" value={video} />
       <div className="con-grid">
         <section className="con-card con-form">
-          <label className="con-field"><span>Working title</span><input name="title" defaultValue={initial?.title ?? ""} required placeholder="Season 02 casting call, reel 1" /></label>
+          <label className="con-field"><span>Working title</span><input name="title" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Season 02 casting call, reel 1" /></label>
           <div className="con-field"><span>Platforms</span>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>{PLATFORMS.map(([v, l]) => (
-              <label key={v} className="con-check"><input type="checkbox" name="platforms" value={v} checked={platforms.includes(v)} onChange={(e) => setPlatforms(e.target.checked ? [...platforms, v] : platforms.filter((x) => x !== v))} /> {l}</label>
+            <div className="pv-pick">{PLATFORMS.map(([v, l]) => (
+              <label key={v} className="pv-pick-item" data-on={platforms.includes(v) || undefined} data-p={v}><input type="checkbox" name="platforms" value={v} checked={platforms.includes(v)} onChange={(e) => setPlatforms(e.target.checked ? [...platforms, v] : platforms.filter((x) => x !== v))} /><Glyph p={v} size={18} /> {l}</label>
             ))}</div>
           </div>
           <div className="con-form-row">
-            <label className="con-field"><span>Format</span><select name="format" defaultValue={initial?.format ?? "post"}>{FORMATS.map((f) => <option key={f} value={f}>{say(f)}</option>)}</select></label>
+            <label className="con-field"><span>Format</span><select name="format" value={format} onChange={(e) => setFormat(e.target.value)}>{FORMATS.map((f) => <option key={f} value={f}>{say(f)}</option>)}</select></label>
             <label className="con-field"><span>Goes live (IST)</span><input type="datetime-local" name="scheduled_at" defaultValue={toLocal(initial?.scheduled_at ?? null) || defaultDate} /></label>
           </div>
           <label className="con-field"><span>Caption</span><textarea name="caption" rows={9} value={caption} onChange={(e) => setCaption(e.target.value)} />
@@ -108,16 +112,9 @@ export function PostEditor({ staff, events, me, initial, defaultDate }: { staff:
           <div className="con-actions con-sticky"><button className="adm-btn adm-btn-primary" type="submit">Save</button></div>
         </section>
       </div>
-      <section className="con-card" aria-label="Preview">
-        <h2>Preview</h2>
-        <div style={{ border: "1px solid var(--line)", borderRadius: 14, overflow: "hidden", maxWidth: 380 }}>
-          <div style={{ padding: "10px 12px", display: "flex", gap: 8, alignItems: "center" }}><img src="/brand/show-emblem-96.webp" width={28} height={28} alt="" style={{ borderRadius: "50%" }} /><b style={{ fontSize: "0.85rem" }}>thebelievingroom</b></div>
-          {video ? <video src={video} muted playsInline style={{ width: "100%", aspectRatio: "9/16", objectFit: "cover", background: "#000" }} />
-            : media[0] ? <img src={nearest(media[0], 960)} alt="" style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover" }} />
-            : <div style={{ aspectRatio: "4/5", display: "grid", placeItems: "center", background: "var(--adm-surface-2)" }} className="adm-muted">No image yet</div>}
-          {media.length > 1 && <p className="adm-muted" style={{ fontSize: "0.75rem", textAlign: "center", margin: "6px 0 0" }}>1 of {media.length}</p>}
-          <p style={{ padding: "10px 12px", whiteSpace: "pre-wrap", fontSize: "0.85rem", margin: 0 }}><b>thebelievingroom</b> {caption}{tags ? `\n\n${tags}` : ""}</p>
-        </div>
+      <section className="con-card pv-card" aria-label="Preview">
+        <div className="con-card-head"><h2>Live preview</h2></div>
+        <PlatformPreview platforms={platforms} format={format} title={title} caption={caption} hashtags={tags} image={media[0] ? nearest(media[0], 960) : null} images={media.length} video={video || null} />
       </section>
     </form>
   );

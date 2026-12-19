@@ -135,3 +135,13 @@ export function bestTimes(rows: ContentRow[]) {
   }
   return { grid: sum.map((row, i) => row.map((v, j) => (cnt[i][j] ? Math.round((v / cnt[i][j]) * 10) / 10 : 0))), counts: cnt };
 }
+
+/** Visitors per approximate place (rounded coordinates), for the globe. */
+export async function webGeo(from: string, to: string, limit = 120) {
+  const rows = await q<{ lat: string; lng: string; city: string | null; country: string | null; n: number }>(
+    `select lat, lng, mode() within group (order by city) city, mode() within group (order by country) country, count(distinct visitor)::int n
+     from web_events where kind = 'pageview' and lat is not null and lng is not null
+       and (ts at time zone 'Asia/Kolkata')::date between $1::date and $2::date
+     group by lat, lng order by n desc limit $3`, [from, to, limit]);
+  return rows.map((r) => ({ lat: Number(r.lat), lng: Number(r.lng), n: r.n, label: [r.city, r.country].filter(Boolean).join(", ") || "Unknown" }));
+}

@@ -151,6 +151,20 @@ What gets collected: account totals per day (followers, views, reach, profile vi
 
 Platforms limit history: Instagram gives up to about two years of post numbers but only recent daily account numbers, so follower charts fill in from the day you connect.
 
+## 8. Editing the public website
+
+Website → **Pages and text** lists every page: the homepage, About, How it works, For recruiters, For colleges, Sponsors, Partners, Events, Episodes, Podcast, Stories, Industries, Contact, Link in bio, and the site-wide details (contact email, footer tagline, social links). Open one, change any heading, paragraph or button label, press **Publish changes**. Pages refresh within a minute.
+
+- `*stars*` give the gold italic accent used in headings, `**double stars**` bold, Enter a line break. Anything else is plain text, so nothing typed can break the page.
+- Only changed lines are stored. "Use original" (or clearing a box) puts the original wording back.
+- Homepage buttons that are links also have an editable link; only `https://`, `mailto:`, `/` and `#` links are accepted.
+- Website → **Episodes** adds show episodes, podcasts and clips (YouTube link, summary, season and number, guests). Panelists for the partners page are added there too.
+- Photos, blog posts, FAQs, partner logos and events keep their own sections. Search-result titles (page metadata) stay in code.
+
+How it works, for developers: public pages read their text through `copy("page")` / `t("key", "original")` (src/lib/site/copy.ts). `scripts/site-registry.mjs` scans those calls, plus every `data-cms` element of the cinematic homepage, into `src/generated/site-registry.json` (the editor's field list) and embeds the homepage in `src/generated/home-html.ts`. `/` is served by `src/app/home-page/route.ts`, which swaps edited text into the static homepage. The registry runs before every build (vercel.json) and after `cinematic/sync.mjs`. When adding text to a page, wrap it in `t("new-key", "Wording")` and it appears in the editor on the next build.
+
+The analytics globe uses land outlines derived from Natural Earth (public domain) via the world-atlas package, in public/globe-land.json.
+
 ## Day one in the console
 
 1. **Gallery:** upload the Season 01 photos. Tick **Consent confirmed**, then **Live on site**. Tick **Feature on home** for the photos you want on the home page band.

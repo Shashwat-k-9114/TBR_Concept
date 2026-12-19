@@ -28,6 +28,7 @@ export function LineChart({ labels, series, height = 200, format = compact, titl
   const [hover, setHover] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const id = useId();
+  const gid = `g${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const pick = (clientX: number) => {
     const r = svg.current!.getBoundingClientRect();
     const px = ((clientX - r.left) / r.width) * W;
@@ -47,13 +48,17 @@ export function LineChart({ labels, series, height = 200, format = compact, titl
           onBlur={() => setHover(null)}>
           {ticks.map((t, ti) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="ch-grid" /><text x={L - 6} y={y(t) + 4} className="ch-axis" textAnchor="end">{tickText[ti]}</text></g>)}
           {labels.map((l, i) => (i % every === 0 || i === labels.length - 1) && <text key={l + i} x={x(i)} y={H - 6} className="ch-axis" textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>)}
-          {series.map((s) => {
+          <defs>{series.map((s, si) => <linearGradient key={s.name} id={`${gid}-a${si}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={s.color ?? "var(--ch-1)"} stopOpacity="0.32" /><stop offset="1" stopColor={s.color ?? "var(--ch-1)"} stopOpacity="0" /></linearGradient>)}</defs>
+          {series.map((s, si) => {
             let d = "", pen = false;
             s.values.forEach((v, i) => { if (v === null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
             const lastI = s.values.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0).pop();
             return (
               <g key={s.name}>
-                <path d={d} fill="none" stroke={s.color ?? "var(--ch-1)"} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                {series.length <= 2 && s.values.length > 1 && s.values.every((v) => v !== null) && (
+                  <path d={`${d} L${x(s.values.length - 1).toFixed(1)},${y(bottom).toFixed(1)} L${x(0).toFixed(1)},${y(bottom).toFixed(1)} Z`} fill={`url(#${gid}-a${si})`} className="ch-area" />
+                )}
+                <path d={d} fill="none" stroke={s.color ?? "var(--ch-1)"} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="ch-line" style={{ ["--glow" as string]: `color-mix(in srgb, ${s.color ?? "var(--ch-1)"} 55%, transparent)` }} />
                 {s.values.length === 1 && s.values[0] !== null && <circle cx={x(0)} cy={y(s.values[0]!)} r={4} fill={s.color ?? "var(--ch-1)"} />}
                 {R > 14 && lastI !== undefined && <text x={x(lastI) + 6} y={y(s.values[lastI]!) + 4} className="ch-label">{s.name}</text>}
               </g>

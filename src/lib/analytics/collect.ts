@@ -56,7 +56,9 @@ export function cleanPath(p: string) {
 
 export const geo = (req: Request) => {
   const d = (h: string) => { const v = req.headers.get(h); try { return v ? decodeURIComponent(v).slice(0, 80) : null; } catch { return null; } };
-  return { country: d("x-vercel-ip-country"), region: d("x-vercel-ip-country-region"), city: d("x-vercel-ip-city") };
+  // City-level coordinates, rounded to 0.1° (about 10 km) so they place a dot on the globe and can't pinpoint anyone.
+  const c = (h: string, lim: number) => { const n = Number(req.headers.get(h)); return Number.isFinite(n) && Math.abs(n) <= lim && req.headers.get(h) ? Math.round(n * 10) / 10 : null; };
+  return { country: d("x-vercel-ip-country"), region: d("x-vercel-ip-country-region"), city: d("x-vercel-ip-city"), lat: c("x-vercel-ip-latitude", 90), lng: c("x-vercel-ip-longitude", 180) };
 };
 
 export async function purgeOld(days = 400) {

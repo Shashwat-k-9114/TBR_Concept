@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { movePost } from "@/lib/actions/social";
 import { istDate } from "@/lib/time";
+import { Glyph } from "@/components/social/Glyph";
 
 type P = { id: string; title: string; status: string; platforms: string[]; format: string; scheduled_at: string | null; day: string | null; assignee: string | null };
-const ICON: Record<string, string> = { instagram: "IG", linkedin: "in", youtube: "YT", x: "X", facebook: "f" };
 
 /** Month grid, Monday first. Drag a post to another day to reschedule it (time of day is kept). */
 export function SocialCalendar({ start, month, posts }: { start: string; month: string; posts: P[] }) {
@@ -26,7 +26,9 @@ export function SocialCalendar({ start, month, posts }: { start: string; month: 
             <span className="num"><span>{new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", timeZone: "UTC" })}</span><Link href={`/admin/social/new?date=${d}`} aria-label={`New post on ${d}`} style={{ textDecoration: "none" }}>＋</Link></span>
             {list.map((p) => (
               <Link key={p.id} href={`/admin/social/${p.id}`} className="con-chip" data-s={p.status} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", p.id)} title={`${p.title} · ${p.status}${p.assignee ? ` · ${p.assignee}` : ""}`}>
-                {p.scheduled_at ? new Date(p.scheduled_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : ""} {p.platforms.map((x) => ICON[x] ?? x).join("·")} {p.title}
+                <span className="cal-plats">{p.platforms.map((x) => <Glyph key={x} p={x} size={13} />)}</span>
+                <span className="cal-t">{p.scheduled_at ? new Date(p.scheduled_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : ""}</span>
+                <span className="cal-title">{p.title}</span>
               </Link>
             ))}
           </div>

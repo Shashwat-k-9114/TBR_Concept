@@ -18,3 +18,5 @@ const [head, body] = html.split("<body>");
 html = head + "<body>" + body.replaceAll('href="https://www.thebelievingroom.com/', 'href="/');
 writeFileSync(`${PUB}/home.html`, html);
 console.log("synced home.html and assets into ../public");
+// Refresh the admin's list of editable homepage text and the embedded copy the server serves.
+execSync("node ../scripts/site-registry.mjs", { stdio: "inherit" });

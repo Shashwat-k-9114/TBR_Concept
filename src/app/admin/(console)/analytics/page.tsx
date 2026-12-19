@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
-import { range, dayLabel, socialSummary, webDaily, webPages, webSources, webTotals, content } from "@/lib/analytics/queries";
+import { range, dayLabel, socialSummary, webDaily, webGeo, webPages, webSources, webTotals, content } from "@/lib/analytics/queries";
+import { Globe } from "@/components/charts/Globe";
 import { insights } from "@/lib/analytics/insights";
 import { Head } from "@/components/console/ui";
 import { LineChart } from "@/components/charts/LineChart";
@@ -14,8 +15,9 @@ export const dynamic = "force-dynamic";
 export default async function AnalyticsOverview({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   await requireStaff();
   const r = range(daysParam((await searchParams).days));
-  const [t, tp, daily, pages, sources, social, items, acts] = await Promise.all([
+  const [t, tp, daily, pages, sources, social, items, acts, geo] = await Promise.all([
     webTotals(r.from, r.to), webTotals(r.prevFrom, r.prevTo), webDaily(r), webPages(r.from, r.to, 6), webSources(r.from, r.to), socialSummary(r), content(r.from, r.to), insights(r, { team: true }),
+    webGeo(r.from, r.to)
   ]);
   const followers = social.reduce((s, x) => s + (x.followers ?? 0), 0), followersPrev = social.reduce((s, x) => s + (x.followersPrev ?? x.followers ?? 0), 0);
   const views = items.reduce((s, i) => s + i.views, 0), eng = items.reduce((s, i) => s + i.engagements, 0);
@@ -24,6 +26,15 @@ export default async function AnalyticsOverview({ searchParams }: { searchParams
     <>
       <Head help="analytics" title="Analytics" lede="Your website and social accounts in one place, with what to do next." />
       <AnalyticsNav current="" days={r.days} team />
+      <section className="an-hero">
+        <div className="an-globe"><Globe points={geo} title={`Where visitors came from, last ${r.days} days`} height={400} /></div>
+        <div className="an-hero-side">
+          <p className="adm-eyebrow">Last {r.days} days</p>
+          <p className="an-hero-big"><b data-count>{(t?.visitors ?? 0).toLocaleString("en-IN")}</b><span className="c-serif">visitors</span></p>
+          <p className="adm-muted">from {geo.length} places, {(t?.visits ?? 0).toLocaleString("en-IN")} visits and {(t?.conversions ?? 0).toLocaleString("en-IN")} forms sent.</p>
+          <ol className="an-places">{geo.slice(0, 5).map((g, i) => <li key={g.label + i}><span>{g.label}</span><b className="c-num">{g.n.toLocaleString("en-IN")}</b></li>)}</ol>
+        </div>
+      </section>
       <section className="con-card" style={{ marginBottom: 16 }}>
         <div className="con-card-head"><h2>What to do next</h2><small className="adm-muted">From the last {r.days} days</small></div>
         {acts.length === 0 ? <p className="adm-muted">Nothing stands out yet. Suggestions appear as data builds up: post regularly, connect the social accounts and share tracked links.</p> : (

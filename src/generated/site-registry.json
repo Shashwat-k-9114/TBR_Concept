@@ -1,0 +1,3498 @@
+[
+ {
+  "id": "home",
+  "label": "Homepage",
+  "fields": [
+   {
+    "key": "top.p1",
+    "default": "Where Opportunity Meets Belief.",
+    "type": "text",
+    "rich": false,
+    "section": "Cold open",
+    "tag": "p"
+   },
+   {
+    "key": "top.button1",
+    "default": "Step into the Room",
+    "type": "text",
+    "rich": false,
+    "section": "Cold open",
+    "tag": "button"
+   },
+   {
+    "key": "top.a1",
+    "default": "Raise the curtain",
+    "type": "text",
+    "rich": false,
+    "section": "Cold open",
+    "tag": "a"
+   },
+   {
+    "key": "top.p2",
+    "default": "Season 01 filmed on 1 November 2026 **·** Season 02 is being cast",
+    "type": "text",
+    "rich": true,
+    "section": "Cold open",
+    "tag": "p"
+   },
+   {
+    "key": "about.p1",
+    "default": "The show",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "p"
+   },
+   {
+    "key": "about.h21",
+    "default": "Not a job board. *A stage.*",
+    "type": "text",
+    "rich": true,
+    "section": "Curtain up",
+    "tag": "h2"
+   },
+   {
+    "key": "about.p2",
+    "default": "The Believing Room is a live recruitment show from Delhi NCR. Shortlisted students and graduates walk on stage, pitch what they can do in a few minutes, and answer questions from a panel of hiring companies. Recruiters who see potential can decide right there in the room.",
+    "type": "long",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "p"
+   },
+   {
+    "key": "about.b1",
+    "default": "Talent.",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "b"
+   },
+   {
+    "key": "about.span1",
+    "default": "You bring what you can actually do, not just a CV.",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "span"
+   },
+   {
+    "key": "about.b2",
+    "default": "Stage.",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "b"
+   },
+   {
+    "key": "about.span2",
+    "default": "Lights, a mic, a live audience and a real panel.",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "span"
+   },
+   {
+    "key": "about.b3",
+    "default": "Opportunity.",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "b"
+   },
+   {
+    "key": "about.span3",
+    "default": "Companies meet you in person and decide on the spot.",
+    "type": "text",
+    "rich": false,
+    "section": "Curtain up",
+    "tag": "span"
+   },
+   {
+    "key": "filmed.span1",
+    "default": "● Rec",
+    "type": "text",
+    "rich": false,
+    "section": "Rolling",
+    "tag": "span"
+   },
+   {
+    "key": "filmed.h21",
+    "default": "Every pitch, *on camera.*",
+    "type": "text",
+    "rich": true,
+    "section": "Rolling",
+    "tag": "h2"
+   },
+   {
+    "key": "filmed.p1",
+    "default": "Every show is filmed and released on our YouTube channel, so a few minutes on stage can keep opening doors long after the lights go down.",
+    "type": "long",
+    "rich": false,
+    "section": "Rolling",
+    "tag": "p"
+   },
+   {
+    "key": "filmed.p2",
+    "default": "You choose separately whether your pitch can be published, whether your name and college are shown, and whether clips can be used in promotion.",
+    "type": "long",
+    "rich": false,
+    "section": "Rolling",
+    "tag": "p"
+   },
+   {
+    "key": "filmed.a1",
+    "default": "Subscribe on YouTube",
+    "type": "text",
+    "rich": false,
+    "section": "Rolling",
+    "tag": "a",
+    "href": "https://youtube.com/@thebelievingroom"
+   },
+   {
+    "key": "season-01.span1",
+    "default": "● Filmed",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "span"
+   },
+   {
+    "key": "season-01.h21",
+    "default": "The lights *came on.*",
+    "type": "text",
+    "rich": true,
+    "section": "The house",
+    "tag": "h2"
+   },
+   {
+    "key": "season-01.p1",
+    "default": "On 1 November 2026 the first Believing Room was filmed at the BIT Noida auditorium: a full day, 10 am to 5 pm, free for everyone who walked in. 20 candidates pitched live to a panel of 16 recruiters, and 10 of them were selected. Episodes are in the edit and will premiere on YouTube.",
+    "type": "long",
+    "rich": false,
+    "section": "The house",
+    "tag": "p"
+   },
+   {
+    "key": "season-01.dt1",
+    "default": "Candidates pitched live",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "dt"
+   },
+   {
+    "key": "season-01.dt2",
+    "default": "Selected by recruiters",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "dt"
+   },
+   {
+    "key": "season-01.dt3",
+    "default": "Recruiters on the panel",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "dt"
+   },
+   {
+    "key": "season-01.dt4",
+    "default": "Fee for candidates",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "dt"
+   },
+   {
+    "key": "season-01.span2",
+    "default": "Hold to applaud",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "span"
+   },
+   {
+    "key": "season-01.span3",
+    "default": "For the 20 who walked out under the lights.",
+    "type": "text",
+    "rich": false,
+    "section": "The house",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.p1",
+    "default": "Why a stage",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "p"
+   },
+   {
+    "key": "the-difference.h21",
+    "default": "A pile, *or a room?*",
+    "type": "text",
+    "rich": true,
+    "section": "The difference",
+    "tag": "h2"
+   },
+   {
+    "key": "the-difference.p2",
+    "default": "Most applications wait in a pile. Drag the slider to see the other way in.",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "p"
+   },
+   {
+    "key": "the-difference.dt1",
+    "default": "What they see",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "dt"
+   },
+   {
+    "key": "the-difference.span1",
+    "default": "One page of text",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.span2",
+    "default": "You, your work and how you think, live",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.dt2",
+    "default": "Who asks the questions",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "dt"
+   },
+   {
+    "key": "the-difference.span3",
+    "default": "Rarely anyone, at first",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.span4",
+    "default": "Hiring managers and founders, face to face",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.dt3",
+    "default": "Feedback",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "dt"
+   },
+   {
+    "key": "the-difference.span5",
+    "default": "Often silence",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.span6",
+    "default": "Panel feedback for every candidate",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.dt4",
+    "default": "A decision",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "dt"
+   },
+   {
+    "key": "the-difference.span7",
+    "default": "Weeks later, if at all",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.span8",
+    "default": "Can happen in the room",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.dt5",
+    "default": "Cost to apply",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "dt"
+   },
+   {
+    "key": "the-difference.span9",
+    "default": "Your time",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "the-difference.span10",
+    "default": "Free",
+    "type": "text",
+    "rich": false,
+    "section": "The difference",
+    "tag": "span"
+   },
+   {
+    "key": "how-it-works.p1",
+    "default": "How it works · Act one",
+    "type": "text",
+    "rich": false,
+    "section": "Act I · The wings",
+    "tag": "p"
+   },
+   {
+    "key": "how-it-works.h21",
+    "default": "Apply. *From the wings.*",
+    "type": "text",
+    "rich": true,
+    "section": "Act I · The wings",
+    "tag": "h2"
+   },
+   {
+    "key": "how-it-works.p2",
+    "default": "Applying is free. Tell us your discipline, what you can do and the pitch you would give. Bring a résumé link, and a portfolio, GitHub or reel if you have one.",
+    "type": "long",
+    "rich": false,
+    "section": "Act I · The wings",
+    "tag": "p"
+   },
+   {
+    "key": "act-two.p1",
+    "default": "Act two",
+    "type": "text",
+    "rich": false,
+    "section": "Act II · The mic",
+    "tag": "p"
+   },
+   {
+    "key": "act-two.h21",
+    "default": "Take *the stage.*",
+    "type": "text",
+    "rich": true,
+    "section": "Act II · The mic",
+    "tag": "h2"
+   },
+   {
+    "key": "act-two.p2",
+    "default": "Our team reviews every application and shortlists candidates for panel fit. Shortlisted candidates get a live slot on show day. This is the view from the mic: the house, the cameras and the panel. It is yours.",
+    "type": "long",
+    "rich": false,
+    "section": "Act II · The mic",
+    "tag": "p"
+   },
+   {
+    "key": "act-two.button1",
+    "default": "Try the mic · 30 seconds",
+    "type": "text",
+    "rich": false,
+    "section": "Act II · The mic",
+    "tag": "button"
+   },
+   {
+    "key": "act-two.button2",
+    "default": "Apply to pitch for real",
+    "type": "text",
+    "rich": false,
+    "section": "Act II · The mic",
+    "tag": "button"
+   },
+   {
+    "key": "act-three.p1",
+    "default": "Act three",
+    "type": "text",
+    "rich": false,
+    "section": "Act III · The panel",
+    "tag": "p"
+   },
+   {
+    "key": "act-three.h21",
+    "default": "Pitch *live.*",
+    "type": "text",
+    "rich": true,
+    "section": "Act III · The panel",
+    "tag": "h2"
+   },
+   {
+    "key": "act-three.p2",
+    "default": "A short pitch, then questions from the hiring panel. No scripts. No second takes. Watch the lamps on the panel desk: each one is a recruiter who believes.",
+    "type": "long",
+    "rich": false,
+    "section": "Act III · The panel",
+    "tag": "p"
+   },
+   {
+    "key": "act-four.p1",
+    "default": "Act four",
+    "type": "text",
+    "rich": false,
+    "section": "Act IV · The verdict",
+    "tag": "p"
+   },
+   {
+    "key": "act-four.h21",
+    "default": "Get *discovered.*",
+    "type": "text",
+    "rich": true,
+    "section": "Act IV · The verdict",
+    "tag": "h2"
+   },
+   {
+    "key": "act-four.p2",
+    "default": "When a panelist believes in you, they can say so in the room or reach out after the show. Whatever the result, every candidate who pitches gets panel feedback and a participation certificate.",
+    "type": "long",
+    "rich": false,
+    "section": "Act IV · The verdict",
+    "tag": "p"
+   },
+   {
+    "key": "act-four.p3",
+    "default": "Click a page to read it.",
+    "type": "text",
+    "rich": false,
+    "section": "Act IV · The verdict",
+    "tag": "p"
+   },
+   {
+    "key": "act-four.p4",
+    "default": "The pages shown are illustrative samples. Shortlisting and offers are never guaranteed; hiring decisions belong to the companies.",
+    "type": "long",
+    "rich": false,
+    "section": "Act IV · The verdict",
+    "tag": "p"
+   },
+   {
+    "key": "your-seat.p1",
+    "default": "Whose seat is it?",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "p"
+   },
+   {
+    "key": "your-seat.h21",
+    "default": "See the room *from your chair.*",
+    "type": "text",
+    "rich": true,
+    "section": "Whose seat?",
+    "tag": "h2"
+   },
+   {
+    "key": "your-seat.button1",
+    "default": "Candidate",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.button2",
+    "default": "Recruiter",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.button3",
+    "default": "College",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.button4",
+    "default": "Sponsor",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.h31",
+    "default": "Be seen, not screened.",
+    "type": "text",
+    "rich": true,
+    "section": "Whose seat?",
+    "tag": "h3"
+   },
+   {
+    "key": "your-seat.li1",
+    "default": "Pitch what you can do, live, to the people who hire.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li2",
+    "default": "Questions from a real panel, not a scripted screening call.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li3",
+    "default": "Panel feedback and a verifiable certificate, whatever the result.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li4",
+    "default": "Free to apply. Season 01 was free, with food and goodies.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.p2",
+    "default": "No offer is guaranteed. Hiring decisions belong to the companies.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "p"
+   },
+   {
+    "key": "your-seat.button5",
+    "default": "Apply to pitch",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.h32",
+    "default": "See talent in action.",
+    "type": "text",
+    "rich": true,
+    "section": "Whose seat?",
+    "tag": "h3"
+   },
+   {
+    "key": "your-seat.li5",
+    "default": "Meet shortlisted early-career candidates in person.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li6",
+    "default": "See the work, hear the thinking, judge the delivery.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li7",
+    "default": "Ask your own questions. Talk to whoever stood out, during or after.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li8",
+    "default": "Four disciplines in one room: IT, Finance, Sales and Marketing, Animation and Multimedia.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.p3",
+    "default": "We don't promise candidate numbers or hiring outcomes. Offers, stipends and terms are yours, and you're named only once you confirm.",
+    "type": "long",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "p"
+   },
+   {
+    "key": "your-seat.button6",
+    "default": "Hire with us",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.h33",
+    "default": "Give your students a room to be seen in.",
+    "type": "text",
+    "rich": true,
+    "section": "Whose seat?",
+    "tag": "h3"
+   },
+   {
+    "key": "your-seat.li9",
+    "default": "Host a show on your campus, or send students to ours.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li10",
+    "default": "Hiring managers and founders, in a format that rewards preparation.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li11",
+    "default": "A campus briefing for interested students, if you'd like one.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li12",
+    "default": "Students apply individually. A college encourages; it doesn't select.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.p4",
+    "default": "We never publish a student's name, college or pitch without that student's own permission.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "p"
+   },
+   {
+    "key": "your-seat.button7",
+    "default": "Partner as a college",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "your-seat.h34",
+    "default": "Put your name in lights.",
+    "type": "text",
+    "rich": true,
+    "section": "Whose seat?",
+    "tag": "h3"
+   },
+   {
+    "key": "your-seat.span1",
+    "default": "Try your brand on our screen",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "span"
+   },
+   {
+    "key": "your-seat.li13",
+    "default": "Presenting Partner",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li14",
+    "default": "Industry Partner",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li15",
+    "default": "Community / Supporting Partner",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li16",
+    "default": "In-Kind Production Partner",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li17",
+    "default": "Agreed credits across the event and the episodes.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li18",
+    "default": "Be seen backing early-career talent, across four industries.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li19",
+    "default": "Candidates are never marketed to or filmed without permission.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.li20",
+    "default": "A report against what was agreed. Nothing more is claimed.",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "li"
+   },
+   {
+    "key": "your-seat.button8",
+    "default": "Sponsor the room",
+    "type": "text",
+    "rich": false,
+    "section": "Whose seat?",
+    "tag": "button"
+   },
+   {
+    "key": "disciplines.p1",
+    "default": "Four disciplines",
+    "type": "text",
+    "rich": false,
+    "section": "Four specials",
+    "tag": "p"
+   },
+   {
+    "key": "disciplines.h21",
+    "default": "Pick your *spotlight.*",
+    "type": "text",
+    "rich": true,
+    "section": "Four specials",
+    "tag": "h2"
+   },
+   {
+    "key": "disciplines.h31",
+    "default": "IT & Technology",
+    "type": "text",
+    "rich": true,
+    "section": "Four specials",
+    "tag": "h3"
+   },
+   {
+    "key": "disciplines.p2",
+    "default": "Software, AI, security, cloud and data. Demonstrated, not described.",
+    "type": "text",
+    "rich": false,
+    "section": "Four specials",
+    "tag": "p"
+   },
+   {
+    "key": "disciplines.h32",
+    "default": "Finance & Accounting",
+    "type": "text",
+    "rich": true,
+    "section": "Four specials",
+    "tag": "h3"
+   },
+   {
+    "key": "disciplines.p3",
+    "default": "Analysis, markets, accounting and fintech, argued with evidence.",
+    "type": "text",
+    "rich": false,
+    "section": "Four specials",
+    "tag": "p"
+   },
+   {
+    "key": "disciplines.h33",
+    "default": "Sales & Marketing",
+    "type": "text",
+    "rich": true,
+    "section": "Four specials",
+    "tag": "h3"
+   },
+   {
+    "key": "disciplines.p4",
+    "default": "Persuasion, growth and brand, performed live.",
+    "type": "text",
+    "rich": false,
+    "section": "Four specials",
+    "tag": "p"
+   },
+   {
+    "key": "disciplines.h34",
+    "default": "Animation & Multimedia",
+    "type": "text",
+    "rich": true,
+    "section": "Four specials",
+    "tag": "h3"
+   },
+   {
+    "key": "disciplines.p5",
+    "default": "2D, 3D, VFX, motion and design, on a big screen, not a PDF.",
+    "type": "text",
+    "rich": false,
+    "section": "Four specials",
+    "tag": "p"
+   },
+   {
+    "key": "hall-of-fame.p1",
+    "default": "Recruiters' Hall of Fame",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "p"
+   },
+   {
+    "key": "hall-of-fame.h21",
+    "default": "The companies that *came to believe.*",
+    "type": "text",
+    "rich": true,
+    "section": "Hall of Fame",
+    "tag": "h2"
+   },
+   {
+    "key": "hall-of-fame.p2",
+    "default": "Organisations that took part in Season 01 as internship-recruiting participants. We name a company only after it confirms. Click a frame to visit.",
+    "type": "long",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "p"
+   },
+   {
+    "key": "hall-of-fame.a1",
+    "default": "Manacle",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://www.manacle.in/"
+   },
+   {
+    "key": "hall-of-fame.a2",
+    "default": "Immverse AI",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://immverse.ai/"
+   },
+   {
+    "key": "hall-of-fame.a3",
+    "default": "Mahanadaya",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://mahanadaya.com/"
+   },
+   {
+    "key": "hall-of-fame.a4",
+    "default": "Galvanic",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://baliniot.in/"
+   },
+   {
+    "key": "hall-of-fame.a5",
+    "default": "EduRachna",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://www.edurachana.com/"
+   },
+   {
+    "key": "hall-of-fame.a6",
+    "default": "Pinaqtech",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://pinaqtech.com/"
+   },
+   {
+    "key": "hall-of-fame.a7",
+    "default": "CampusGarh",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://campusgarh.com/"
+   },
+   {
+    "key": "hall-of-fame.a8",
+    "default": "Kashti Educare",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://kashtieducare.com/"
+   },
+   {
+    "key": "hall-of-fame.a9",
+    "default": "Kashti Adventures",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://kashtiadventures.com/"
+   },
+   {
+    "key": "hall-of-fame.a10",
+    "default": "Kribble",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://kribblecare.com/"
+   },
+   {
+    "key": "hall-of-fame.a11",
+    "default": "Kshemya",
+    "type": "text",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "a",
+    "href": "https://www.linkedin.com/company/kshemya/home/"
+   },
+   {
+    "key": "hall-of-fame.p3",
+    "default": "Taking part does not guarantee an offer. Offers, stipends and terms are each company's own.",
+    "type": "long",
+    "rich": false,
+    "section": "Hall of Fame",
+    "tag": "p"
+   },
+   {
+    "key": "exhibits.p1",
+    "default": "On the plinths",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "p"
+   },
+   {
+    "key": "exhibits.h21",
+    "default": "Proof you can *hold.*",
+    "type": "text",
+    "rich": true,
+    "section": "The exhibits",
+    "tag": "h2"
+   },
+   {
+    "key": "exhibits.dt1",
+    "default": "Offer letter",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dt"
+   },
+   {
+    "key": "exhibits.dd1",
+    "default": "Sent by the recruiting company when a panelist believes in you.",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dd"
+   },
+   {
+    "key": "exhibits.dt2",
+    "default": "Certificate of Participation",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dt"
+   },
+   {
+    "key": "exhibits.dd2",
+    "default": "For every candidate who pitches, verifiable online.",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dd"
+   },
+   {
+    "key": "exhibits.dt3",
+    "default": "Certificate of Attendance",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dt"
+   },
+   {
+    "key": "exhibits.dd3",
+    "default": "For the audience in the house.",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dd"
+   },
+   {
+    "key": "exhibits.dt4",
+    "default": "Panel feedback",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dt"
+   },
+   {
+    "key": "exhibits.dd4",
+    "default": "Written notes for every candidate, whatever the result.",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "dd"
+   },
+   {
+    "key": "exhibits.a1",
+    "default": "Verify a certificate",
+    "type": "text",
+    "rich": false,
+    "section": "The exhibits",
+    "tag": "a",
+    "href": "/verify/"
+   },
+   {
+    "key": "join.p1",
+    "default": "Take part",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "p"
+   },
+   {
+    "key": "join.h21",
+    "default": "Five doors into *the room.*",
+    "type": "text",
+    "rich": true,
+    "section": "Five doors",
+    "tag": "h2"
+   },
+   {
+    "key": "join.p2",
+    "default": "Pick a door in the room, or here:",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "p"
+   },
+   {
+    "key": "join.b1",
+    "default": "Candidates",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "b"
+   },
+   {
+    "key": "join.span1",
+    "default": "Pitch your talent",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "span"
+   },
+   {
+    "key": "join.b2",
+    "default": "Audience",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "b"
+   },
+   {
+    "key": "join.span2",
+    "default": "Reserve a seat",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "span"
+   },
+   {
+    "key": "join.b3",
+    "default": "Recruiters",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "b"
+   },
+   {
+    "key": "join.span3",
+    "default": "Hire with us",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "span"
+   },
+   {
+    "key": "join.b4",
+    "default": "Colleges",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "b"
+   },
+   {
+    "key": "join.span4",
+    "default": "Bring your campus",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "span"
+   },
+   {
+    "key": "join.b5",
+    "default": "Sponsors",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "b"
+   },
+   {
+    "key": "join.span5",
+    "default": "Back the show",
+    "type": "text",
+    "rich": false,
+    "section": "Five doors",
+    "tag": "span"
+   },
+   {
+    "key": "beyond.p1",
+    "default": "Coming next",
+    "type": "text",
+    "rich": false,
+    "section": "Coming next",
+    "tag": "p"
+   },
+   {
+    "key": "beyond.h21",
+    "default": "The room is *getting bigger.*",
+    "type": "text",
+    "rich": true,
+    "section": "Coming next",
+    "tag": "h2"
+   },
+   {
+    "key": "beyond.li1",
+    "default": "**More stages across NCR.** Season 02 takes the show to more campuses and more companies. Colleges can bring the stage to their own auditorium.",
+    "type": "long",
+    "rich": true,
+    "section": "Coming next",
+    "tag": "li"
+   },
+   {
+    "key": "beyond.li2",
+    "default": "**Your hiring partner.** For colleges that want more companies at the door, and companies that want talent they have already seen perform.",
+    "type": "long",
+    "rich": true,
+    "section": "Coming next",
+    "tag": "li"
+   },
+   {
+    "key": "beyond.li3",
+    "default": "**Something backstage.** A new way to get ready for the room, so you can practise before the lights come on. Not ready to show yet.",
+    "type": "long",
+    "rich": true,
+    "section": "Coming next",
+    "tag": "li"
+   },
+   {
+    "key": "beyond.p2",
+    "default": "Built by BIT Noida alumni who believe talent deserves a stage.",
+    "type": "text",
+    "rich": false,
+    "section": "Coming next",
+    "tag": "p"
+   },
+   {
+    "key": "step-in.p1",
+    "default": "Your cue",
+    "type": "text",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "p"
+   },
+   {
+    "key": "step-in.h21",
+    "default": "The spotlight *is waiting.*",
+    "type": "text",
+    "rich": true,
+    "section": "Your cue",
+    "tag": "h2"
+   },
+   {
+    "key": "step-in.p2",
+    "default": "Pitch, watch, hire, host or back the show. Whatever brought you here, it starts with one step.",
+    "type": "long",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "p"
+   },
+   {
+    "key": "step-in.button1",
+    "default": "Step into the Room",
+    "type": "text",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "button"
+   },
+   {
+    "key": "step-in.p3",
+    "default": "Not ready yet? Get the Season 02 casting call.",
+    "type": "text",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "p"
+   },
+   {
+    "key": "step-in.button2",
+    "default": "Notify me",
+    "type": "text",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "button"
+   },
+   {
+    "key": "step-in.a1",
+    "default": "connect@thebelievingroom.com",
+    "type": "text",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "a",
+    "href": "mailto:connect@thebelievingroom.com"
+   },
+   {
+    "key": "step-in.button3",
+    "default": "Share the room",
+    "type": "text",
+    "rich": false,
+    "section": "Your cue",
+    "tag": "button"
+   },
+   {
+    "key": "gallery.p1",
+    "default": "Season 01 · 1 November 2026",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "p"
+   },
+   {
+    "key": "gallery.h21",
+    "default": "From *the room.*",
+    "type": "text",
+    "rich": true,
+    "section": "gallery",
+    "tag": "h2"
+   },
+   {
+    "key": "gallery.p2",
+    "default": "Twenty candidates walked onto the stage at BIT Noida. Sixteen recruiters listened. Ten were selected. These are the moments in between.",
+    "type": "long",
+    "rich": false,
+    "section": "gallery",
+    "tag": "p"
+   },
+   {
+    "key": "gallery.a1",
+    "default": "Open the full gallery",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "a",
+    "href": "/gallery"
+   },
+   {
+    "key": "gallery.span1",
+    "default": "The stage before doors open",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "span"
+   },
+   {
+    "key": "gallery.span2",
+    "default": "Candidates in the green room",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "span"
+   },
+   {
+    "key": "gallery.span3",
+    "default": "A pitch, live",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "span"
+   },
+   {
+    "key": "gallery.span4",
+    "default": "The recruiter panel",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "span"
+   },
+   {
+    "key": "gallery.span5",
+    "default": "Selections announced",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "span"
+   },
+   {
+    "key": "gallery.span6",
+    "default": "The Season 01 cohort",
+    "type": "text",
+    "rich": false,
+    "section": "gallery",
+    "tag": "span"
+   },
+   {
+    "key": "faq.p1",
+    "default": "Questions",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.h21",
+    "default": "Asked in *the green room.*",
+    "type": "text",
+    "rich": true,
+    "section": "faq",
+    "tag": "h2"
+   },
+   {
+    "key": "faq.a1",
+    "default": "connect@thebelievingroom.com",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "a",
+    "href": "mailto:connect@thebelievingroom.com"
+   },
+   {
+    "key": "faq.summary1",
+    "default": "What is The Believing Room?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p2",
+    "default": "A live recruitment show from Delhi NCR. Shortlisted students and graduates pitch their skills on stage to a panel of hiring companies, who ask questions and can decide in the room. Every show is filmed for YouTube.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary2",
+    "default": "Does it cost anything to take part?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p3",
+    "default": "Season 01 was free for candidates and for the audience, with food and goodies included. Details for Season 02 will be announced here and on our channels.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary3",
+    "default": "Is an internship guaranteed?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p4",
+    "default": "No. Being shortlisted or holding a ticket does not guarantee an offer. Hiring decisions belong entirely to the participating companies; we make the introductions.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary4",
+    "default": "Who can apply as a candidate?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p5",
+    "default": "Bachelor's and Master's students and recent graduates aged 18 or over with valid photo ID, in IT & Technology, Finance & Accounting, Sales & Marketing, or Animation & Multimedia.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary5",
+    "default": "Is this a TV show?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p6",
+    "default": "No. It is an independent live event and media project, filmed for YouTube, and is not affiliated with or licensed from any television programme.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary6",
+    "default": "Will I be filmed?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p7",
+    "default": "Yes. You choose separately whether your pitch can be published, whether your name and college are shown, and whether clips can be used in promotion. You can withdraw permission later by writing to us.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary7",
+    "default": "How can a company hire through the show?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p8",
+    "default": "Send a recruiter enquiry through “Step into the Room”. Companies are named only after they confirm, and they set their own offers, stipends and terms.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "faq.summary8",
+    "default": "Can my college host or send students?",
+    "type": "text",
+    "rich": false,
+    "section": "faq",
+    "tag": "summary"
+   },
+   {
+    "key": "faq.p9",
+    "default": "Yes. Colleges can host a show, send students to pitch or arrange a campus briefing. Each candidate still applies individually.",
+    "type": "long",
+    "rich": false,
+    "section": "faq",
+    "tag": "p"
+   },
+   {
+    "key": "footer.p1",
+    "default": "The Believing Room",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "p"
+   },
+   {
+    "key": "footer.span1",
+    "default": "Talent · Stage · Opportunity",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "span"
+   },
+   {
+    "key": "footer.p2",
+    "default": "Take part",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "p"
+   },
+   {
+    "key": "footer.a1",
+    "default": "Apply to pitch",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a"
+   },
+   {
+    "key": "footer.a2",
+    "default": "Audience seats",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a"
+   },
+   {
+    "key": "footer.a3",
+    "default": "Hire with us",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a"
+   },
+   {
+    "key": "footer.a4",
+    "default": "For colleges",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a"
+   },
+   {
+    "key": "footer.a5",
+    "default": "Sponsor",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a"
+   },
+   {
+    "key": "footer.p3",
+    "default": "Explore",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "p"
+   },
+   {
+    "key": "footer.a6",
+    "default": "Gallery",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/gallery"
+   },
+   {
+    "key": "footer.a7",
+    "default": "Journal",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/blog"
+   },
+   {
+    "key": "footer.a8",
+    "default": "Season 01",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a"
+   },
+   {
+    "key": "footer.a9",
+    "default": "Your portal",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/portal"
+   },
+   {
+    "key": "footer.a10",
+    "default": "All questions",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/faq"
+   },
+   {
+    "key": "footer.p4",
+    "default": "Watch",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "p"
+   },
+   {
+    "key": "footer.a11",
+    "default": "YouTube",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "https://youtube.com/@thebelievingroom"
+   },
+   {
+    "key": "footer.a12",
+    "default": "Instagram",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "https://www.instagram.com/the.believing.room/"
+   },
+   {
+    "key": "footer.a13",
+    "default": "LinkedIn",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "https://www.linkedin.com/company/the-believing-room/"
+   },
+   {
+    "key": "footer.a14",
+    "default": "Facebook",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "https://www.facebook.com/people/The-Believing-Room/61595893110286/"
+   },
+   {
+    "key": "footer.p5",
+    "default": "The fine print",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "p"
+   },
+   {
+    "key": "footer.a15",
+    "default": "Privacy",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/privacy"
+   },
+   {
+    "key": "footer.a16",
+    "default": "Terms",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/terms"
+   },
+   {
+    "key": "footer.a17",
+    "default": "Refunds & transfers",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/refund-policy"
+   },
+   {
+    "key": "footer.a18",
+    "default": "Filming & media consent",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/media-consent"
+   },
+   {
+    "key": "footer.a19",
+    "default": "Verify a certificate",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/verify/"
+   },
+   {
+    "key": "footer.a20",
+    "default": "Team",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "/admin/login"
+   },
+   {
+    "key": "footer.a21",
+    "default": "connect@thebelievingroom.com",
+    "type": "text",
+    "rich": false,
+    "section": "Footer",
+    "tag": "a",
+    "href": "mailto:connect@thebelievingroom.com"
+   },
+   {
+    "key": "footer.p6",
+    "default": "The venue is a 3D set built for this site in Blender; it is not the Season 01 venue. Armchair, chandelier, picture frame, plant, fabric, wood and marble materials: Poly Haven (CC0). Offer letter, certificates and feedback shown are illustrative samples.",
+    "type": "long",
+    "rich": false,
+    "section": "Footer",
+    "tag": "p"
+   }
+  ],
+  "paths": [
+   "/"
+  ]
+ },
+ {
+  "id": "site",
+  "label": "Site-wide: footer, email, social links",
+  "fields": [
+   {
+    "key": "a-ticket-does-not-guarantee",
+    "default": ". A ticket does not guarantee an internship offer.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "contact-email",
+    "default": "connect@thebelievingroom.com",
+    "type": "text",
+    "label": "Contact email (footer, contact and link pages)"
+   },
+   {
+    "key": "tagline",
+    "default": "Where Opportunity Meets Belief.",
+    "type": "text",
+    "label": "Tagline in the footer"
+   },
+   {
+    "key": "social-youtube",
+    "default": "https://youtube.com/@thebelievingroom",
+    "type": "url",
+    "label": "Youtube link"
+   },
+   {
+    "key": "social-instagram",
+    "default": "https://www.instagram.com/the.believing.room/",
+    "type": "url",
+    "label": "Instagram link"
+   },
+   {
+    "key": "social-linkedin",
+    "default": "https://www.linkedin.com/company/the-believing-room/",
+    "type": "url",
+    "label": "Linkedin link"
+   },
+   {
+    "key": "social-x",
+    "default": "https://x.com/thbelievingroom",
+    "type": "url",
+    "label": "X link"
+   },
+   {
+    "key": "social-facebook",
+    "default": "https://www.facebook.com/people/The-Believing-Room/61595893110286/",
+    "type": "url",
+    "label": "Facebook link"
+   },
+   {
+    "key": "social-reddit",
+    "default": "https://www.reddit.com/user/thebelievingroom/",
+    "type": "url",
+    "label": "Reddit link"
+   }
+  ],
+  "paths": [
+   "layout"
+  ]
+ },
+ {
+  "id": "about",
+  "label": "About (Our belief)",
+  "fields": [
+   {
+    "key": "our-belief",
+    "default": "Our belief",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "talent-is-everywhere-opportunity-shouldnt",
+    "default": "Talent is everywhere. *Opportunity shouldn’t be hidden.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "a-r-sum-opens-the",
+    "default": "A résumé opens the door. The room shows who is behind it.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "apply-as-a-candidate",
+    "default": "Apply as a Candidate",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "see-how-it-works",
+    "default": "See How It Works",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "one-room-three-outcomes",
+    "default": "One room, three outcomes",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "candidates-are-heard",
+    "default": "Candidates are heard",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "a-fair-chance-and-honest",
+    "default": "A fair chance, and honest feedback whatever the result.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "recruiters-meet-talent",
+    "default": "Recruiters meet talent",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "early-career-people-in-person",
+    "default": "Early-career people, in person, without weeks of screening.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "viewers-see-hiring",
+    "default": "Viewers see hiring",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "what-a-real-recruitment-conversation",
+    "default": "What a real recruitment conversation looks like.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "also-a-media-project",
+    "default": "Also a media project",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "filmed-for-youtube-with-a",
+    "default": "Filmed for YouTube with a podcast alongside, always with participants’ permission. An independent project, not affiliated with any television programme.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "what-we-hold-ourselves-to",
+    "default": "What we hold ourselves to",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "say-only-what-is-true",
+    "default": "Say only what is true",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "no-invented-companies-panelists-testimonials",
+    "default": "No invented companies, panelists, testimonials or placement numbers.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "be-clear-about-money",
+    "default": "Be clear about money",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "fixed-prices-food-and-goodies",
+    "default": "Fixed prices, food and goodies included. A ticket never buys selection.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "respect-the-candidate",
+    "default": "Respect the candidate",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "filming-and-publishing-are-separate",
+    "default": "Filming and publishing are separate, optional choices.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "companies-decide-hiring",
+    "default": "Companies decide hiring",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "offers-are-theirs-we-never",
+    "default": "Offers are theirs. We never promise outcomes for them.",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/about"
+  ]
+ },
+ {
+  "id": "how-it-works",
+  "label": "How it works",
+  "fields": [
+   {
+    "key": "apply",
+    "default": "Apply",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "tell-us-about-your-skills",
+    "default": "Tell us about your skills and ambitions: who you are, your discipline, a short description of your pitch, a résumé link, and optionally other links. Applying is free and you receive a reference straight away.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "shortlist",
+    "default": "Shortlist",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "our-team-reviews-applications-and",
+    "default": "Our team reviews applications and shortlists candidates for panel fit. Being shortlisted does not guarantee a live slot or an offer. Shortlisted candidates are then asked to confirm their place. The candidate ticket is free, food and goodies included.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "pitch",
+    "default": "Pitch",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "introduce-yourself-present-your-abilities",
+    "default": "Introduce yourself, present your abilities and answer the panel’s questions, live, in front of recruiters and an audience. Format and time limits are finalised per edition.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "decision",
+    "default": "Decision",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "companies-evaluate-candidates-skills-communication",
+    "default": "Companies evaluate candidates’ skills, communication and potential. Each company decides for itself.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "the-result",
+    "default": "The Result",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "selected-candidates-may-receive-an",
+    "default": "Selected candidates may receive an internship offer. Others receive constructive review guidance. No outcome is guaranteed by registration or payment.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "the-process",
+    "default": "The process",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "from-application-to-opportunity",
+    "default": "From application *to opportunity.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "four-steps-a-clear-line",
+    "default": "Four steps. A clear line between applying, being shortlisted, pitching and being hired.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "apply-as-a-candidate",
+    "default": "Apply as a Candidate",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-four-steps",
+    "default": "The four steps",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-rules-stage-by-stage",
+    "default": "The rules, stage by stage",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "planned-means-a-format-not",
+    "default": "“Planned” means a format not yet confirmed by the organisers. It will be updated here as Season 01 is announced.",
+    "type": "long",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/how-it-works"
+  ]
+ },
+ {
+  "id": "the-show",
+  "label": "The show",
+  "fields": [
+   {
+    "key": "the-show",
+    "default": "The Show",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "every-pitch-is-a-story",
+    "default": "Every pitch is *a story.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "filmed-as-a-series-for",
+    "default": "Filmed as a series for YouTube. Nothing is published without the participant’s permission.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "browse-episodes",
+    "default": "Browse episodes",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "featured",
+    "default": "Featured",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "planned-formats",
+    "default": "Planned formats",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "by-industry",
+    "default": "By industry",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/the-show"
+  ]
+ },
+ {
+  "id": "for-recruiters",
+  "label": "For recruiters",
+  "fields": [
+   {
+    "key": "apply",
+    "default": "Apply",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "tell-us-what-you-hire",
+    "default": "Tell us what you hire for.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "get-confirmed",
+    "default": "Get confirmed",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "named-only-once-you-confirm",
+    "default": "Named only once you confirm.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "watch-pitches",
+    "default": "Watch pitches",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "ask-your-own-questions",
+    "default": "Ask your own questions.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "reach-out",
+    "default": "Reach out",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "connect-with-the-candidates-who",
+    "default": "Connect with the candidates who stood out.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "for-recruiters",
+    "default": "For recruiters",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "see-talent-in-action",
+    "default": "See talent *in action.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "watch-shortlisted-candidates-pitch-live",
+    "default": "Watch shortlisted candidates pitch live. Decide on your own terms.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "how-recruiting-works",
+    "default": "How recruiting works",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "early-career-talent",
+    "default": "Early-career talent",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "candidates-who-want-to-be",
+    "default": "Candidates who want to be heard, shortlisted for panel fit.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "multiple-disciplines",
+    "default": "Multiple disciplines",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "it-finance-sales-and-marketing",
+    "default": "IT, Finance, Sales and Marketing, Animation and Multimedia.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "work-and-presence",
+    "default": "Work and presence",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "see-the-work-hear-the",
+    "default": "See the work, hear the thinking, judge the delivery.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "direct-conversations",
+    "default": "Direct conversations",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "speak-with-the-candidates-you",
+    "default": "Speak with the candidates you choose, during or after.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "what-we-wont-promise",
+    "default": "What we won’t promise",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "no-number-or-quality-of",
+    "default": "No number or quality of candidates, no hiring outcome and no audience size. Offers, stipends and terms are yours. Any filming or branding is agreed individually, and companies are named only once confirmed.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "apply-as-a-recruiter",
+    "default": "Apply as a recruiter",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "tell-us-what-you-are",
+    "default": "Tell us what you are hiring for. We reply by email.",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/for-recruiters"
+  ]
+ },
+ {
+  "id": "for-colleges",
+  "label": "For colleges",
+  "fields": [
+   {
+    "key": "enquire",
+    "default": "Enquire",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "tell-us-about-your-institution",
+    "default": "Tell us about your institution.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "agree",
+    "default": "Agree",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "arrangements-are-set-per-edition",
+    "default": "Arrangements are set per edition.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "students-apply",
+    "default": "Students apply",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "each-student-applies-individually",
+    "default": "Each student applies individually.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "attend",
+    "default": "Attend",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "pitch-or-watch-from-the",
+    "default": "Pitch, or watch from the audience.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "for-colleges",
+    "default": "For colleges",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "give-your-students-a-room",
+    "default": "Give your students *a room* to be seen in.",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "placement-cells-open-doors-this",
+    "default": "Placement cells open doors. This opens a stage.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "how-colleges-take-part",
+    "default": "How colleges take part",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "students-apply-themselves",
+    "default": "Students apply themselves",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "in-any-of-multiple-disciplines",
+    "default": "In any of multiple disciplines. A college encourages, it does not select.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "industry-exposure",
+    "default": "Industry exposure",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "hiring-managers-and-founders-in",
+    "default": "Hiring managers and founders, in a format that rewards preparation.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "group-attendance",
+    "default": "Group attendance",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "we-can-discuss-audience-groups",
+    "default": "We can discuss audience groups. Terms are agreed per edition.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "campus-briefings",
+    "default": "Campus briefings",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "a-session-for-interested-students",
+    "default": "A session for interested students, if you would like one.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "honest-expectations",
+    "default": "Honest expectations",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "participation-does-not-guarantee-any",
+    "default": "Participation does not guarantee any student a slot, an offer or a placement. We never publish a student’s name, college or pitch without that student’s own permission, even if the college has partnered with us.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "college-enquiry",
+    "default": "College enquiry",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "placement-officers-faculty-and-administrators",
+    "default": "Placement officers, faculty and administrators: tell us about your institution.",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/for-colleges"
+  ]
+ },
+ {
+  "id": "sponsors",
+  "label": "Sponsors",
+  "fields": [
+   {
+    "key": "early-career-development",
+    "default": "Early-career development",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "back-a-show-that-gives",
+    "default": "Back a show that gives students a fair, visible chance.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "relevant-student-engagement",
+    "default": "Relevant student engagement",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "motivated-candidates-across-four-industries",
+    "default": "Motivated candidates across four industries, with their consent.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "professional-visibility",
+    "default": "Professional visibility",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "agreed-credits-across-the-event",
+    "default": "Agreed credits across the event and content. No audience figure is promised.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "employer-branding",
+    "default": "Employer branding",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "be-seen-engaging-with-early",
+    "default": "Be seen engaging with early-career talent.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "ethical-engagement",
+    "default": "Ethical engagement",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "candidates-are-never-marketed-to",
+    "default": "Candidates are never marketed to or filmed without permission.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "honest-reporting",
+    "default": "Honest reporting",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "a-report-against-what-was",
+    "default": "A report against what was actually agreed. Nothing more is claimed.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "sponsors-and-partners",
+    "default": "Sponsors and partners",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "help-make-opportunity-visible",
+    "default": "Help make *opportunity visible.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "season-01-is-in-preparation",
+    "default": "Season 01 is in preparation: students pitching live to hiring professionals, filmed for YouTube. Founding partners are invited.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "start-a-conversation",
+    "default": "Start a conversation",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "request-the-prospectus",
+    "default": "Request the prospectus",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "it-technology",
+    "default": "IT & Technology",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "finance-accounting",
+    "default": "Finance & Accounting",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "sales-marketing",
+    "default": "Sales & Marketing",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "animation-multimedia",
+    "default": "Animation & Multimedia",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-opportunity",
+    "default": "The opportunity",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "a-first-season-honestly-made",
+    "default": "A first season, *honestly made.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "season-01-is-still-in",
+    "default": "Season 01 is still in preparation. Dates are not announced, and the format figures are plans, not commitments. Founding partners help shape the first edition.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "the-confirmed-ecosystem",
+    "default": "The confirmed ecosystem",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "who-is-already-part-of",
+    "default": "Who is already part of it",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "why-partner",
+    "default": "Why partner",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "what-a-partnership-offers",
+    "default": "What a partnership offers",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "partnership-formats-proposed",
+    "default": "Partnership formats · proposed",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "five-ways-to-take-part",
+    "default": "Five ways to take part",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "these-are-proposed-formats-subject",
+    "default": "These are proposed formats, subject to commercial approval. Nothing below is a signed commitment, and amounts are shared in conversation unless one is shown.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "enquire-about-this-format",
+    "default": "Enquire about this format",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "partnership-formats-will-be-listed",
+    "default": "Partnership formats will be listed here once approved. In the meantime, please send an enquiry below.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "production-support",
+    "default": "Production support",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-making-is-not",
+    "default": "The making is not.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-venue-is-yet-to",
+    "default": "The venue is yet to be announced. Filming, audio, lighting, hospitality and operations all need support.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "we-do-not-claim-that",
+    "default": "We do not claim that any funding has been secured.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "partnership-deliverables",
+    "default": "Partnership deliverables",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "proposed-inventory-not-promises",
+    "default": "Proposed inventory, not promises",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "signed-commitments",
+    "default": "Signed commitments",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "none-published-yet",
+    "default": "None published yet.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "items-above-are-proposed-inventory",
+    "default": "Items above are proposed inventory. Each becomes a commitment only when agreed in writing. We do not guarantee impressions, views, attendance or recruitment outcomes.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "prospectus",
+    "default": "Prospectus",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-sponsorship-deck",
+    "default": "The sponsorship deck",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-reviewed-prospectus-is-not",
+    "default": "The reviewed prospectus is not ready to download. Enquire below and we will send it when it is.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "request-the-prospectus-2",
+    "default": "Request the prospectus",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "partnership-enquiry",
+    "default": "Partnership enquiry",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "tell-us-who-you-are",
+    "default": "Tell us who you are and what you have in mind. Your enquiry is saved securely and reviewed by a member of the team.",
+    "type": "long",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/sponsors"
+  ]
+ },
+ {
+  "id": "partners",
+  "label": "Partners",
+  "fields": [
+   {
+    "key": "partners",
+    "default": "Partners",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-people-and-organisations-in",
+    "default": "The people and organisations *in the room.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "each-organisation-under-the-role",
+    "default": "Each organisation under the role it actually plays. Logos only where approved.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "become-a-partner",
+    "default": "Become a partner",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "hire-with-us",
+    "default": "Hire with us",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "internship-opportunities",
+    "default": "Internship opportunities",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "roles-as-companies-confirm-them",
+    "default": "Roles, as companies confirm them",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "naming-an-organisation-here-reflects",
+    "default": "Naming an organisation here reflects its confirmed participation, not an endorsement of The Believing Room by it or of it by The Believing Room beyond the stated role. No guarantee of attendance, offers or outcomes is made on anyone’s behalf.",
+    "type": "long",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/partners"
+  ]
+ },
+ {
+  "id": "events",
+  "label": "Events page",
+  "fields": [
+   {
+    "key": "at-a-glance",
+    "default": "At a *glance.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "pricing-and-format-are-planned",
+    "default": "Pricing and format are planned and may change. Tickets are not on sale yet, and there is no countdown because there is no confirmed date.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "apply-to-pitch",
+    "default": "Apply to pitch",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "audience-tickets",
+    "default": "Audience tickets",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "venue-to-be-announced",
+    "default": "Venue to be announced",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "name-address-and-access-details",
+    "default": "Name, address and access details follow once confirmed.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "food-and-goodies-included",
+    "default": "Food and goodies included",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "candidates-are-evaluated-by-a",
+    "default": "Candidates are evaluated by a panel. No internship is guaranteed.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "one-block-per-industry-the",
+    "default": "One block per industry. The run of show is not final.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "one-candidate-slot-proposed",
+    "default": "One candidate slot, proposed",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "filmed-event",
+    "default": "Filmed event",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-event-is-filmed-see",
+    "default": "The event is filmed. See",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "filming-and-media-consent",
+    "default": "filming and media consent",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "events",
+    "default": "Events",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-editions",
+    "default": "The *editions.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "event-announcement-coming-soon",
+    "default": "Event announcement *coming soon.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "hear-it-first",
+    "default": "Hear it first.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "leave-your-email-well-write",
+    "default": "Leave your email. We’ll write when the date is confirmed, and when registration opens. Nothing else.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "notify-me",
+    "default": "Notify me",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "event-announcements",
+    "default": "event announcements",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/events"
+  ]
+ },
+ {
+  "id": "episodes",
+  "label": "Episodes page",
+  "fields": [
+   {
+    "key": "archive",
+    "default": "Archive",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "all-episodes",
+    "default": "All *episodes.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "all-industries",
+    "default": "All industries",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "season",
+    "default": "Season",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "no-episodes-match-these-filters",
+    "default": "No episodes match these filters.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "clear-filters",
+    "default": "Clear filters",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/episodes"
+  ]
+ },
+ {
+  "id": "podcast",
+  "label": "Podcast",
+  "fields": [
+   {
+    "key": "podcast-provisional-title",
+    "default": "Podcast · provisional title",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "founders-hiring-managers-interns-and",
+    "default": "Founders, hiring managers, interns and mentors on how careers really start.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "youtube-playlist",
+    "default": "YouTube playlist",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "spotify",
+    "default": "Spotify",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "apple-podcasts",
+    "default": "Apple Podcasts",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "latest",
+    "default": "Latest",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "editorial-themes",
+    "default": "Editorial themes",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "good-to-know",
+    "default": "Good to know",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the-series-title-is-provisional",
+    "default": "The series title is provisional.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "guests-are-named-only-once",
+    "default": "Guests are named only once they agree.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "recorded-as-video-for-youtube",
+    "default": "Recorded as video for YouTube, then shared as audio.",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/podcast"
+  ]
+ },
+ {
+  "id": "stories",
+  "label": "Stories",
+  "fields": [
+   {
+    "key": "stories",
+    "default": "Stories",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "outcomes-once-there-are-any",
+    "default": "Outcomes, *once there are any.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "no-event-has-been-held",
+    "default": "No event has been held yet, so there are no stories, placement figures or testimonials. We won’t make any up.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "will-appear",
+    "default": "Will appear",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "participant-stories-with-permission-offers",
+    "default": "Participant stories, with permission. Offers only once the student and the company both confirm.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "will-not-appear",
+    "default": "Will not appear",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "placement-totals-we-cannot-verify",
+    "default": "Placement totals we cannot verify, or any quote the speaker has not approved.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "hear-when-the-first-stories",
+    "default": "Hear when the first stories land",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "notify-me",
+    "default": "Notify me",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "participant-stories-and-event-announcements",
+    "default": "participant stories and event announcements",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/stories"
+  ]
+ },
+ {
+  "id": "industries",
+  "label": "Industries",
+  "fields": [
+   {
+    "key": "multiple-disciplines",
+    "default": "Multiple disciplines",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "one-stage-four-industries",
+    "default": "One stage. *Four industries.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "four-panels-pick-the-one",
+    "default": "Four panels. Pick the one where you can show, not just tell.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "explore-the-discipline",
+    "default": "Explore the discipline",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "roles-listed-on-each-discipline",
+    "default": "Roles listed on each discipline page are illustrations of what that industry typically offers, not vacancies confirmed by any employer.",
+    "type": "long",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/industries"
+  ]
+ },
+ {
+  "id": "industry",
+  "label": "Industry pages",
+  "fields": [
+   {
+    "key": "apply-in-this-discipline",
+    "default": "Apply in this discipline",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "who-should-apply",
+    "default": "Who should apply",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "skills-on-show",
+    "default": "Skills on show",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "pitch-formats",
+    "default": "Pitch formats",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "suggested-formats-final-formats-and",
+    "default": "Suggested formats. Final formats and time limits are confirmed per edition.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "what-to-bring",
+    "default": "What to bring",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "what-panelists-may-evaluate",
+    "default": "What panelists may evaluate",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "possible-internship-functions",
+    "default": "Possible internship functions",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "illustrative-of-the-industry-these",
+    "default": "Illustrative of the industry. These are **not** confirmed vacancies; openings are listed only once a company has confirmed them.",
+    "type": "long",
+    "rich": true
+   },
+   {
+    "key": "questions",
+    "default": "Questions",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "ready",
+    "default": "Ready?",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "apply-to-pitch",
+    "default": "Apply to pitch",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "attend-as-audience",
+    "default": "Attend as audience",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "other-disciplines",
+    "default": "Other disciplines",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/industries/*"
+  ]
+ },
+ {
+  "id": "contact",
+  "label": "Contact",
+  "fields": [
+   {
+    "key": "contact",
+    "default": "Contact",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "say-hello",
+    "default": "Say *hello.*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "students-parents-companies-colleges-press",
+    "default": "Students, parents, companies, colleges, press: every message is read by a person.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "direct",
+    "default": "Direct",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "a-public-email-address-and",
+    "default": "A public email address and phone number will be listed here once they are set up. Until then, use the form.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "every-channel-in-one-place",
+    "default": "Every channel in one place:",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "all-our-links",
+    "default": "all our links",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "for-parents",
+    "default": "For parents",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "read-the",
+    "default": "Read the",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "faq",
+    "default": "FAQ",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "the",
+    "default": ", the",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "terms",
+    "default": "terms",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "and-the",
+    "default": "and the",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "refund-policy",
+    "default": "refund policy",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "nothing-is-charged-to-apply",
+    "default": ". Nothing is charged to apply, and a ticket never promises an internship.",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/contact"
+  ]
+ },
+ {
+  "id": "links",
+  "label": "Link in bio",
+  "fields": [
+   {
+    "key": "the-believing-room",
+    "default": "The Believing *Room*",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "where-opportunity-meets-belief",
+    "default": "Where Opportunity Meets Belief.",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "a-live-recruitment-show-where",
+    "default": "A live recruitment show where students pitch their skills, projects and potential straight to industry professionals. Filmed for YouTube, with a podcast to follow.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "live-pitches",
+    "default": "Live pitches",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "multiple-industries",
+    "default": "Multiple industries",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "filmed-for-youtube",
+    "default": "Filmed for YouTube",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "season-01",
+    "default": "Season 01",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "take-your-place",
+    "default": "Take your place",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "follow-along",
+    "default": "Follow along",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "website",
+    "default": "Website",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "get-in-touch",
+    "default": "Get in touch",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "email",
+    "default": "Email",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "send-a-message",
+    "default": "Send a message",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "every-one-is-read-by",
+    "default": "Every one is read by a person",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "in-brief",
+    "default": "In brief",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "students-pitch-professionals-listen-opportunity",
+    "default": "Students pitch. Professionals listen. *Opportunity* gets seen.",
+    "type": "text",
+    "rich": true
+   },
+   {
+    "key": "the-believing-room-brings-early",
+    "default": "The Believing Room brings early-career talent and hiring teams into one room across four industries: IT & Technology, Finance & Accounting, Sales & Marketing, and Animation & Multimedia. Season 01 is in preparation, and the date and venue will be announced once confirmed. It is not a job board, and no placement is promised.",
+    "type": "long",
+    "rich": false
+   },
+   {
+    "key": "read-our-belief",
+    "default": "Read our belief",
+    "type": "text",
+    "rich": false
+   },
+   {
+    "key": "visit-the-full-website",
+    "default": "Visit the full website",
+    "type": "text",
+    "rich": false
+   }
+  ],
+  "paths": [
+   "/links"
+  ]
+ }
+]

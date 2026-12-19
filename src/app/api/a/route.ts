@@ -41,10 +41,10 @@ export async function POST(req: Request) {
   const entry = b.k === "pageview" ? !(await one("select 1 from web_events where visitor = $1 and ts > now() - interval '30 minutes' limit 1", [visitor])) : false;
   const g = geo(req);
   await q(
-    `insert into web_events (visitor, kind, name, path, title, referrer, source, medium, campaign, content, country, region, city, device, browser, os, lang, is_entry, engaged_ms, props)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::jsonb)`,
+    `insert into web_events (visitor, kind, name, path, title, referrer, source, medium, campaign, content, country, region, city, device, browser, os, lang, is_entry, engaged_ms, props, lat, lng)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::jsonb, $21, $22)`,
     [visitor, b.k, b.k === "event" ? b.n : null, path, s(b.t, 120), b.k === "pageview" ? ref : null, b.k === "pageview" ? sourceOf(ref, s(u.source)) : null,
       s(u.medium, 60), s(u.campaign, 80), s(u.content, 80), g.country, g.region, g.city, device, browser, os, s(b.l, 12),
-      entry, b.k === "engage" && typeof b.e === "number" ? Math.max(0, Math.min(Math.round(b.e), 3600000)) : null, JSON.stringify(props)]);
+      entry, b.k === "engage" && typeof b.e === "number" ? Math.max(0, Math.min(Math.round(b.e), 3600000)) : null, JSON.stringify(props), b.k === "pageview" ? g.lat : null, b.k === "pageview" ? g.lng : null]);
   return NO();
 }

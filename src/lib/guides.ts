@@ -155,6 +155,8 @@ export const GUIDES: Guide[] = [
     id: "website", group: "Website", who: "everyone", title: "Update the website",
     intro: "Most of the website is edited here, no code needed. Changes appear within a minute.",
     steps: [
+      { text: "To change wording anywhere on the site, open Website → Pages and text, pick the page, edit, and press Publish changes. *Stars* make the gold italic accent. “Use original” puts any line back.", href: "/admin/content/pages", link: "Pages and text" },
+      { text: "Add each episode, podcast or clip in Website → Episodes once it is on YouTube: paste the link, write two sentences, save.", href: "/admin/content/episodes", link: "Episodes" },
       { text: "Gallery: upload photos. They are compressed automatically. Only publish photos of people who agreed.", href: "/admin/content/gallery", link: "Gallery" },
       { text: "Blog: write articles with headings and links. Save as draft, then publish.", href: "/admin/content/blog", link: "Blog" },
       { text: "FAQs, Partners and Reels each have their own page in the Website section." },
@@ -203,6 +205,8 @@ export const ACTIONS: { label: string; href: string; keywords: string; who: Guid
   { label: "Upload photos to the gallery", href: "/admin/content/gallery", keywords: "photo upload gallery image picture", who: "everyone" },
   { label: "Write a blog article", href: "/admin/content/blog", keywords: "blog article write post", who: "everyone" },
   { label: "Give someone access", href: "/admin/team", keywords: "invite access team user role intern", who: "team" },
+  { label: "Change text on the website", href: "/admin/content/pages", keywords: "website text copy heading edit page homepage about wording change", who: "everyone" },
+  { label: "Add an episode", href: "/admin/content/episodes", keywords: "episode youtube video podcast clip add publish", who: "everyone" },
   { label: "Send event details on WhatsApp", href: "/admin/events", keywords: "whatsapp details candidates audience recruiters venue pass ticket message send", who: "team" },
   { label: "See analytics", href: "/admin/analytics", keywords: "analytics stats numbers report dashboard visits followers views", who: "team" },
   { label: "See how social posts are doing", href: "/admin/analytics/social", keywords: "social analytics followers views reach engagement instagram youtube linkedin", who: "everyone" },

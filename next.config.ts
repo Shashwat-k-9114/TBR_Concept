@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
   },
   // The cinematic 3D home (built from /cinematic into public/home.html) is the front door.
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/home.html" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [{ source: "/", destination: "/home-page" }], afterFiles: [], fallback: [] };
   },
   async redirects() {
     return [

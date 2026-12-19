@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ConsoleFx, moduleOf } from "./ConsoleFx";
 import {
   LayoutDashboard, Users, KanbanSquare, GraduationCap, CalendarDays, Building2, Mail, Images, Newspaper, Clapperboard,
   Handshake, HelpCircle, Settings2, ShieldCheck, Menu, X, FileSpreadsheet, Receipt, ScanLine,
@@ -45,6 +46,8 @@ const GROUPS: { label: string; items: Item[] }[] = [
     { href: "/admin/finance/budgets", label: "Budgets", icon: <PiggyBank size={17} />, founder: true },
   ] },
   { label: "Website", items: [
+    { href: "/admin/content/pages", label: "Pages and text", icon: <FileText size={17} /> },
+    { href: "/admin/content/episodes", label: "Episodes", icon: <Clapperboard size={17} /> },
     { href: "/admin/content/gallery", label: "Gallery", icon: <Images size={17} /> },
     { href: "/admin/content/blog", label: "Blog", icon: <Newspaper size={17} /> },
     { href: "/admin/content/social", label: "Social & reels", icon: <Clapperboard size={17} /> },
@@ -128,7 +131,8 @@ export function ConsoleFrame({ children, me, role }: { children: ReactNode; me: 
           <form action="/auth/signout" method="post"><button className="adm-btn adm-btn-small" type="submit">Sign out</button></form>
         </div>
       </nav>
-      <main className="con-main" id="main">{children}</main>
+      <main className="con-main" id="main" data-module={moduleOf(path)}>{children}</main>
+      <ConsoleFx />
       <nav className="con-tabbar" aria-label="Main">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href} aria-current={active(t.href) ? "page" : undefined} prefetch={false}>{t.icon}<span>{t.label}</span></Link>

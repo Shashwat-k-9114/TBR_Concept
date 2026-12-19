@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glyph, PLATFORM_NAME } from "@/components/social/Glyph";
 import { requireStaff } from "@/lib/auth";
 import { q } from "@/lib/db/sql";
 import { connectedPlatforms } from "@/lib/social/sync";
@@ -41,7 +42,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
         <Kpi label="Waiting for review" value={c("review")} />
         <Kpi label="Approved / scheduled" value={c("approved") + c("scheduled")} />
         <Kpi label="Published (60 days)" value={c("published")} />
-        <Kpi label="Auto-publishing" value={live.size ? [...live].map((x) => x[0].toUpperCase() + x.slice(1)).join(", ") : "Off"} sub={live.size ? "posts go out on time" : "connect accounts in Analytics"} />
+        <Kpi label="Auto-publishing" value={live.size ? <span className="kpi-glyphs">{[...live].map((x) => <Glyph key={x} p={x} size={26} />)}</span> : "Off"} sub={live.size ? `${[...live].map((x) => PLATFORM_NAME[x] ?? x).join(", ")} post on time` : "connect accounts in Analytics"} />
       </div>
       <SocialTabs current={view === "board" ? "board" : "calendar"} query={`m=${month}${who ? `&who=${who}` : ""}`} />
       <div className="con-filters">

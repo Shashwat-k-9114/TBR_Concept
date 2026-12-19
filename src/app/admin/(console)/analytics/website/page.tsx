@@ -1,5 +1,6 @@
 import { requireStaff } from "@/lib/auth";
-import { range, dayLabel, webBreakdown, webDaily, webEvents, webFunnels, webHours, webLive, webPages, webSources, webTotals } from "@/lib/analytics/queries";
+import { Globe } from "@/components/charts/Globe";
+import { range, dayLabel, webGeo, webBreakdown, webDaily, webEvents, webFunnels, webHours, webLive, webPages, webSources, webTotals } from "@/lib/analytics/queries";
 import { Head } from "@/components/console/ui";
 import { LineChart } from "@/components/charts/LineChart";
 import { Bars, Stat } from "@/components/charts/Bars";
@@ -14,10 +15,11 @@ const EVENT_NAMES: Record<string, string> = { form_submit: "Form sent", outbound
 export default async function Website({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   await requireStaff();
   const r = range(daysParam((await searchParams).days));
-  const [t, tp, daily, pages, sources, campaigns, countries, cities, devices, browsers, oses, events, hours, live, funnels] = await Promise.all([
+  const [t, tp, daily, pages, sources, campaigns, countries, cities, devices, browsers, oses, events, hours, live, funnels, geo] = await Promise.all([
     webTotals(r.from, r.to), webTotals(r.prevFrom, r.prevTo), webDaily(r), webPages(r.from, r.to, 15), webSources(r.from, r.to), webSources(r.from, r.to, "campaign"),
     webBreakdown("country", r.from, r.to), webBreakdown("city", r.from, r.to, 12), webBreakdown("device", r.from, r.to), webBreakdown("browser", r.from, r.to), webBreakdown("os", r.from, r.to),
     webEvents(r.from, r.to), webHours(r.from, r.to), webLive(), webFunnels(r.from, r.to),
+    webGeo(r.from, r.to)
   ]);
   const visits = t?.visits ?? 0;
   const share = (n: number) => (visits ? `${Math.round((n / visits) * 100)}%` : "");
@@ -45,6 +47,7 @@ export default async function Website({ searchParams }: { searchParams: Promise<
         <section className="con-card"><h2>Pages</h2><Bars rows={pages.map((p) => ({ label: p.path, value: p.views, sub: `${p.visitors} people${p.avg_ms ? ` · ${dur(p.avg_ms)}` : ""}${p.entries ? ` · ${p.entries} landed here` : ""}`, title: p.path }))} empty="No page views yet." /></section>
         <section className="con-card"><h2>Do people finish the forms?</h2>
           <Bars rows={funnels.filter((f) => f.views).map((f) => ({ label: `${f.form[0].toUpperCase() + f.form.slice(1)} form`, value: f.views ? Math.round((f.sent / f.views) * 100) : 0, sub: `${f.sent} sent of ${f.views} who opened ${f.path}` }))} format={(n) => `${n}%`} max={100} empty="Nobody has opened a form page yet." /></section>
+        <section className="con-card an-globe-card" style={{ gridColumn: "1 / -1" }}><div className="con-card-head"><h2>Where visitors are</h2><small className="adm-muted">Approximate, city level</small></div><Globe points={geo} title="Where visitors came from" height={360} /></section>
         <section className="con-card"><h2>Countries</h2><Bars rows={countries.map((c) => ({ label: c.key, value: c.visits, sub: share(c.visits) }))} empty="No visits yet." /></section>
         <section className="con-card"><h2>Cities</h2><Bars rows={cities.map((c) => ({ label: c.key, value: c.visits }))} empty="No visits yet." /><small className="adm-muted">Approximate, from the network the visitor uses.</small></section>
         <section className="con-card"><h2>Devices</h2><Bars rows={devices.map((c) => ({ label: c.key, value: c.visits, sub: share(c.visits) }))} empty="No visits yet." />

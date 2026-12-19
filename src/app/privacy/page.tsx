@@ -33,7 +33,7 @@ export default function Privacy() {
         <ul>
           <li><strong>No cookies, no fingerprinting, no third parties.</strong> Nothing is shared with advertising or analytics companies.</li>
           <li><strong>Your IP address is never stored.</strong> To tell one visit from the next, the server combines your IP address and browser type with a secret key that changes every day, keeps only the scrambled result, and deletes the key when the day ends. After that, the result cannot be traced back to you or linked to another day.</li>
-          <li><strong>What is recorded:</strong> the page, the time, how long the page was open, the site that sent you (just its name), campaign tags in the link, your approximate location at city level as provided by our hosting provider, device type, browser and operating system, and clicks on links and buttons. When you send a form we record that a form was sent, never what you typed.</li>
+          <li><strong>What is recorded:</strong> the page, the time, how long the page was open, the site that sent you (just its name), campaign tags in the link, your approximate location at city level as provided by our hosting provider (the city name and its rough coordinates, rounded to about 10 km), device type, browser and operating system, and clicks on links and buttons. When you send a form we record that a form was sent, never what you typed.</li>
           <li><strong>Not counted:</strong> visits from browsers that send Do Not Track or Global Privacy Control, people signed in to the site, and automated bots.</li>
           <li><strong>Kept for about 13 months,</strong> then deleted. The figures are seen only by organisers, as totals.</li>
         </ul>

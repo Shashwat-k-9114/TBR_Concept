@@ -14,6 +14,7 @@ import { FactCards, HonestNote, SlotBar } from "@/components/layout/FactCards";
 import { Clock3, MapPin, Utensils } from "lucide-react";
 import { ElasticPill } from "@/components/liquid/surfaces";
 
+import { copy, rich, type T } from "@/lib/site/copy";
 export const metadata: Metadata = {
   title: "Events",
   description: "Upcoming and past editions of the live internship pitching event. Dates, venues and registration status, only when confirmed.",
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 async function SeasonOverview() {
+  const t = await copy("events");
   const [phaseKey, target] = await Promise.all([seasonPhase(), targetWindow()]);
   const phase = phaseMeta(phaseKey);
   const slot = season.slot;
@@ -37,12 +39,12 @@ async function SeasonOverview() {
     <div className="mb-24 grid gap-14 lg:grid-cols-[1fr_1fr] lg:gap-24">
       <Reveal>
         <p className="eyebrow">{season.label} · {phase.label}</p>
-        <h2 className="display h-lg mt-4 max-w-[14ch]">At a <em>glance.</em></h2>
+        <h2 className="display h-lg mt-4 max-w-[14ch]">{rich(t("at-a-glance", "At a *glance.*"))}</h2>
         <p className="lede mt-5">{phase.copy}</p>
-        <p className="mt-4 max-w-[48ch] text-sm text-[var(--fg-faint)]">Pricing and format are planned and may change. Tickets are not on sale yet, and there is no countdown because there is no confirmed date.</p>
+        <p className="mt-4 max-w-[48ch] text-sm text-[var(--fg-faint)]">{t("pricing-and-format-are-planned", "Pricing and format are planned and may change. Tickets are not on sale yet, and there is no countdown because there is no confirmed date.")}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <LiquidButton href="/register/candidate" variant="primary" size="lg">Apply to pitch</LiquidButton>
-          <LiquidButton href="/register/audience" variant="glass" size="lg">Audience tickets</LiquidButton>
+          <LiquidButton href="/register/candidate" variant="primary" size="lg">{t("apply-to-pitch", "Apply to pitch")}</LiquidButton>
+          <LiquidButton href="/register/audience" variant="glass" size="lg">{t("audience-tickets", "Audience tickets")}</LiquidButton>
         </div>
       </Reveal>
       <Reveal delay={0.1}>
@@ -58,33 +60,34 @@ async function SeasonOverview() {
       <div className="grid gap-8 lg:col-span-2">
         <FactCards
           items={[
-            { icon: MapPin, title: "Venue to be announced", body: "Name, address and access details follow once confirmed." },
-            { icon: Utensils, title: "Food and goodies included", body: "Candidates are evaluated by a panel. No internship is guaranteed." },
-            { icon: Clock3, title: `${season.industryBlocks} blocks, about ${season.planned.candidatesPerEpisode} candidates each`, body: "One block per industry. The run of show is not final." },
+            { icon: MapPin, title: t("venue-to-be-announced", "Venue to be announced"), body: t("name-address-and-access-details", "Name, address and access details follow once confirmed.") },
+            { icon: Utensils, title: t("food-and-goodies-included", "Food and goodies included"), body: t("candidates-are-evaluated-by-a", "Candidates are evaluated by a panel. No internship is guaranteed.") },
+            { icon: Clock3, title: `${season.industryBlocks} blocks, about ${season.planned.candidatesPerEpisode} candidates each`, body: t("one-block-per-industry-the", "One block per industry. The run of show is not final.") },
           ]}
         />
         <Reveal>
-          <p className="eyebrow mb-3">One candidate slot, proposed</p>
+          <p className="eyebrow mb-3">{t("one-candidate-slot-proposed", "One candidate slot, proposed")}</p>
           <SlotBar pitch={slot.pitchMinutes} panel={slot.panelMinutes} transition={slot.transitionMinutes} />
         </Reveal>
-        <HonestNote title="Filmed event">The event is filmed. See <Link className="link-u" href="/media-consent">filming and media consent</Link>.</HonestNote>
+        <HonestNote title={t("filmed-event", "Filmed event")}>{t("the-event-is-filmed-see", "The event is filmed. See")}{" "}<Link className="link-u" href="/media-consent">{t("filming-and-media-consent", "filming and media consent")}</Link>.</HonestNote>
       </div>
     </div>
   );
 }
 
 export default async function Events() {
+  const t = await copy("events");
   const events = await publicEvents();
   return (
-    <PageShell eyebrow="Events" art="events" title={events.length ? <>The <em>editions.</em></> : <>Event announcement <em>coming soon.</em></>} lede={events.length ? "Every confirmed edition, with its status stated plainly." : "No date or venue is confirmed yet. We won’t invent one."}>
+    <PageShell eyebrow={t("events", "Events")} art="events" title={events.length ? <>{rich(t("the-editions", "The *editions.*"))}</> : <>{rich(t("event-announcement-coming-soon", "Event announcement *coming soon.*"))}</>} lede={events.length ? "Every confirmed edition, with its status stated plainly." : "No date or venue is confirmed yet. We won’t invent one."}>
       <SeasonOverview />
       {events.length === 0 ? (
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="display h-lg">Hear it first.</h2>
-            <p className="mt-4 max-w-[48ch] text-[var(--fg-dim)]">Leave your email. We’ll write when the date is confirmed, and when registration opens. Nothing else.</p>
+            <h2 className="display h-lg">{t("hear-it-first", "Hear it first.")}</h2>
+            <p className="mt-4 max-w-[48ch] text-[var(--fg-dim)]">{t("leave-your-email-well-write", "Leave your email. We’ll write when the date is confirmed, and when registration opens. Nothing else.")}</p>
           </div>
-          <div className="glass glass-frost max-w-md p-8 [--r:1.6rem]"><WaitlistForm kind="updates" cta="Notify me" note="event announcements" /></div>
+          <div className="glass glass-frost max-w-md p-8 [--r:1.6rem]"><WaitlistForm kind="updates" cta={t("notify-me", "Notify me")} note={t("event-announcements", "event announcements")} /></div>
         </div>
       ) : (
         <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
