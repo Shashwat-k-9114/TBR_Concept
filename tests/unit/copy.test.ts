@@ -16,3 +16,19 @@ describe("copy", () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe("journal", () => {
+  it("migration is generated from the current article files", async () => {
+    const { execFileSync } = await import("node:child_process");
+    const before = readFileSync("db/migrations/0007_journal.sql", "utf8");
+    execFileSync("node", ["scripts/journal-sql.mjs"]);
+    expect(readFileSync("db/migrations/0007_journal.sql", "utf8")).toBe(before);
+  });
+  it("articles have the fields the blog needs and no en or em dashes", () => {
+    for (const f of readdirSync("src/content/journal")) {
+      const s = readFileSync(join("src/content/journal", f), "utf8");
+      for (const k of ["slug:", "title:", "excerpt:", "tags:", "seo_title:", "seo_description:", "faq:"]) expect(s, `${f} ${k}`).toContain(k);
+      expect(/[—–]/.test(s), f).toBe(false);
+    }
+  });
+});

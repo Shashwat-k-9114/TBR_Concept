@@ -1,3 +1,4 @@
+import { RelatedGuides } from "@/components/content/RelatedGuides";
 import type { Metadata } from "next";
 import { Layers, MessageSquare, Presentation, Sparkles } from "lucide-react";
 import { CompanyForm } from "@/components/forms/EnquiryForms";
@@ -49,6 +50,7 @@ export default async function ForRecruiters() {
           <CompanyForm />
         </div>
       </div>
+      <RelatedGuides tag="Companies" title="For hiring teams" more="/blog?for=companies" />
     </PageShell>
   );
 }

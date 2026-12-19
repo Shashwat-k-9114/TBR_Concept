@@ -851,3 +851,16 @@ h1.display, .h-xl, .h-lg { line-height: 1.12; }
 .eyebrow, .kicker { font-family: var(--font-display); letter-spacing: 0.2em; font-weight: 600; }
 button, .btn, [class*="LiquidButton"], a.liquid-btn { font-family: var(--font-display); letter-spacing: 0.06em; }
 input, select, textarea { font-family: var(--font-sans); font-size: 1rem; }
+
+/* Filter chips (journal audiences) */
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg-dim);
+  font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; transition: border-color 0.2s, color 0.2s, background 0.2s; }
+.chip:hover { color: var(--fg); border-color: var(--accent); }
+.chip-on { color: var(--fg); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* Tables in articles: ruled, readable, and scrollable sideways on phones instead of squeezing. */
+.prose-arena table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 2rem 0; font-size: 0.98rem; -webkit-overflow-scrolling: touch; }
+.prose-arena thead th { font-family: var(--font-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); text-align: left; }
+.prose-arena th, .prose-arena td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 11rem; }
+.prose-arena td:first-child { font-weight: 600; color: var(--fg); min-width: 9rem; }
+.prose-arena tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }

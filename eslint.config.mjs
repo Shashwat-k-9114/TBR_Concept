@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built bundles from the cinematic homepage (vendored three.js and friends).
+    "public/assets/**",
+    "cinematic/dist/**",
   ]),
 ]);
 

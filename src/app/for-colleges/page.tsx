@@ -1,3 +1,4 @@
+import { RelatedGuides } from "@/components/content/RelatedGuides";
 import type { Metadata } from "next";
 import { Building2, Megaphone, Presentation, Users } from "lucide-react";
 import { CollegeForm } from "@/components/forms/EnquiryForms";
@@ -49,6 +50,7 @@ export default async function ForColleges() {
           <CollegeForm />
         </div>
       </div>
+      <RelatedGuides tag="Colleges" title="For placement cells and faculty" more="/blog?for=colleges" />
     </PageShell>
   );
 }

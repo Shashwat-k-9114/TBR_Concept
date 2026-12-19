@@ -1,3 +1,4 @@
+import { RelatedGuides } from "@/components/content/RelatedGuides";
 import type { Metadata } from "next";
 import { LiquidButton } from "@/components/liquid/LiquidButton";
 import { PageShell } from "@/components/layout/PageShell";
@@ -45,6 +46,7 @@ export default async function HowItWorks() {
         ))}
       </div>
       <p className="mt-8 max-w-[64ch] text-sm text-[var(--fg-faint)]">{t("planned-means-a-format-not", "“Planned” means a format not yet confirmed by the organisers. It will be updated here as Season 01 is announced.")}</p>
+      <RelatedGuides tag="Students" title="Guides for students" more="/blog?for=students" />
     </PageShell>
   );
 }

@@ -31,16 +31,22 @@ export const metadata: Metadata = {
 };
 
 /** Factual organisation data only: no events, dates, ratings or audience figures. */
-const orgJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: brand.name,
-  url: brand.url,
-  logo: `${brand.url}/brand/icon-512.png`,
-  description: brand.description,
-  email: brand.contactEmail,
-  sameAs: socialLinks.map((s) => s.href),
-};
+const orgJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${brand.url}/#org`,
+    name: brand.name,
+    url: brand.url,
+    logo: `${brand.url}/brand/icon-512.png`,
+    description: brand.description,
+    email: brand.contactEmail,
+    areaServed: { "@type": "Country", name: "India" },
+    knowsAbout: ["Internships in India", "Early-career hiring", "Campus recruitment", "Live pitching", "Fresher jobs", "Internship scams"],
+    sameAs: socialLinks.map((s) => s.href),
+  },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": `${brand.url}/#site`, name: brand.name, url: brand.url, inLanguage: "en-IN", publisher: { "@id": `${brand.url}/#org` } },
+];
 
 export const viewport: Viewport = {
   themeColor: "#160f1c",

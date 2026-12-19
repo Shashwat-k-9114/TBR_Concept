@@ -1,3 +1,4 @@
+import { RelatedGuides } from "@/components/content/RelatedGuides";
 import type { Metadata } from "next";
 import { CandidateForm } from "@/components/forms/CandidateForm";
 import { RegistrationCountdown } from "@/components/forms/RegistrationCountdown";
@@ -41,6 +42,7 @@ export default async function CandidateRegistration({ searchParams }: { searchPa
           <CandidateForm defaultIndustry={industry} />
         )}
       </div>
+      <RelatedGuides tag="Students" title="Before you apply" more="/blog?for=students" />
     </PageShell>
   );
 }
