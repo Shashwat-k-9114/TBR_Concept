@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   LayoutDashboard, Users, KanbanSquare, GraduationCap, CalendarDays, Building2, Mail, Images, Newspaper, Clapperboard,
   Handshake, HelpCircle, Settings2, ShieldCheck, Menu, X, FileSpreadsheet, Receipt, ScanLine,
-  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun, LifeBuoy,
+  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun, LifeBuoy, BarChart3, Globe, TrendingUp, QrCode,
 } from "lucide-react";
 
 type Item = { href: string; label: string; icon: ReactNode; team?: boolean; founder?: boolean };
@@ -31,6 +31,12 @@ const GROUPS: { label: string; items: Item[] }[] = [
     { href: "/admin/campaigns", label: "Campaigns", icon: <Megaphone size={17} />, team: true },
     { href: "/admin/whatsapp", label: "WhatsApp", icon: <MessageCircle size={17} />, team: true },
     { href: "/admin/email", label: "Email log", icon: <Mail size={17} />, team: true },
+  ] },
+  { label: "Analytics", items: [
+    { href: "/admin/analytics", label: "Overview", icon: <BarChart3 size={17} />, team: true },
+    { href: "/admin/analytics/website", label: "Website", icon: <Globe size={17} />, team: true },
+    { href: "/admin/analytics/social", label: "Social", icon: <TrendingUp size={17} /> },
+    { href: "/admin/analytics/links", label: "Tracked links", icon: <QrCode size={17} /> },
   ] },
   { label: "Finance", items: [
     { href: "/admin/finance", label: "Overview", icon: <Wallet size={17} />, founder: true },
@@ -57,7 +63,7 @@ export function ConsoleFrame({ children, me, role }: { children: ReactNode; me: 
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const team = role === "founder" || role === "team";
-  const active = (href: string) => (href === "/admin" || href === "/admin/finance" ? path === href : href === "/admin/social" ? path === href || (path.startsWith("/admin/social/") && !path.startsWith("/admin/social/library")) : path === href || path.startsWith(href + "/"));
+  const active = (href: string) => (href === "/admin" || href === "/admin/finance" || href === "/admin/analytics" ? path === href : href === "/admin/social" ? path === href || (path.startsWith("/admin/social/") && !path.startsWith("/admin/social/library")) : path === href || path.startsWith(href + "/"));
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

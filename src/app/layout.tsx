@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
+import Script from "next/script";
 import { brand, socialLinks } from "@/config/site";
 import { isIndexable } from "@/lib/indexing";
 import { CURTAIN_GUARD, CurtainIntro } from "@/components/layout/CurtainIntro";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </SiteChrome>
+        <Script src="/a.js" strategy="afterInteractive" />
       </body>
     </html>
   );

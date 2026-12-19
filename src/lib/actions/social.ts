@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { assertStaff, isTeam } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { insert, one, q, update } from "@/lib/db/sql";
-import { instagramConfigured, publishInstagram } from "@/lib/instagram";
+import { connectedPlatforms, publishTo } from "@/lib/social/sync";
+import type { Platform } from "@/lib/social/connections";
 import { METRIC_KEYS, PLATFORM_IDS, platformOf, type Metrics, type PlatformId } from "@/lib/social";
 
 const str = (f: FormData, k: string) => {
@@ -90,29 +91,39 @@ export async function publishNow(id: string) {
   return publishPost(id, me.id);
 }
 
-/** Shared with the hourly scheduler. Publishes the Instagram part; other platforms are marked published by hand. */
+/**
+ * Shared with the hourly scheduler. Publishes to every platform on the post that is connected and not yet posted,
+ * so a retry never posts twice. Platforms that aren't connected stay manual: post there, then paste the link.
+ */
 export async function publishPost(id: string, actorId: string | null): Promise<string> {
-  if (!instagramConfigured()) return "Instagram isn't connected. Post it from the app, then use “Mark as published”.";
-  const p = await one<{ title: string; caption: string; hashtags: string | null; media_ids: string[]; video_url: string | null; platforms: string[]; status: string }>(
-    "update social_posts set error = null where id = $1 and status in ('approved', 'scheduled', 'failed') returning title, caption, hashtags, media_ids, video_url, platforms, status", [id]);
+  const live = await connectedPlatforms();
+  const p = await one<{ title: string; caption: string; hashtags: string | null; media_ids: string[]; video_url: string | null; platforms: string[]; status: string; scheduled_at: string | null; external_ids: Record<string, string> }>(
+    "update social_posts set error = null where id = $1 and status in ('approved', 'scheduled', 'failed') returning title, caption, hashtags, media_ids, video_url, platforms, status, scheduled_at, external_ids", [id]);
   if (!p) return "Only approved posts can be published.";
-  if (!p.platforms.includes("instagram")) return "This post isn't for Instagram.";
+  const targets = p.platforms.filter((x): x is Platform => live.has(x as Platform) && !p.external_ids?.[x]);
+  if (!targets.length) return live.size ? "Nothing left to publish automatically on this post's platforms. Post the rest by hand and paste the links." : "No platform is connected yet. Post it yourself, then paste the live link below.";
   const media = p.media_ids.length ? await q<{ id: string; jpeg_url: string | null }>("select id, jpeg_url from media where id = any($1::uuid[])", [p.media_ids]) : [];
   const images = p.media_ids.map((m) => media.find((x) => x.id === m)?.jpeg_url).filter((u): u is string => Boolean(u && u.startsWith("https://")));
-  try {
-    const r = await publishInstagram({ caption: [p.caption, p.hashtags].filter(Boolean).join("\n\n").slice(0, 2200), images, videoUrl: p.video_url });
-    await q(`update social_posts set status = 'published', published_at = now(), published_url = coalesce(published_url, $1),
-               published_urls = case when $1::text is null then published_urls else published_urls || jsonb_build_object('instagram', $1::text) end,
-               external_ids = external_ids || $2::jsonb where id = $3`,
-      [r.permalink ?? null, JSON.stringify({ instagram: r.id }), id]);
-    await audit(actorId, "post.published", "post", id, `Published “${p.title}” to Instagram`);
-    refresh(id);
-    return "Published to Instagram.";
-  } catch (e) {
-    await q("update social_posts set status = 'failed', error = $1 where id = $2", [(e as Error).message.slice(0, 500), id]);
-    refresh(id);
-    return `Instagram said: ${(e as Error).message}`;
+  const caption = [p.caption, p.hashtags].filter(Boolean).join("\n\n");
+  const done: string[] = [], failed: string[] = [];
+  for (const platform of targets) {
+    try {
+      const r = await publishTo(platform, { title: p.title, caption, images, videoUrl: p.video_url, publishAt: p.scheduled_at });
+      await q(`update social_posts set external_ids = external_ids || jsonb_build_object($1::text, $2::text),
+                 published_urls = case when $3::text is null then published_urls else published_urls || jsonb_build_object($1::text, $3::text) end,
+                 published_url = coalesce(published_url, $3) where id = $4`, [platform, r.id, r.permalink, id]);
+      done.push(r.scheduled ? `${platform} (YouTube will publish it at the scheduled time)` : platform);
+    } catch (e) {
+      failed.push(`${platform}: ${(e as Error).message}`);
+    }
   }
+  const allAuto = p.platforms.every((x) => live.has(x as Platform));
+  const status = failed.length ? "failed" : allAuto ? "published" : p.status;
+  await q(`update social_posts set status = $1, error = $2, published_at = case when $3 then coalesce(published_at, now()) else published_at end where id = $4`,
+    [status, failed.length ? failed.join(" · ").slice(0, 500) : null, done.length > 0, id]);
+  if (done.length) await audit(actorId, "post.published", "post", id, `Published “${p.title}” to ${done.join(", ")}`);
+  refresh(id);
+  return [done.length ? `Published to ${done.join(", ")}.` : "", failed.length ? `Problems: ${failed.join(" · ")}` : "", !allAuto && !failed.length ? "Post the other platforms by hand and paste their links." : ""].filter(Boolean).join(" ");
 }
 
 /** Saves the live links (and reach numbers) for every platform a post went out on. */

@@ -15,6 +15,11 @@ export async function postJson(url: string, body: unknown): Promise<{ ok: boolea
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = (await res.json().catch(() => ({}))) as ApiData;
+    // Counted as a conversion in website analytics (no form contents are sent).
+    if (res.ok && typeof window !== "undefined") {
+      const form = url.match(/\/api\/submit\/([a-z-]+)/)?.[1] ?? (url.includes("/register") ? "event_registration" : "form");
+      window.dispatchEvent(new CustomEvent("tbr:track", { detail: { name: "form_submit", props: { form } } }));
+    }
     return { ok: res.ok, status: res.status, data };
   } catch {
     return { ok: false, status: 0, data: { error: "network", message: "You appear to be offline. Check your connection and try again." } };

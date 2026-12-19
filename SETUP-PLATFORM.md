@@ -108,11 +108,48 @@ Until this is set up, WhatsApp works in **click-to-chat mode**: one tap opens Wh
 4. In the app's WhatsApp → Configuration, set the webhook to https://thebelievingroom.com/api/whatsapp/webhook with the same verify token, and subscribe to **messages**.
 5. Create message templates in WhatsApp Manager (marketing ones need approval). Approved templates appear in the campaign editor. Meta charges per conversation; check current rates in WhatsApp Manager before a large send.
 
-### Instagram auto-publishing (optional)
+### Auto-publishing
 
-Needs an Instagram professional account linked to a Facebook Page and an app with instagram_content_publish. Add INSTAGRAM_TOKEN and INSTAGRAM_USER_ID in Vercel. Approved posts with "publish automatically" ticked then go out at their time; you can also press "Publish to Instagram now". LinkedIn, YouTube and X stay manual: post, then paste the link.
+Once an account is connected (section 7), approved posts with "publish automatically" ticked go out at their time to every connected platform on the post, and "Publish now" does the same on demand. X and platforms that aren't connected stay manual: post, then paste the link.
 
 The hourly job (/api/cron/hourly) needs Vercel Pro; on Hobby, scheduled campaigns and auto-posts wait until you press Send or Publish.
+
+## 7. Analytics
+
+### Website analytics: works as soon as it deploys
+
+Every public page loads `/a.js`, a small first-party script. It records page views, time on page, where visits came from (referrer site and UTM tags), country, region and city (from Vercel's location headers), device, browser, system, language, form submissions, outbound, email, phone, WhatsApp and download clicks, and 404s. Dashboards: Analytics → Overview and Website (founders and team).
+
+How it stays inside data-protection law (India's DPDP Act and Rules, GDPR for visitors from Europe):
+
+- No cookies and nothing stored in the visitor's browser, so no cookie banner is needed.
+- IP addresses are never stored. A visitor is counted with a one-way hash of IP + browser + a random salt that changes every day; old salts are deleted, so nobody can be followed across days or identified later.
+- Do Not Track, Global Privacy Control and the "Don't count my visits" switch on /privacy are honoured; bots, link previews and signed-in people are left out.
+- Ticket and invoice codes are removed from addresses before saving; form contents are never sent to analytics.
+- Raw events are deleted after 400 days (daily job).
+- The privacy page explains all of this under "Website analytics".
+
+### Tracked links and QR codes
+
+Analytics → Tracked links makes short links like `thebelievingroom.com/go/season-02-bio` with UTM tags and a printable QR code. Use one per bio, post, poster or email so every source is measured. Link previews by WhatsApp, LinkedIn and others don't count as clicks.
+
+### Social analytics: needs one app per platform, once
+
+Each platform needs a developer app owned by TBR. Register this redirect URL in each (the Social page shows the exact one for the address you're on):
+
+`https://www.thebelievingroom.com/api/social/callback/instagram` (or `/youtube`, `/linkedin`)
+
+Then add the two values to Vercel (Production and Preview), redeploy, and press **Connect** in Analytics → Social while signed in to the brand account.
+
+| Platform | Where | Vercel variables | Permissions | Review |
+|---|---|---|---|---|
+| Instagram | developers.facebook.com → app → Instagram → API setup with Instagram login | INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET | instagram_business_basic, instagram_business_manage_insights, instagram_business_content_publish | Works for accounts added as app testers right away; Meta's App Review needed before anyone else connects. Professional (Business or Creator) account required. |
+| YouTube | console.cloud.google.com → enable YouTube Data API v3 and YouTube Analytics API → OAuth client (Web) | GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | youtube.readonly, yt-analytics.readonly, youtube.upload | Add the brand account as a test user while the consent screen is in testing. Uploads stay private until Google's API audit is passed. |
+| LinkedIn | linkedin.com/developers → app linked to the TBR Page → request Community Management API | LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET | r_organization_social, w_organization_social, rw_organization_admin, r_organization_followers | Community Management API access needs LinkedIn's approval. Tokens last 60 days; the console warns before expiry. |
+
+What gets collected: account totals per day (followers, views, reach, profile visits, website taps, engagement, watch time on YouTube) and every post's numbers (views, reach, likes, comments, shares, saves). Numbers refresh every 6 hours and on "Refresh numbers now". Only TBR's own account totals are read; follower lists and other people's profiles are never collected. Tokens are stored encrypted (AES-256-GCM with a key derived from AUTH_SECRET).
+
+Platforms limit history: Instagram gives up to about two years of post numbers but only recent daily account numbers, so follower charts fill in from the day you connect.
 
 ## Day one in the console
 

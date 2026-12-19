@@ -1,3 +1,5 @@
+import { purgeOld } from "@/lib/analytics/collect";
+import { syncDue } from "@/lib/social/sync";
 import { dbConfigured, one, q } from "@/lib/db/sql";
 import { cronAllowed } from "@/lib/cron";
 import { teamDigest } from "@/lib/email/templates";
@@ -11,6 +13,8 @@ export async function GET(req: Request) {
   if (!dbConfigured()) return Response.json({ skipped: true });
   await q("delete from login_codes where expires_at < now() - interval '1 day'");
   await q("delete from rate_limits where window_start < now() - interval '1 day'");
+  await purgeOld(400); // website analytics: ~13 months, and yesterday's visitor key
+  await syncDue(3).catch(() => []); // social accounts, in case the hourly job is off
   if (!teamInbox().length) return Response.json({ skipped: "no TEAM_EMAILS" });
   const c = await one<{ leads: number; apps: number; regs: number }>(
     `select (select count(*)::int from leads where created_at > now() - interval '1 day') as leads,

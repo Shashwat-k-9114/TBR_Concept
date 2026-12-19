@@ -115,6 +115,20 @@ export const GUIDES: Guide[] = [
     keywords: "social instagram youtube linkedin x post reel calendar schedule approve link",
   },
   {
+    id: "analytics", group: "Marketing", who: "everyone", title: "Read the analytics and act on them",
+    intro: "Analytics shows how the website and the social accounts are doing, and the “What to do next” list says what to change.",
+    steps: [
+      { text: "Open Analytics → Overview. Start with “What to do next”: each line has a button that takes you to the fix.", href: "/admin/analytics", link: "Overview" },
+      { text: "Switch between 7, 30 and 90 days at the top right. Each number shows its change against the period before." },
+      { text: "Website shows where visits come from, which pages people read, which cities and devices, and how many finish each form.", href: "/admin/analytics/website", link: "Website" },
+      { text: "Social shows followers, views and engagement per platform, the best posts, which formats work and the best time to post.", href: "/admin/analytics/social", link: "Social" },
+      { text: "To fill Social automatically, a founder or team member presses Connect for Instagram, YouTube and LinkedIn (after the CTO's one-time setup). Connected accounts also publish scheduled posts on time." },
+      { text: "Share tracked links instead of plain addresses: Tracked links → Make link → copy it into the bio, post or poster (QR code). You'll see exactly how many people each one brings.", href: "/admin/analytics/links", link: "Tracked links" },
+    ],
+    tips: ["The website counts visits without cookies and never stores IP addresses. Visitors who ask not to be tracked, signed-in people and bots are left out, so numbers are a little lower than other tools would show."],
+    keywords: "analytics stats numbers followers views reach engagement website visits traffic dashboard report insights utm link qr",
+  },
+  {
     id: "campaign", group: "Marketing", who: "team", title: "Send an email or WhatsApp campaign",
     intro: "Message a whole group from the CRM: leads of one type or stage, registrations for an event, candidates or organisation contacts.",
     steps: [
@@ -189,6 +203,10 @@ export const ACTIONS: { label: string; href: string; keywords: string; who: Guid
   { label: "Upload photos to the gallery", href: "/admin/content/gallery", keywords: "photo upload gallery image picture", who: "everyone" },
   { label: "Write a blog article", href: "/admin/content/blog", keywords: "blog article write post", who: "everyone" },
   { label: "Give someone access", href: "/admin/team", keywords: "invite access team user role intern", who: "team" },
+  { label: "See analytics", href: "/admin/analytics", keywords: "analytics stats numbers report dashboard visits followers views", who: "team" },
+  { label: "See how social posts are doing", href: "/admin/analytics/social", keywords: "social analytics followers views reach engagement instagram youtube linkedin", who: "everyone" },
+  { label: "Make a tracked link or QR code", href: "/admin/analytics/links", keywords: "tracked link qr code utm bio short link poster", who: "everyone" },
+  { label: "Connect Instagram, YouTube or LinkedIn", href: "/admin/analytics/social#accounts", keywords: "connect instagram youtube linkedin account auto publish", who: "team" },
   { label: "Export to a spreadsheet", href: "/admin/help#start", keywords: "export csv excel spreadsheet download", who: "team" },
 ];
 
