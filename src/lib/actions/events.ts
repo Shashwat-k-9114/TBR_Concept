@@ -8,6 +8,7 @@ import { insert, one, q, update } from "@/lib/db/sql";
 import { makeRef } from "@/lib/security";
 import { registrationApproved, registrationDeclined, registrationWaitlist, type EventLite } from "@/lib/email/templates";
 import { sendMail } from "@/lib/email/send";
+import { isWaGroup, WA_DEFAULTS } from "@/lib/event-wa";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -155,4 +156,28 @@ export async function setEventLive(id: string, live: boolean) {
   if (!e) return;
   await audit(me.id, live ? "event.open" : "event.close", "event", id, `${e.title}: registration ${live ? "opened and shown on the website" : "closed"}`);
   revalidatePath(`/admin/events/${id}`); revalidatePath("/admin/events"); revalidatePath(`/events/${e.slug}`); revalidatePath("/events"); revalidatePath("/");
+}
+
+// ---------------------------------------------------------------- WhatsApp details (sent from the team's own phones)
+
+export async function saveWaText(eventId: string, group: string, f: FormData) {
+  await assertStaff();
+  if (!isWaGroup(group)) throw new Error("Unknown group.");
+  const reset = f.get("restore") === "1";
+  const text = (str(f, "text") ?? "").slice(0, 1500);
+  await q("update events set wa_texts = case when $3 then wa_texts - $2 else wa_texts || jsonb_build_object($2::text, $4::text) end where id = $1",
+    [eventId, group, reset || !text || text === WA_DEFAULTS[group], text]);
+  revalidatePath(`/admin/events/${eventId}`);
+}
+
+/** Logged when a team member taps "Open in WhatsApp", so everyone sees who already has their details. */
+export async function markEventWa(eventId: string, group: string, registrationId: string, phone: string, body: string) {
+  const me = await assertStaff();
+  if (!isWaGroup(group)) return { ok: false };
+  const r = await one<{ lead_id: string | null }>("select lead_id from registrations where id = $1 and event_id = $2", [registrationId, eventId]);
+  if (!r) return { ok: false };
+  await q("insert into wa_messages (direction, phone, lead_id, registration_id, template, body, status, sent_by) values ('out', $1, $2, $3, $4, $5, 'manual', $6)",
+    [phone, r.lead_id, registrationId, `event:${group}`, body.slice(0, 2000), me.id]);
+  if (r.lead_id) await q("insert into activities (lead_id, kind, body, actor_id) values ($1, 'note', $2, $3)", [r.lead_id, "Event details sent on WhatsApp from a team phone.", me.id]);
+  return { ok: true };
 }

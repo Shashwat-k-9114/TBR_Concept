@@ -6,14 +6,19 @@ import { addAgenda, addLedger, addRegistrationByHand, deleteAgenda, setRegistrat
 import { REG_KINDS, REG_STATUSES } from "@/lib/db/constants";
 import { Field, Head, Kpi, Pill, Tabs, when, say } from "@/components/console/ui";
 import { Submit, Confirm } from "@/components/console/Buttons";
+import { headers } from "next/headers";
+import { EventWaList, type EventWaRow } from "@/components/console/EventWaList";
+import { fillWa, isWaGroup, WA_DEFAULTS, WA_FIELDS, WA_GROUPS, type WaGroup } from "@/lib/event-wa";
+import { waLink, waPhone } from "@/lib/phone";
+import { saveWaText } from "@/lib/actions/events";
 
 export const dynamic = "force-dynamic";
 const local = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() + 5.5 * 3600000).toISOString().slice(0, 16) : "");
 
-export default async function EventAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; status?: string; q?: string }> }) {
+export default async function EventAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; status?: string; q?: string; g?: string }> }) {
   await requireStaff();
   const { id } = await params;
-  const { tab = "registrations", status, q: search } = await searchParams;
+  const { tab = "registrations", status, q: search, g } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const e = await one<{ id: string; slug: string; title: string; kind: string; status: string; starts_at: string | null; ends_at: string | null; venue: string | null; city: string | null; capacity: number | null; summary: string | null; description_md: string | null; is_public: boolean; requires_approval: boolean }>("select * from events where id = $1", [id]);
   if (!e) notFound();
@@ -44,10 +49,11 @@ export default async function EventAdmin({ params, searchParams }: { params: Pro
         </div>
       )}
       <Tabs current={`${base}?tab=${tab}`} items={[
-        { href: `${base}?tab=registrations`, label: "Registrations" }, { href: `${base}?tab=agenda`, label: "Agenda" },
+        { href: `${base}?tab=registrations`, label: "Registrations" }, { href: `${base}?tab=whatsapp`, label: "WhatsApp" }, { href: `${base}?tab=agenda`, label: "Agenda" },
         { href: `${base}?tab=ledger`, label: "Problem Ledger" }, { href: `${base}?tab=settings`, label: "Settings" },
       ]} />
       {tab === "registrations" && <Registrations id={id} status={status} search={search} />}
+      {tab === "whatsapp" && <WhatsAppDetails id={id} group={isWaGroup(g) ? g : "candidate"} />}
       {tab === "agenda" && <Agenda id={id} />}
       {tab === "ledger" && <Ledger id={id} />}
       {tab === "settings" && (
@@ -108,6 +114,52 @@ async function Registrations({ id, status, search }: { id: string; status?: stri
         <label className="con-check"><input type="checkbox" name="notify" defaultChecked /> Send the confirmation with QR ticket</label>
         <div><Submit kind="default" pendingText="Adding…" doneText="Added ✓">Add guest</Submit></div>
       </form>
+    </>
+  );
+}
+
+async function WhatsAppDetails({ id, group }: { id: string; group: WaGroup }) {
+  const e = (await one<{ title: string; starts_at: string | null; venue: string | null; city: string | null; wa_texts: Record<string, string> }>("select title, starts_at, venue, city, wa_texts from events where id = $1", [id]))!;
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const text = e.wa_texts?.[group] ?? WA_DEFAULTS[group];
+  const people = await q<{ id: string; full_name: string; org_name: string | null; designation: string | null; ref: string; ticket_code: string; phone: string | null; ok: boolean | null; sent_by: string | null }>(
+    `select r.id, r.full_name, r.org_name, r.designation, r.ref, r.ticket_code, r.phone, (r.consents->>'whatsapp')::boolean ok,
+            (select coalesce(u.full_name, u.email) from wa_messages w left join users u on u.id = w.sent_by where w.registration_id = r.id order by w.created_at desc limit 1) sent_by
+     from registrations r where r.event_id = $1 and r.kind = any($2::text[]) and r.status in ('approved', 'checked_in') order by r.full_name`, [id, [...WA_GROUPS[group].kinds]]);
+  const reachable = people.filter((p) => p.ok && waPhone(p.phone));
+  const noConsent = people.filter((p) => !p.ok).length, noPhone = people.filter((p) => p.ok && !waPhone(p.phone)).length;
+  const rows: EventWaRow[] = reachable.map((p) => {
+    const phone = waPhone(p.phone)!, body = fillWa(text, e, p, origin);
+    return { id: p.id, name: p.full_name, sub: [p.designation, p.org_name].filter(Boolean).join(", ") || p.ref, phone, href: waLink(phone, body), text: body, sentBy: p.sent_by };
+  });
+  const sample = people[0] ? fillWa(text, e, people[0], origin) : fillWa(text, e, { full_name: "Asha Verma", org_name: null, ref: "TBR-0000", ticket_code: "example", }, origin);
+  const base = `/admin/events/${id}?tab=whatsapp`;
+  return (
+    <>
+      <nav className="range" aria-label="Who to message" style={{ marginBottom: 14 }}>
+        {(Object.keys(WA_GROUPS) as WaGroup[]).map((k) => <Link key={k} href={`${base}&g=${k}`} aria-current={k === group ? "page" : undefined}>{WA_GROUPS[k].label}</Link>)}
+      </nav>
+      <div className="con-grid con-grid-2">
+        <section className="con-card">
+          <div className="con-card-head"><h2>Send their details</h2></div>
+          <p className="adm-muted">Approved {WA_GROUPS[group].label.toLowerCase()} who agreed to WhatsApp. Tap a name: WhatsApp opens on your phone with their message typed, you press send.</p>
+          {(noConsent > 0 || noPhone > 0) && <p className="adm-muted">{[noConsent ? `${noConsent} didn't agree to WhatsApp` : "", noPhone ? `${noPhone} gave no usable number` : ""].filter(Boolean).join(" and ")}. They still get their pass by email.</p>}
+          {rows.length ? <EventWaList eventId={id} group={group} rows={rows} /> : <p className="adm-muted">Nobody to message yet. People appear here once they are approved.</p>}
+        </section>
+        <section className="con-card">
+          <div className="con-card-head"><h2>The message</h2></div>
+          <form action={saveWaText.bind(null, id, group)} className="con-form">
+            <Field label={`Message for ${WA_GROUPS[group].label.toLowerCase()}`} hint={`Filled in for each person: ${WA_FIELDS.join(" ")}. Add anything else they need, like reporting time or what to bring.`}>
+              <textarea name="text" rows={11} defaultValue={text} maxLength={1500} />
+            </Field>
+            <div className="acct-actions"><Submit>Save message</Submit>{e.wa_texts?.[group] && <button className="adm-btn" name="restore" value="1">Use the standard message</button>}</div>
+          </form>
+          <h3 style={{ marginTop: 18 }}>How it reads{people[0] ? ` for ${people[0].full_name.split(" ")[0]}` : ""}</h3>
+          <pre className="wa-preview">{sample}</pre>
+        </section>
+      </div>
+      <p className="adm-muted" style={{ marginTop: 14 }}>Sending from personal numbers: message only people who registered and expect it, and send at a steady pace. WhatsApp can restrict numbers that send many identical messages to people who haven&apos;t saved them.</p>
     </>
   );
 }

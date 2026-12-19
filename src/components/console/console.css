@@ -443,3 +443,10 @@ li[data-done] .con-tick { background: var(--adm-ok); border-color: var(--adm-ok)
 .con-card { overflow-wrap: anywhere; }
 .con-card code { word-break: break-word; }
 @media (max-width: 640px) { .con-filters { max-width: 100%; min-width: 0; } .con-filters select { max-width: 70vw; } }
+
+/* Event WhatsApp details */
+.wa-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0; }
+.wa-row small { display: block; overflow-wrap: anywhere; }
+.wa-row[data-next] { background: color-mix(in srgb, var(--adm-accent, #d9a441) 9%, transparent); border-radius: 10px; padding-inline: 0.6rem; }
+.wa-preview { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 0.92rem; line-height: 1.5; background: var(--adm-surface-2); border-radius: 12px; padding: 0.9rem 1rem; margin: 0.5rem 0 0; }
+@media (max-width: 640px) { .wa-row { grid-template-columns: 1fr; } }

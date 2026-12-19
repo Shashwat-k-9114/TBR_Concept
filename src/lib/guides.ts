@@ -203,6 +203,7 @@ export const ACTIONS: { label: string; href: string; keywords: string; who: Guid
   { label: "Upload photos to the gallery", href: "/admin/content/gallery", keywords: "photo upload gallery image picture", who: "everyone" },
   { label: "Write a blog article", href: "/admin/content/blog", keywords: "blog article write post", who: "everyone" },
   { label: "Give someone access", href: "/admin/team", keywords: "invite access team user role intern", who: "team" },
+  { label: "Send event details on WhatsApp", href: "/admin/events", keywords: "whatsapp details candidates audience recruiters venue pass ticket message send", who: "team" },
   { label: "See analytics", href: "/admin/analytics", keywords: "analytics stats numbers report dashboard visits followers views", who: "team" },
   { label: "See how social posts are doing", href: "/admin/analytics/social", keywords: "social analytics followers views reach engagement instagram youtube linkedin", who: "everyone" },
   { label: "Make a tracked link or QR code", href: "/admin/analytics/links", keywords: "tracked link qr code utm bio short link poster", who: "everyone" },
