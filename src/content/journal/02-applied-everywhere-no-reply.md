@@ -37,4 +37,4 @@ When replies do not come, the natural move is to apply to even more roles. The t
 
 Instead of 50 identical applications, try this: pick 8 roles you would actually take. Make one small piece of work relevant to the field. Tailor the top of your résumé for each. Ask one senior for one introduction. Follow up on last week's best two. It feels slower. It is much more likely to get a reply.
 
-If you want to try the live route, [read how the show works](/how-it-works) and [apply as a candidate](/register/candidate). It costs nothing.
+If you want to try the live route, [read how the show works](/how-it-works) and [apply as a candidate](/register/candidate). Season 02 is a paid format, and the price is published before any payment is taken.

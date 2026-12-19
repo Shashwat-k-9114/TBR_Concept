@@ -12,7 +12,7 @@ export function acknowledgement(kind: string, name: string, ref: string): Mail {
     candidate: {
       title: "Your application is in.",
       lines: [`Hi ${first}, thank you for applying to pitch on The Believing Room. Every application is read by a person on our team.`],
-      next: ["We review applications in batches and write to every applicant, whatever the outcome.", "If you are shortlisted, we will invite you to a short screening conversation.", "Taking part is free for students. We will never ask you to pay to pitch."],
+      next: ["We review applications in batches and write to every applicant, whatever the outcome.", "If you are shortlisted, we will invite you to a short screening conversation.", "Season 02 is a paid format. We will tell you the price and what it includes before asking for any payment, and paying never buys selection or an offer."],
     },
     audience: { title: "You're on the list.", lines: [`Hi ${first}, thank you for registering to watch the show live.`], next: ["We will confirm your seat by email before the show.", "Bring a photo ID on the day."] },
     company: { title: "Thank you for your interest.", lines: [`Hi ${first}, thank you for telling us about your hiring needs. A founder will reply personally within two working days.`], next: ["We will share the recruiter brief and the Season 02 dates.", "There is no obligation until you have seen the brief."] },

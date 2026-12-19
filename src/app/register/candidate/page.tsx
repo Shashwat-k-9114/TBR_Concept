@@ -9,7 +9,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Apply as a candidate",
-  description: "Apply to pitch to industry panels at The Believing Room. Applying is free, and so is the candidate ticket, food and goodies included.",
+  description: "Apply to pitch to industry panels at The Believing Room. Season 02 is a paid format; pricing will be published before any payment is taken.",
   alternates: { canonical: "/register/candidate" },
 };
 
@@ -28,7 +28,7 @@ export default async function CandidateRegistration({ searchParams }: { searchPa
     <PageShell
       eyebrow="Candidate registration"
       title={<>Be heard <em>in the room.</em></>}
-      lede="Applying is free, and so is the candidate ticket, food and goodies included. No offer is guaranteed: selection is the panel’s decision."
+      lede="Season 02 is a paid format, and the price will be published here before any payment is taken. Nothing is charged when you apply today. No offer is guaranteed: selection is the panel’s decision."
       art="candidate"
     >
       <div className="mx-auto max-w-3xl">

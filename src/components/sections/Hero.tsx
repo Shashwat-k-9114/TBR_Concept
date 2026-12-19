@@ -37,7 +37,7 @@ export function Hero() {
             Season 01 · {phase.label}
           </p>
           <p className="hero-fade mt-2 max-w-[34rem] text-xs text-[var(--fg-faint)]" style={{ ["--d" as string]: "0.36s" }}>
-            Not a job board. No placement is promised. Candidate and audience tickets are free, food and goodies included.
+            Not a job board. No placement is promised. Season 01 was free; Season 02 pricing will be announced.
           </p>
         </div>
 

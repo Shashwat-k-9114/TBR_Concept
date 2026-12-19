@@ -46,7 +46,7 @@ export const SEASON_PHASES = [
   { key: "preparation", label: "In preparation", copy: "Season 01 is being prepared. Nothing is scheduled publicly yet." },
   { key: "date_pending", label: "Date announcement pending", copy: "Season 01 is in preparation. The date and venue details will be published once they are confirmed." },
   { key: "registration_soon", label: "Registration opening soon", copy: "Registration is about to open. Leave your email to hear the moment it does." },
-  { key: "applications_open", label: "Applications open", copy: "Candidate applications are open. Applying is free." },
+  { key: "applications_open", label: "Applications open", copy: "Candidate applications for Season 02 are open." },
   { key: "shortlisting", label: "Shortlisting", copy: "Applications are being reviewed and candidates are being shortlisted." },
   { key: "scheduled", label: "Event scheduled", copy: "The event date has been confirmed. See the event page for details." },
   { key: "filming", label: "Filming", copy: "Season 01 is being filmed." },

@@ -14,7 +14,7 @@ export const registrationTerms: PolicyItem[] = [
   {
     id: "seat-lock",
     title: "Seat lock",
-    body: "Season 01 tickets are free for candidates and audience. A registration confirms your seat once we have written to you to confirm it.",
+    body: "Season 01 tickets were free for candidates and audience. Season 02 is a paid format; prices and refund terms will be published before any payment is taken. A registration confirms your seat once we have written to you to confirm it.",
   },
   { id: "no-refunds", title: "No refunds", body: "All fees are non-refundable, including for no-shows, late arrivals and personal cancellations." },
   {

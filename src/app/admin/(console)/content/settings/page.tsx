@@ -31,7 +31,7 @@ export default async function Settings() {
             <input type="datetime-local" name="candidate_closes_at" defaultValue={closeLocal} />
           </Field>
           {switchOn && !reg.candidateOpen && reg.candidateClosesAt && <p className="con-note">The closing time has passed, so the form shows as closed. Clear or move the date to reopen it.</p>}
-          <label className="con-switch"><input type="checkbox" name="audience_open" defaultChecked={reg.audienceOpen} /><span><b>Audience tickets</b><small>The free audience ticket form at /register/audience</small></span></label>
+          <label className="con-switch"><input type="checkbox" name="audience_open" defaultChecked={reg.audienceOpen} /><span><b>Audience tickets</b><small>The audience ticket form at /register/audience</small></span></label>
           <div><Submit>Save</Submit></div>
         </form>
       )}

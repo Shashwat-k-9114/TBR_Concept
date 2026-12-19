@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Terms() {
   return (
     <PageShell eyebrow="Legal" title={<>Registration <em>terms.</em></>} lede="Plain statements of what registration, screening and a ticket each mean.">
-      <DraftNotice>{"These terms are being finalised before ticket sales open. Applying is free, and nothing is charged on this site today."}</DraftNotice>
+      <DraftNotice>{"These terms are being finalised before ticket sales open. Season 01 was free; Season 02 is a paid format, and nothing is charged on this site today."}</DraftNotice>
 
       <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
         <aside className="lg:sticky lg:top-32 lg:self-start">
@@ -27,7 +27,7 @@ export default function Terms() {
             ))}
           </dl>
           <p className="mt-6 text-sm text-[var(--fg-dim)]">
-            Candidate and audience tickets are free · Food and goodies included. A ticket buys a place, food and goodies, not selection or an offer.
+            Season 02 prices for candidates and audiences will be published before any payment is taken. A ticket or fee buys a place, never selection or an offer.
           </p>
         </aside>
         <ol className="divide-y divide-[var(--line)] border-y border-[var(--line)]">

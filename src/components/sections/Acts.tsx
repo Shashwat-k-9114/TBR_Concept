@@ -49,8 +49,8 @@ const WAY_CARD = "way hover-lift flex h-full flex-col overflow-hidden rounded-[1
 
 export function ActWays() {
   const facts: Record<(typeof WAYS)[number]["kind"], string> = {
-    candidate: "Free to apply, free ticket. Food and goodies included.",
-    audience: "Free ticket. Food and goodies included.",
+    candidate: "Season 01 was free. Season 02 pricing to be announced.",
+    audience: "Season 01 was free. Season 02 pricing to be announced.",
     recruiter: "Participation by enquiry.",
   };
   return (
@@ -71,7 +71,7 @@ export function ActWays() {
                   <div className="flex flex-1 flex-col p-7 sm:p-8">
                     <p className="eyebrow">{w.who}</p>
                     <h3 className="display mt-3 text-[2.1rem] leading-[1.02] sm:text-[2.4rem]">{w.a} <em>{w.b}</em></h3>
-                    {w.kind !== "recruiter" && <PriceSlash was={pricing[w.kind].listPrice} />}
+                    {w.kind !== "recruiter" && pricing[w.kind].amount === 0 && <PriceSlash was={pricing[w.kind].listPrice} />}
                     <p className="mt-4 text-sm text-[var(--fg-faint)]">{facts[w.kind]}</p>
                     <div className="mt-auto pt-7">
                       <LiquidButton href={w.href} variant="primary" size="lg" className="w-full">{w.cta}</LiquidButton>

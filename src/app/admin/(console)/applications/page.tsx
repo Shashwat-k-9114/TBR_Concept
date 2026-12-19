@@ -16,7 +16,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
      order by created_at desc limit 1000`, [status || null, season || null, query ? like(query) : null]);
   return (
     <>
-      <Head help="candidates" title="Candidates" lede="Applications to pitch on the show. Students never pay; nobody is published without their consent."
+      <Head help="candidates" title="Candidates" lede="Applications to pitch on the show. Season 02 is paid (price to be announced); nobody is published without their consent."
         actions={<a className="adm-btn" href="/api/console/export?table=applications">Export CSV</a>} />
       <form className="con-filters" method="get">
         <input type="search" name="q" defaultValue={query} placeholder="Name, college, email, ref…" aria-label="Search" />

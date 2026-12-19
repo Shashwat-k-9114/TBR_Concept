@@ -119,7 +119,7 @@ export function CandidateForm({ defaultIndustry }: { defaultIndustry?: string })
         </p>
         <p>
           <strong className="text-[var(--fg)]">What happens next:</strong> organisers screen applications against the published criteria for your industry. Being received is not
-          being selected. Applying costs nothing, and the Candidate ticket is free too, food and goodies included.
+          being selected. Season 02 is a paid format: we will tell you the price and what it includes before asking for any payment, and paying never buys selection or an offer.
         </p>
         <div className="mt-2 flex flex-wrap gap-3">
           <LiquidButton href="/how-it-works" variant="glass">How it works</LiquidButton>
@@ -198,7 +198,7 @@ export function CandidateForm({ defaultIndustry }: { defaultIndustry?: string })
             <Check name="consentPromoClips" checked={v.consentPromoClips} onChange={set("consentPromoClips")}>You may use short clips of me in promotion and social media.</Check>
           </fieldset>
           <p className="text-sm text-[var(--fg-dim)]">
-            Cost: applying is free, and so is the Candidate ticket, food and goodies included.
+            Cost: Season 02 is a paid format. The price is still being finalised and will be published before any payment is taken. Nothing is charged when you submit this form.
           </p>
         </div>
       )}

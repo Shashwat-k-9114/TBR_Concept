@@ -43,7 +43,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "candidates", group: "Candidates", who: "team", title: "Review candidates and tell them the decision",
-    intro: "Students apply on the website. They never pay, and nobody is published without their consent.",
+    intro: "Students apply on the website. Season 02 is paid, with the price published before any payment is taken, and nobody is published without their consent.",
     steps: [
       { text: "Make sure applications are open: Website → Site settings → Candidate applications.", href: "/admin/content/settings", link: "Site settings" },
       { text: "Open Candidates. New applications show as “New application”.", href: "/admin/applications", link: "Candidates" },

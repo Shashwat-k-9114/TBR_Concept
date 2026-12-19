@@ -100,7 +100,7 @@ export function AudienceForm() {
         <p className="eyebrow">Price</p>
         <p className="display mt-3 text-4xl">{formatINR(pricing.audience.amount)} <span className="text-base text-[var(--fg-dim)]">per ticket</span></p>
         <ul className="mt-5 grid gap-1 text-sm text-[var(--fg-dim)]">{inclusions.both.map((i) => <li key={i}>✓ {i}</li>)}</ul>
-        <p className="mt-5 text-xs text-[var(--fg-faint)]">Nothing is charged now. Entry, food and goodies only: not a guarantee of selection, an internship or any hiring outcome.</p>
+        <p className="mt-5 text-xs text-[var(--fg-faint)]">Season 02 tickets are paid. The price will be published before any payment is taken; nothing is charged now. A ticket is entry only: not a guarantee of selection, an internship or any hiring outcome.</p>
       </aside>
     </form>
     </FormStage>

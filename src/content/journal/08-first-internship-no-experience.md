@@ -36,11 +36,11 @@ You know more people than you think: seniors, teachers, relatives, the person wh
 
 ## Week 6: get in a room
 
-Apply to at least one thing where you meet the people who hire in person: a career fair, a hackathon, a meetup or a live format like ours. At The Believing Room, shortlisted students pitch to a panel of recruiters, take their questions, and every candidate who pitches gets feedback. It costs nothing to apply.
+Apply to at least one thing where you meet the people who hire in person: a career fair, a hackathon, a meetup or a live format like ours. At The Believing Room, shortlisted students pitch to a panel of recruiters, take their questions, and every candidate who pitches gets feedback. Season 02 is a paid format, with the price published before any payment is taken.
 
 ## Two rules for the whole six weeks
 
-1. **Never pay for an internship.** Fees, deposits and paid offer letters are red flags. Here is [how to spot a fake internship](/blog/fake-internship-red-flags).
+1. **Never pay for the internship itself.** Fees for a role, deposits and paid offer letters are red flags. If an event or programme charges, check that the price and refund terms are published and that nothing promises you an offer. Here is [how to spot a fake internship](/blog/fake-internship-red-flags).
 2. **Track everything.** A simple sheet of where you applied, when and what happened tells you what is working after a few weeks.
 
 None of this guarantees an offer. It does change what a recruiter sees when they look at you: not a blank, but someone who makes things and finishes them.

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 export const JOURNEY = [
-  { n: "01", t: "Apply", d: "Tell us about your skills, your work and what you want to show.", more: "Applying is free. You choose an industry, share your portfolio or projects and write a short pitch summary." },
+  { n: "01", t: "Apply", d: "Tell us about your skills, your work and what you want to show.", more: "You choose an industry, share your portfolio or projects and write a short pitch summary." },
   { n: "02", t: "Shortlist", d: "The organising team reviews applications.", more: "Applications are reviewed for fit with a panel. Being shortlisted is not a guarantee of anything beyond a place in the room." },
   { n: "03", t: "Pitch", d: "A short introduction, in person.", more: "A brief pitch, then questions from the panel. The structure of the slot is confirmed closer to the event." },
   { n: "04", t: "Evaluation", d: "Professionals assess skills, communication and potential.", more: "Each panel evaluates in the open, so candidates and the audience can see what is being weighed." },

@@ -36,4 +36,4 @@ The 2026 edition is the 13th. According to [GKToday's summary](https://www.gktod
 
 **Recruiters:** a degree title is a weak proxy. Assessing real work, in person where you can, is more reliable than the average suggests. We wrote a short [guide to hiring interns](/blog/hiring-interns-without-the-pile).
 
-The Believing Room was built around that last point: shortlisted students pitch their work live, and a panel of companies questions them before deciding who they want to talk to further. It is free for students and no outcome is promised.
+The Believing Room was built around that last point: shortlisted students pitch their work live, and a panel of companies questions them before deciding who they want to talk to further. Season 01 was free; Season 02 is a paid format, and no outcome is promised.

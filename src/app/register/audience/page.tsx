@@ -8,7 +8,7 @@ import { ShowFlow, type FlowStep } from "@/components/sections/ShowFlow";
 
 export const metadata: Metadata = {
   title: "Audience tickets",
-  description: "Audience tickets are free, food and goodies included. Watch live student pitches and industry panels.",
+  description: "Watch live student pitches and industry panels. Season 02 audience tickets are paid; pricing will be announced.",
   alternates: { canonical: "/register/audience" },
 };
 
@@ -25,7 +25,7 @@ export default async function AudienceRegistration() {
     <PageShell
       eyebrow="Audience"
       title={<>Be in <em>the room.</em></>}
-      lede="Free tickets, food and goodies included. Entry, food and goodies only: a ticket is not a route to selection or an internship."
+      lede="Season 02 tickets are paid, and the price will be published before any payment is taken. A ticket is entry only: it is not a route to selection or an internship."
       art="audience"
     >
       {reg.audienceOpen ? (

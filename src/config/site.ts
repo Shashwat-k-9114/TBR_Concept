@@ -42,13 +42,18 @@ export const socialLinks = [
 ] as const;
 
 /**
- * Whole rupees. `amount` is what is charged (Season 01 is free); `listPrice` is the
- * former price, shown struck through by the scroll "slash". Never hardcode a price anywhere else.
+ * Season 01 was free. From Season 02, candidates (to apply and to pitch), audiences and companies pay.
+ * Prices are not final: while `amount` is null every price on the site reads "To be announced".
+ * Set whole rupees here when they are decided. Never hardcode a price anywhere else.
  */
+export const PRICE_NOTE =
+  "Season 01 was free. Season 02 is a paid format for candidates and audiences. Prices are being finalised and will be published on this site before any payment is taken. Nothing is charged on this site today.";
+export const PRICE_SHORT = "Season 02 pricing to be announced";
+
 export const pricing = {
   currency: "INR",
-  candidate: { label: "Candidate ticket", amount: 0, listPrice: 1000 },
-  audience: { label: "Audience ticket", amount: 0, listPrice: 300 },
+  candidate: { label: "Candidate ticket", amount: null as number | null, listPrice: 1000 },
+  audience: { label: "Audience ticket", amount: null as number | null, listPrice: 300 },
   foodIncluded: true,
   /** Percentages applied on top of the base amount. */
   gstPercent: 0,
@@ -59,12 +64,10 @@ export const pricing = {
    */
   audienceTickets: { quickPickMax: 5, maxPerOrder: 1000 },
   /**
-   * OPEN OWNER DECISION. The reference page says registration is complete only
-   * after payment, while its process lists Shortlist before Pitch. Default:
-   * collect the candidate ticket only after shortlisting, so nobody pays for a
-   * place that is not confirmed. Set to "at_application" to collect at sign-up.
+   * Owner decision (Dec 2026): from Season 02 candidates pay to apply and to pitch.
+   * No payment is collected on the site yet; this records where the fee will be taken.
    */
-  candidatePaymentStage: "after_shortlist" as "after_shortlist" | "at_application",
+  candidatePaymentStage: "at_application" as "after_shortlist" | "at_application",
 };
 
 /**
@@ -90,13 +93,15 @@ export const submissionsOpen: Record<PassKind, boolean> = { candidate: true, aud
 
 export const SUBMISSIONS_CLOSED_MESSAGE = "Registrations are closed for now. Please check back soon or email us.";
 
-export function formatINR(amount: number): string {
+export function formatINR(amount: number | null): string {
+  if (amount === null) return "To be announced";
   if (amount === 0) return "Free";
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 }
 
 export function priceBreakdown(kind: PassKind, quantity = 1) {
-  const unit = pricing[kind].amount;
+  // While a price is still to be announced nothing can be charged, so the breakdown is zero.
+  const unit = pricing[kind].amount ?? 0;
   const subtotal = unit * quantity;
   const fee = Math.round((subtotal * pricing.platformFeePercent) / 100);
   const gst = Math.round(((subtotal + fee) * pricing.gstPercent) / 100);

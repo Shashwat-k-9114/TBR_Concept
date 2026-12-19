@@ -1,44 +1,57 @@
 ---
 slug: fake-internship-red-flags
-title: Paying for an internship? Stop. How to spot a fake internship in India
-excerpt: A real internship never asks you for money. Here are the patterns fake offers follow, the checks that take five minutes, and what to do in the first hour if you have already paid.
+title: Asked to pay for an internship? Read this first
+excerpt: Paying for a job or an offer letter is a scam. Paying for an event, a course or a competition can be fine, but only if a few things are true. How to tell the difference, and what to do if you already paid.
 tags: Students, Internships, Safety
-seo_title: How to spot a fake internship in India (and what to do if you paid)
-seo_description: Real internships never charge students. Learn the red flags of fake internship offers in India, how to verify a company, and how to report fraud on 1930 and cybercrime.gov.in.
-faq: [{"q":"Is it normal to pay a registration fee for an internship?","a":"No. A genuine employer does not charge you to apply, to be selected, for training before joining, or for an offer letter. Treat any fee as a reason to stop and verify."},{"q":"I already paid a fake internship. What should I do?","a":"Call the national cybercrime helpline on 1930 as soon as you can and ask for the transaction to be held, then file a complaint on cybercrime.gov.in and tell your bank. Keep screenshots, UPI IDs and chat history."},{"q":"Does The Believing Room charge students?","a":"No. Applying is free and so is the candidate ticket. We will never ask a student to pay to apply, pitch or be selected."}]
+seo_title: How to spot a fake internship in India, and when a fee is legitimate
+seo_description: Fake internship offers in India often ask students for fees. Learn which payments are always a scam, how to check a paid event or programme, and how to report fraud on 1930 and cybercrime.gov.in.
+faq: [{"q":"Is it normal to pay a fee for an internship?","a":"Not for the internship itself. Genuine employers do not charge you for a role, for training before joining, for a deposit or for an offer letter. Paid events, courses and competitions are a different thing and can be legitimate, as long as the organiser is named, the price and refund terms are published, you get a receipt and nobody promises you an offer."},{"q":"I already paid a fake internship. What should I do?","a":"Call the national cybercrime helpline on 1930 as soon as you can and ask for the transaction to be held, then file a complaint on cybercrime.gov.in and tell your bank. Keep screenshots, UPI IDs and chat history."},{"q":"Does The Believing Room charge students?","a":"Season 01 was free. Season 02 is a paid format for candidates and audiences. Prices are being finalised and will be published on thebelievingroom.com before any payment is taken. Paying never buys selection by the panel or an offer."}]
 ---
-Here is the one rule worth tattooing somewhere visible: **in a real internship, money moves from the company to you, never the other way.** If someone wants a registration fee, a "training kit", a security deposit or a charge for your offer letter, you are not looking at an internship. You are looking at a sales pitch for one.
+Let us start with something you should know about us. The Believing Room is a live recruitment show, and from Season 02 it is a paid format: candidates pay to apply and to pitch, and audiences pay for tickets. So when we write about internship fees, we are not pretending money never changes hands. We are trying to help you tell a fair fee from a trap, which matters more now that a lot of things students are offered cost something.
 
-That sounds obvious when you read it calmly. It is much less obvious at 1 a.m., three weeks before your college internship deadline, when a WhatsApp forward promises a remote role with a stipend and "only 12 seats left".
+Here is the line that does not move: **nobody should ever charge you for the job or the offer itself.** Not for being hired, not for an offer letter, not for "training before you can join", not for a security deposit or a laptop. If money is the price of the internship, it is not an internship.
 
 ## Why students are such easy targets right now
 
 Internships are not optional any more for most of you. AICTE has asked technical institutions to make students complete internships before graduating, and the UGC's 2023 guidelines make an internship part of undergraduate programmes too (we explain both in our [guide for placement cells](/blog/aicte-ugc-internship-rules-for-colleges)). When something is compulsory and the deadline is fixed, people who sell shortcuts show up.
 
-The scams have been documented widely. [Vikaspedia's student safety page](https://en.vikaspedia.in/viewcontent/education/digital-litercy/information-security/being-safe-online-1/fake-internship-scams-a-growing-threat-for-students?lgn=en) describes a Telegram "work from home internship" offering a ₹10,000 stipend that first asks for a ₹500 registration fee. [CyberPeace](https://cyberpeace.org/resources/blogs/internship-scams-exposing-financial-frauds-targeting-students) writes about students who paid for a certification course to "unlock" an internship and then never heard back. Neither story is unusual.
+The scams are well documented. [Vikaspedia's student safety page](https://en.vikaspedia.in/viewcontent/education/digital-litercy/information-security/being-safe-online-1/fake-internship-scams-a-growing-threat-for-students?lgn=en) describes a Telegram "work from home internship" offering a ₹10,000 stipend that first asks for a ₹500 registration fee. [CyberPeace](https://cyberpeace.org/resources/blogs/internship-scams-exposing-financial-frauds-targeting-students) writes about students who paid for a certification course to "unlock" an internship and then never heard back.
 
-## The patterns, in plain words
+## Always a scam
 
-Most fake offers share a handful of habits:
+- **A fee to get the role.** Registration, onboarding, joining, processing: the name changes, the trick does not.
+- **Payment for an offer letter or a "guaranteed" stipend.** Nobody can sell you a hiring decision.
+- **A deposit, kit or laptop you must buy before starting.**
+- **Selection with no real conversation.** You filled a form and were "selected" within minutes.
+- **A borrowed brand.** A well-known company's logo on a lookalike site, or an official body's name in the email signature. The government's [Sanchar Saathi advisory on fake job calls](https://sancharsaathi.gov.in/SancharSaathiDocuments/KeepYourselfAwareDocuments/FakeJobCalls.pdf) lists requests for money or bank details and emails from free or unofficial domains as warning signs.
 
-- **The fee comes before the work.** It might be called registration, onboarding, training, certification, a laptop deposit or a "refundable" amount. The name changes; the direction of the money does not.
-- **The contact is informal.** A Google Form shared in a college group, a Telegram channel, a personal UPI ID or QR code. The government's [Sanchar Saathi advisory on fake job calls](https://sancharsaathi.gov.in/SancharSaathiDocuments/KeepYourselfAwareDocuments/FakeJobCalls.pdf) lists requests for money or bank details and emails from free or unofficial domains as warning signs.
-- **There is no interview worth the name.** You were "selected" after filling a form. Real companies want to talk to you, even briefly, because an intern costs them time.
-- **The urgency is manufactured.** Seats closing tonight, a timer on the page, a "last batch" message. Hiring managers are rarely in that much of a hurry.
-- **The brand is borrowed.** A well-known company's logo on a lookalike website, or an official body's name in the email signature.
+## When a fee can be fair
+
+Plenty of honest things cost money: a conference ticket, a course, a hackathon entry, an event like ours. A fee like that can be fine. Before you pay, check that:
+
+1. **The organiser is real and named.** A registered business or institution with a website you typed in yourself, not a link someone forwarded.
+2. **The price is published before you pay,** on the organiser's own site, along with exactly what it includes.
+3. **Refund and cancellation terms are written down** before you pay, not explained later on a call.
+4. **You get a receipt** that names the organiser.
+5. **Nothing promises you a job.** A fair event says plainly that paying does not buy selection or an offer. If someone hints that it does, walk away.
+6. **Nobody rushes you.** "Seats closing tonight" is a pressure tactic, not a reason.
+
+If any of these are missing, wait and ask. A genuine organiser will answer in writing.
 
 ## Five-minute checks before you send anything
 
-1. Search the company name with words like "fees", "scam" or "review" and see what comes back.
-2. Open the company's own website by typing it yourself, not through the link you were sent, and look for the same role on its careers page.
-3. Check the email domain. An offer from a free mail account or a domain that is one letter off the real one is a stop sign.
-4. Ask your placement cell or a senior. Somebody in your college has probably seen the same message already.
-5. Ask the sender a direct question: "Is there any payment at any stage?" A real recruiter answers that in one line.
+1. Search the organiser's name with words like "fees", "scam" or "review".
+2. Type the organiser's website yourself and find the same offer and price there.
+3. Look at the email domain. A free mail account, or a domain one letter off the real one, is a stop sign.
+4. Ask your placement cell or a senior. Somebody has probably seen the same message.
+5. Ask directly: "What exactly does this payment include, and does it guarantee anything?"
 
-## If you have already paid
+## If you have already paid a scammer
 
-Speed matters more than embarrassment. Guidance from [CareerIndia](https://www.careerindia.com/features/internship-scams-2026-how-to-spot-fake-job-offers-and-avoid-paying-fees-011-66049.html) and official advisories says the same thing: call **1930**, the national cybercrime helpline, and ask for the transaction to be put on hold. Then file the details on [cybercrime.gov.in](https://cybercrime.gov.in), tell your bank, and keep every screenshot, UPI ID and message. Tell your college too, so the next batch does not fall for the same forward.
+Speed matters more than embarrassment. Official advisories and guides such as [CareerIndia's](https://www.careerindia.com/features/internship-scams-2026-how-to-spot-fake-job-offers-and-avoid-paying-fees-011-66049.html) say the same thing: call **1930**, the national cybercrime helpline, and ask for the transaction to be put on hold. Then file the details on [cybercrime.gov.in](https://cybercrime.gov.in), tell your bank, and keep every screenshot, UPI ID and message. Tell your college too, so the next batch does not fall for the same forward.
 
 ## Where we stand
 
-We run a live recruitment show, so we get asked about this a lot. For the record: **applying to The Believing Room is free, and so is the candidate ticket.** We do not sell courses, certificates or seats. A panel of companies decides who they want to talk to, and nobody can buy that decision. If anyone asks you for money in our name, it is not us. Write to us from the [contact page](/contact) and we will look into it.
+Season 01 of The Believing Room was free. Season 02 is paid, and the prices are still being finalised. What we can tell you now: the price, what it includes and the refund terms will be published on [thebelievingroom.com](/faq) before we take any payment, and paying never buys selection by the panel or an offer from any company. Those decisions belong to the panel and the companies alone.
+
+If anyone asks you to pay in our name and the amount or the details do not match what is on our website, do not pay. Write to us from the [contact page](/contact) and we will check it.

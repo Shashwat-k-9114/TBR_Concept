@@ -7,7 +7,7 @@ export type StageKind = "candidate" | "audience" | "company" | "college" | "spon
 
 /** Which form fields each pass shows. Names match the form inputs; the first one with a value wins. */
 const SPEC: Record<StageKind, { label: string; title: string[]; sub: string[]; chip: string[]; blank: string; foot: string; done: string }> = {
-  candidate: { label: "Candidate pass", title: ["fullName"], sub: ["college", "course"], chip: ["industry"], blank: "Your name here", foot: "Admit one · Free", done: "Application received" },
+  candidate: { label: "Candidate pass", title: ["fullName"], sub: ["college", "course"], chip: ["industry"], blank: "Your name here", foot: "Admit one · Season 02", done: "Application received" },
   audience: { label: "Audience ticket", title: ["name"], sub: ["email"], chip: ["qty", "customQty"], blank: "Your name here", foot: "Entry · Food · Goodies", done: "Interest registered" },
   company: { label: "Recruiter pass", title: ["organization"], sub: ["contactName", "role"], chip: ["industry"], blank: "Your organisation", foot: "Panel · Season 01", done: "Enquiry received" },
   college: { label: "College pass", title: ["institution"], sub: ["contactName", "city"], chip: ["studentCount"], blank: "Your institution", foot: "Campus partner", done: "Enquiry received" },

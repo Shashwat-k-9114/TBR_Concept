@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { audienceSchema, phone, studentSchema } from "@/lib/validation";
-import { priceBreakdown, pricing } from "@/config/site";
+import { priceBreakdown, formatINR, pricing } from "@/config/site";
 
 const validStudent = {
   fullName: "Asha Rao",
@@ -69,13 +69,17 @@ describe("audienceSchema and pricing", () => {
   it("totals follow the quantity, never a client-sent price", () => {
     const parsed = audienceSchema.parse({ ...base, quantity: 6, total: 1, price: 1 });
     expect(parsed).not.toHaveProperty("total");
-    expect(priceBreakdown("audience", parsed.quantity).total).toBe(pricing.audience.amount * 6);
+    expect(priceBreakdown("audience", parsed.quantity).total).toBe((pricing.audience.amount ?? 0) * 6);
   });
   it("requires the filming acknowledgement", () => {
     expect(audienceSchema.safeParse({ ...base, consentFilming: false }).success).toBe(false);
   });
   it("computes totals from config only", () => {
-    expect(priceBreakdown("audience", 2).total).toBe(pricing.audience.amount * 2);
-    expect(priceBreakdown("candidate").total).toBe(pricing.candidate.amount);
+    expect(priceBreakdown("audience", 2).total).toBe((pricing.audience.amount ?? 0) * 2);
+    expect(priceBreakdown("candidate").total).toBe(pricing.candidate.amount ?? 0);
+  });
+  it("shows an unannounced price as to be announced, never as free", () => {
+    expect(formatINR(null)).toBe("To be announced");
+    expect(formatINR(0)).toBe("Free");
   });
 });

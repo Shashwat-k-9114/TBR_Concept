@@ -5,7 +5,7 @@ excerpt: Portals, competitions, the PM Internship Scheme, your placement cell, r
 tags: Students, Internships, Guides
 seo_title: How to find an internship in India: every route compared (2026)
 seo_description: Internshala, Unstop, Naukri Campus, LinkedIn, the PM Internship Scheme, college placement cells, referrals and live recruitment events compared. What each is good for and how students should use them together.
-faq: [{"q":"What is the best website to find an internship in India?","a":"There is no single best one. Listing portals like Internshala and LinkedIn give you volume, competition platforms like Unstop let your work speak, and the PM Internship Scheme offers structured paid placements for eligible candidates. Most students do best combining two or three routes with referrals."},{"q":"Can final-year students apply to the PM Internship Scheme?","a":"Yes. In April 2026 the Ministry of Corporate Affairs extended eligibility to final-year undergraduate and postgraduate students aged 18 to 25, who need a no objection certificate from their institution. Check the official portal, pminternship.mca.gov.in, for current rules."},{"q":"Is The Believing Room a job portal?","a":"No. It is a live recruitment show where shortlisted students pitch to a panel of hiring companies in person. It sits alongside portals rather than replacing them, and applying is free."}]
+faq: [{"q":"What is the best website to find an internship in India?","a":"There is no single best one. Listing portals like Internshala and LinkedIn give you volume, competition platforms like Unstop let your work speak, and the PM Internship Scheme offers structured paid placements for eligible candidates. Most students do best combining two or three routes with referrals."},{"q":"Can final-year students apply to the PM Internship Scheme?","a":"Yes. In April 2026 the Ministry of Corporate Affairs extended eligibility to final-year undergraduate and postgraduate students aged 18 to 25, who need a no objection certificate from their institution. Check the official portal, pminternship.mca.gov.in, for current rules."},{"q":"Is The Believing Room a job portal?","a":"No. It is a live recruitment show where shortlisted students pitch to a panel of hiring companies in person. It sits alongside portals rather than replacing them. Season 01 was free; Season 02 is a paid format, with prices published before any payment is taken."}]
 ---
 Most advice about finding an internship quietly assumes there is one right website. There is not. Each route has a different idea of what a student is, and once you see that, it is much easier to decide where your time goes.
 
@@ -20,7 +20,7 @@ Below is how we would explain the options to a friend. We are one of the routes 
 | PM Internship Scheme | Structured, paid internships with large companies for eligible 18 to 25 year olds. | Eligibility rules and limited fields; you choose from what partner companies offer. |
 | College placement cell | Companies that already trust your institution; support with paperwork and credits. | Depends heavily on your college's network and how early you engage. |
 | Referrals and cold outreach | The highest reply rate of anything here. | Needs a network, or the nerve to build one. |
-| Live recruitment events and shows | Being seen and questioned by people who hire, in person. | Fewer events, limited slots, and selection is never guaranteed. |
+| Live recruitment events and shows | Being seen and questioned by people who hire, in person. | Fewer events, limited slots, often a fee, and selection is never guaranteed. |
 
 ## Listing portals
 
@@ -50,7 +50,7 @@ A senior who says "she's good, talk to her" does more than fifty applications. I
 
 ## Live events
 
-Career fairs, meetups, demo days and shows like ours put you in the same room as the people deciding. At The Believing Room, shortlisted students pitch for a few minutes and then a panel of recruiters questions them. In Season 01, on 1 November 2026 at BIT Noida, 20 candidates pitched to 16 recruiters and 10 were selected. It is free for students. It is also not a guarantee: the panel decides, and not everyone who applies gets a slot.
+Career fairs, meetups, demo days and shows like ours put you in the same room as the people deciding. At The Believing Room, shortlisted students pitch for a few minutes and then a panel of recruiters questions them. In Season 01, on 1 November 2026 at BIT Noida, 20 candidates pitched to 16 recruiters and 10 were selected. Season 01 was free for students. Season 02 is a paid format, and we publish the price before taking any payment. Paying is not a guarantee either: the panel decides, and not everyone who applies gets a slot.
 
 ## How to combine them
 
