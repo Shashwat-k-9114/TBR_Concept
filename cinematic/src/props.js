@@ -3,8 +3,8 @@
 import * as THREE from "three";
 
 const GOLD = "#d9a64a", GOLD_HI = "#f6dc9a", PLUM = "#1d0a2a", INK = "#22152b", PAPER = "#f6f0e4";
-const SERIF = '"Bodoni Moda", "Bodoni 72", Didot, Georgia, serif';
-const SANS = 'Manrope, "Helvetica Neue", Arial, sans-serif';
+const SERIF = '"Cinzel", "Trajan Pro", Georgia, serif';
+const SANS = '"EB Garamond", Garamond, Georgia, serif';
 
 /* ---------------------------------------------------------------- the emblem */
 export async function createEmblem({ base, loader, height = 3 }) {

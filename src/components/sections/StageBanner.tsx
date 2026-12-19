@@ -21,7 +21,7 @@ export function StageBanner() {
         </Reveal>
         <Reveal delay={0.15}>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-            <p className="display max-w-[30ch] text-2xl italic text-[var(--fg-dim)] sm:text-3xl">The stage is set. <em>Step into the light.</em></p>
+            <p className="display max-w-[30ch] text-2xl text-[var(--fg-dim)] sm:text-3xl">The stage is set. <em>Step into the light.</em></p>
             <div className="flex flex-wrap gap-3">
               <LiquidButton href="/register/candidate" variant="primary">Apply to pitch</LiquidButton>
               <LiquidButton href="/links" variant="glass">All our links</LiquidButton>

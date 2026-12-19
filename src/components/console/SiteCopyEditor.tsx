@@ -39,7 +39,7 @@ export function SiteCopyEditor({ action, rows }: { action: (f: FormData) => Prom
         <span className="adm-spacer" />
         <Submit pendingText="Publishing…" doneText="Published ✓">Publish changes</Submit>
       </div>
-      <p className="adm-muted site-ed-tip">Wrap words in *stars* for the gold italic accent, **double stars** for bold. Press Enter for a line break. Clear a box (or tap “Use original”) to go back to the original wording.</p>
+      <p className="adm-muted site-ed-tip">Wrap words in *stars* for the gold accent, **double stars** for bold. Press Enter for a line break. Clear a box (or tap “Use original”) to go back to the original wording.</p>
       {groups.length === 0 && <p className="adm-muted">Nothing matches.</p>}
       {groups.map(([g, list]) => (
         <section key={g} className="con-card site-ed-group">

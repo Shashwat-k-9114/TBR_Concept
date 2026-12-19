@@ -1,0 +1,44 @@
+/* Live pass over each lead form: a ticket under a stage light that brightens as the form fills. */
+.fs { position: relative; }
+.fs-stage { position: relative; display: grid; place-items: center; padding: 44px 0 34px; margin-bottom: 18px; perspective: 1100px; }
+.fs-beam { position: absolute; left: 50%; top: -30px; width: min(560px, 100%); height: calc(100% + 30px); transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(48% 75% at 50% 0%, rgb(255 226 168 / calc(0.06 + var(--p, 0) * 0.32)), transparent 72%);
+  transition: background 0.6s; }
+.fs-beam::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 70%; height: 24px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); }
+.fs-card { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; position: relative; width: min(520px, 100%); aspect-ratio: 1.78; transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); animation: fs-float 7s ease-in-out infinite; }
+.fs-card[data-done] { transform: rotateY(180deg); animation: none; }
+@keyframes fs-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.fs-face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 0 1px rgb(220 187 126 / 0.55), 0 30px 60px -24px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 240 210 / 0.25); }
+.fs-front { display: grid; grid-template-columns: 1fr 30%; background: linear-gradient(135deg, #2c1c36 0%, #1a1121 55%, #24172c 100%); }
+.fs-back { transform: rotateY(180deg); display: grid; place-content: center; gap: 10px; text-align: center; padding: 24px;
+  background: radial-gradient(80% 90% at 50% 20%, rgb(220 187 126 / 0.3), transparent 70%), linear-gradient(135deg, #2c1c36, #160e1c); }
+.fs-foil { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.8;
+  background: radial-gradient(40% 60% at var(--mx) var(--my), rgb(255 238 200 / 0.55), transparent 60%),
+    linear-gradient(115deg, transparent 30%, rgb(255 220 160 / 0.18) 45%, transparent 60%); }
+.fs-main { position: relative; display: flex; flex-direction: column; padding: clamp(16px, 4.5%, 26px); min-width: 0; }
+.fs-label { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.24em; font-size: 12px; color: #dcbb7e; }
+.fs-title { margin-top: auto; font-family: var(--font-display); font-size: clamp(22px, 5.4vw, 32px); line-height: 1.1; color: #f6ead0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 calc(var(--p, 0) * 24px) rgb(255 220 150 / 0.5); }
+.fs-title[data-blank] { color: rgb(246 234 208 / 0.32); }
+.fs-sub { margin-top: 4px; font-size: 15px; color: rgb(246 241 233 / 0.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-row { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.fs-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid rgb(220 187 126 / 0.5); font-size: 13px; color: #f4e2b8; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-foot { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(220 187 126 / 0.85); white-space: nowrap; }
+.fs-stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 8px; border-left: 2px dashed rgb(220 187 126 / 0.35);
+  background: linear-gradient(180deg, rgb(220 187 126 / 0.1), rgb(220 187 126 / 0.03)); }
+.fs-stub::before, .fs-stub::after { content: ""; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg, #0e0912); }
+.fs-stub::before { top: -10px; } .fs-stub::after { bottom: -10px; }
+.fs-brand { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #dcbb7e; text-align: center; line-height: 1.3; }
+.fs-ring { --pct: 0deg; display: grid; place-items: center; width: clamp(54px, 15vw, 72px); aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(#e6c27f var(--pct), rgb(255 255 255 / 0.1) 0); transition: background 0.5s; position: relative; }
+.fs-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #1d1324; }
+.fs-ring b { position: relative; font-family: var(--font-display); font-size: 15px; color: #f6ead0; font-variant-numeric: tabular-nums; }
+.fs-preview { font-size: 12px; color: rgb(246 241 233 / 0.55); text-align: center; }
+.fs-stamp { font-family: var(--font-display); font-size: clamp(22px, 5vw, 30px); color: #f6ead0; padding: 8px 18px; border: 2px solid #dcbb7e; border-radius: 8px; transform: rotate(-4deg); }
+.fs-ref { font-size: 16px; color: #f4e2b8; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .fs-stage { padding: 30px 0 24px; } .fs-label { font-size: 11px; letter-spacing: 0.18em; } .fs-sub { font-size: 14px; } .fs-foot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fs-card { animation: none; transition: none; } }
+html.light .fs-face, [data-theme="light"] .fs-face { box-shadow: 0 0 0 1px rgb(150 110 50 / 0.5), 0 24px 50px -24px rgb(60 40 20 / 0.55); }

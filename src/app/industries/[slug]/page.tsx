@@ -49,7 +49,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
       eyebrow={`${ind.index} / ${ind.motif}`}
       title={ind.name}
       accent={ind.accent}
-      lede={<><span className="display block text-3xl italic text-white sm:text-4xl">{ind.tagline}</span><span className="mt-4 block">{ind.represents}</span></>}
+      lede={<><span className="display block text-3xl text-white sm:text-4xl">{ind.tagline}</span><span className="mt-4 block">{ind.represents}</span></>}
       actions={<LiquidButton href={`/register/candidate?industry=${ind.slug}`} variant="primary" size="lg">{t("apply-in-this-discipline", "Apply in this discipline")}</LiquidButton>}
     >
       <div style={{ ["--accent" as string]: "#8a6d3b", ["--ia" as string]: ind.accent }}>

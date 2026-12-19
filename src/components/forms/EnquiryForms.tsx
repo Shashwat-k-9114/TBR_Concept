@@ -4,6 +4,7 @@ import { useState } from "react";
 import { industryOptions } from "@/content/industries";
 import { LiquidButton } from "../liquid/LiquidButton";
 import { Check, FormAlert, Honeypot, postJson, readForm, SelectField, SuccessPanel, TextArea, TextField, type Errors } from "./ui";
+import { FormStage } from "./FormStage";
 
 function useEnquiry(url: string) {
   const [errors, setErrors] = useState<Errors>({});
@@ -42,11 +43,14 @@ export function CompanyForm() {
   const f = useEnquiry("/api/submit/company");
   if (f.done)
     return (
+      <FormStage kind="company" done reference={f.done.ref}>
       <SuccessPanel title="Enquiry received.">
         <p>Reference <strong className="mono text-[var(--fg)]">{f.done.ref}</strong>. A member of the team will review it and write to the work email you gave. This is not a commitment on either side.</p>
       </SuccessPanel>
+      </FormStage>
     );
   return (
+    <FormStage kind="company">
     <form onSubmit={f.submit} noValidate aria-label="Company partnership enquiry" className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="organization" label="Organisation" required autoComplete="organization" error={f.errors.organization} />
@@ -67,6 +71,7 @@ export function CompanyForm() {
       {f.fail && <FormAlert>{f.fail}</FormAlert>}
       <div><LiquidButton type="submit" variant="primary" size="lg" disabled={f.busy}>{f.busy ? "Sending…" : "Send enquiry"}</LiquidButton></div>
     </form>
+    </FormStage>
   );
 }
 
@@ -74,11 +79,14 @@ export function CollegeForm() {
   const f = useEnquiry("/api/submit/college");
   if (f.done)
     return (
+      <FormStage kind="college" done reference={f.done.ref}>
       <SuccessPanel title="Enquiry received.">
         <p>Reference <strong className="mono text-[var(--fg)]">{f.done.ref}</strong>. We’ll write to the email you gave to discuss how your students can take part.</p>
       </SuccessPanel>
+      </FormStage>
     );
   return (
+    <FormStage kind="college">
     <form onSubmit={f.submit} noValidate aria-label="College partnership enquiry" className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="institution" label="Institution" required error={f.errors.institution} />
@@ -95,13 +103,15 @@ export function CollegeForm() {
       {f.fail && <FormAlert>{f.fail}</FormAlert>}
       <div><LiquidButton type="submit" variant="primary" size="lg" disabled={f.busy}>{f.busy ? "Sending…" : "Send enquiry"}</LiquidButton></div>
     </form>
+    </FormStage>
   );
 }
 
 export function ContactForm() {
   const f = useEnquiry("/api/submit/contact");
-  if (f.done) return <SuccessPanel title="Message sent."><p>Thanks. We read every message and will reply to the email you gave.</p></SuccessPanel>;
+  if (f.done) return <FormStage kind="contact" done reference={f.done.ref}><SuccessPanel title="Message sent."><p>Thanks. We read every message and will reply to the email you gave.</p></SuccessPanel></FormStage>;
   return (
+    <FormStage kind="contact">
     <form onSubmit={f.submit} noValidate aria-label="Contact form" className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="name" label="Name" required autoComplete="name" error={f.errors.name} />
@@ -120,6 +130,7 @@ export function ContactForm() {
       {f.fail && <FormAlert>{f.fail}</FormAlert>}
       <div><LiquidButton type="submit" variant="primary" size="lg" disabled={f.busy}>{f.busy ? "Sending…" : "Send message"}</LiquidButton></div>
     </form>
+    </FormStage>
   );
 }
 

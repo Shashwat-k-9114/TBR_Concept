@@ -33,7 +33,7 @@ export async function Footer() {
       <div className="wrap grid gap-16 border-t border-[var(--line)] py-20 lg:grid-cols-[1fr_1.7fr]">
         <div>
           <Wordmark />
-          <p className="display mt-8 max-w-xs text-2xl italic text-[var(--fg-dim)]">{t("tagline", brand.tagline)}</p>
+          <p className="display mt-8 max-w-xs text-xl tracking-wide text-[var(--fg-dim)]">{t("tagline", brand.tagline)}</p>
           <ul className="mt-8 flex flex-wrap gap-3" aria-label="Social channels">
             {socialLinks.map((s) => (
               <li key={s.key}>

@@ -22,7 +22,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", fontSize: 26, letterSpacing: 6, textTransform: "uppercase", color: "#cbae76", fontFamily: "sans-serif" }}>Season 01</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 92, lineHeight: 1.04 }}>The Believing Room</div>
-            <div style={{ fontSize: 40, marginTop: 22, fontStyle: "italic", color: "#cbae76" }}>Where Opportunity Meets Belief.</div>
+            <div style={{ fontSize: 40, marginTop: 22, letterSpacing: 2, color: "#cbae76" }}>Where Opportunity Meets Belief.</div>
           </div>
           <div style={{ display: "flex", fontSize: 24, color: "rgba(244,238,228,0.78)", fontFamily: "sans-serif" }}>A live internship-pitching show, filmed for YouTube.</div>
         </div>

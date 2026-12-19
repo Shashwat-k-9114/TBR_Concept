@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BUDGET_RANGES, SPONSOR_INTERESTS } from "@/config/ecosystem";
 import { LiquidButton } from "../liquid/LiquidButton";
 import { Check, FormAlert, Honeypot, postJson, readForm, SelectField, SuccessPanel, TextArea, TextField, type Errors } from "./ui";
+import { FormStage } from "./FormStage";
 
 const TYPES = [
   { value: "business", label: "A business or brand" },
@@ -40,13 +41,16 @@ export function SponsorForm({ defaultInterest }: { defaultInterest?: string }) {
 
   if (done)
     return (
+      <FormStage kind="sponsor" done reference={done.ref}>
       <SuccessPanel title="Enquiry received.">
         <p>Reference <strong className="mono text-[var(--fg)]">{done.ref}</strong>. It has been saved and a member of the team will review it and reply to the email you gave.</p>
         <p>Please keep this reference. This is not an agreement; formats are proposals until agreed in writing.</p>
       </SuccessPanel>
+      </FormStage>
     );
 
   return (
+    <FormStage kind="sponsor">
     <form onSubmit={submit} noValidate aria-label="Partnership enquiry" className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="organization" label="Organisation" required autoComplete="organization" error={errors.organization} />
@@ -70,5 +74,6 @@ export function SponsorForm({ defaultInterest }: { defaultInterest?: string }) {
       {fail && <FormAlert>{fail}</FormAlert>}
       <div><LiquidButton type="submit" variant="primary" size="lg" disabled={busy} aria-busy={busy}>{busy ? "Sending…" : "Send partnership enquiry"}</LiquidButton></div>
     </form>
+    </FormStage>
   );
 }

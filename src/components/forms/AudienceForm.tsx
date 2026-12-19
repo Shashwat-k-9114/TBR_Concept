@@ -6,6 +6,7 @@ import { formatINR, inclusions, pricing } from "@/config/site";
 import { LiquidButton } from "../liquid/LiquidButton";
 import { LiquidSegmentedControl } from "../liquid/controls";
 import { Check, FormAlert, Honeypot, postJson, SuccessPanel, TextField, type Errors } from "./ui";
+import { FormStage } from "./FormStage";
 
 const CUSTOM = "custom";
 
@@ -28,11 +29,13 @@ export function AudienceForm() {
 
   if (done)
     return (
+      <FormStage kind="audience" done reference={done.ref}>
       <SuccessPanel title="You’re on the list.">
         <p>Reference <strong className="mono text-[var(--fg)]">{done.ref}</strong>. We have noted {q} audience {q === 1 ? "ticket" : "tickets"} for you.</p>
         <p>Nothing has been charged. We’ll email you with the date, venue and how to confirm your place once they are final.</p>
         <div className="mt-2"><LiquidButton href="/" variant="quiet">Back home</LiquidButton></div>
       </SuccessPanel>
+      </FormStage>
     );
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -54,6 +57,7 @@ export function AudienceForm() {
   }
 
   return (
+    <FormStage kind="audience">
     <form onSubmit={submit} noValidate aria-label="Audience tickets" className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div className="grid gap-6">
         <LiquidSegmentedControl
@@ -99,5 +103,6 @@ export function AudienceForm() {
         <p className="mt-5 text-xs text-[var(--fg-faint)]">Nothing is charged now. Entry, food and goodies only: not a guarantee of selection, an internship or any hiring outcome.</p>
       </aside>
     </form>
+    </FormStage>
   );
 }

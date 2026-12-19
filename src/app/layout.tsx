@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { Cinzel, EB_Garamond } from "next/font/google";
 import Script from "next/script";
 import { brand, socialLinks } from "@/config/site";
 import { isIndexable } from "@/lib/indexing";
@@ -10,8 +10,9 @@ import { SiteChrome } from "@/components/layout/SiteChrome";
 import "./globals.css";
 
 // Body and UI: DM Sans. Headlines: Space Grotesk, bold and slightly condensed in spacing, for the stage-show voice (both SIL OFL).
-const body = DM_Sans({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-grotesk", display: "swap" });
-const head = Space_Grotesk({ subsets: ["latin"], variable: "--font-head", display: "swap" });
+// Cinematic type: EB Garamond for reading, Cinzel (Roman capitals, like film title cards) for headings and labels. No italics anywhere.
+const body = EB_Garamond({ subsets: ["latin"], style: ["normal"], variable: "--font-grotesk", display: "swap" });
+const head = Cinzel({ subsets: ["latin"], variable: "--font-head", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),

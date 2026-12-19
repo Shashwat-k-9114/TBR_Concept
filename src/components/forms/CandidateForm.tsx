@@ -6,6 +6,7 @@ import { industries, industryOptions } from "@/content/industries";
 import { studentSchema, fieldErrors } from "@/lib/validation";
 import { LiquidButton } from "../liquid/LiquidButton";
 import { Check, FormAlert, Honeypot, SelectField, SuccessPanel, TextArea, TextField, type Errors } from "./ui";
+import { FormStage } from "./FormStage";
 
 const DRAFT_KEY = "arena-student-draft-v1";
 const thisYear = new Date().getFullYear();
@@ -111,6 +112,7 @@ export function CandidateForm({ defaultIndustry }: { defaultIndustry?: string })
 
   if (done)
     return (
+      <FormStage kind="candidate" done reference={done.ref}>
       <SuccessPanel title="Application received.">
         <p>
           Your reference is <strong className="mono text-[var(--fg)]">{done.ref}</strong>. Keep it: it’s how we’ll identify you.
@@ -124,9 +126,11 @@ export function CandidateForm({ defaultIndustry }: { defaultIndustry?: string })
           <LiquidButton href="/" variant="quiet">Back home</LiquidButton>
         </div>
       </SuccessPanel>
+      </FormStage>
     );
 
   return (
+    <FormStage kind="candidate">
     <form onSubmit={submit} noValidate aria-label="Student application" className="grid gap-8">
       <ol className="flex gap-2" aria-label="Progress">
         {STEPS.map((s, i) => (
@@ -214,5 +218,6 @@ export function CandidateForm({ defaultIndustry }: { defaultIndustry?: string })
         <p className="hint text-sm text-[var(--fg-faint)]">Draft saved in this browser.</p>
       </div>
     </form>
+    </FormStage>
   );
 }

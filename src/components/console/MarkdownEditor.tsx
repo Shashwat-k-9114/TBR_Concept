@@ -16,7 +16,7 @@ export function MarkdownEditor({ name, initial }: { name: string; initial: strin
       <div className="con-actions"><button type="button" className={`adm-btn adm-btn-small${tab === "write" ? " is-on" : ""}`} onClick={() => setTab("write")}>Write</button><button type="button" className={`adm-btn adm-btn-small${tab === "preview" ? " is-on" : ""}`} onClick={() => setTab("preview")}>Preview</button></div>
       <textarea name={name} value={v} onChange={(e) => setV(e.target.value)} rows={22} hidden={tab !== "write"} style={{ fontFamily: "ui-monospace, monospace", fontSize: "0.9rem" }} />
       {tab === "preview" && <div className="tbr-prose con-card" style={{ minHeight: 300 }} dangerouslySetInnerHTML={{ __html: html }} />}
-      <small>Markdown: ## heading, **bold**, *italic*, [link](https://…), - list, &gt; quote. Raw HTML is not allowed.</small>
+      <small>Markdown: ## heading, **bold**, *emphasis*, [link](https://…), - list, &gt; quote. Raw HTML is not allowed.</small>
     </div>
   );
 }
