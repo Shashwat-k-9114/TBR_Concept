@@ -39,7 +39,7 @@ export default async function ForRecruiters() {
               { icon: Sparkles, title: t("early-career-talent", "Early-career talent"), body: t("candidates-who-want-to-be", "Candidates who want to be heard, shortlisted for panel fit.") },
               { icon: Layers, title: t("multiple-disciplines", "Multiple disciplines"), body: t("it-finance-sales-and-marketing", "IT, Finance, Sales and Marketing, Animation and Multimedia.") },
               { icon: Presentation, title: t("work-and-presence", "Work and presence"), body: t("see-the-work-hear-the", "See the work, hear the thinking, judge the delivery.") },
-              { icon: MessageSquare, title: t("direct-conversations", "Direct conversations"), body: t("speak-with-the-candidates-you", "Speak with the candidates you choose, during or after.") },
+              { icon: MessageSquare, title: t("direct-conversations", "Direct conversations"), body: t("speak-with-the-candidates-you", "Talk to the candidates you choose in the room. After the show, we introduce you.") },
             ]}
           />
           <HonestNote title={t("what-we-wont-promise", "What we won’t promise")}>{t("no-number-or-quality-of", "No number or quality of candidates, no hiring outcome and no audience size. Offers, stipends and terms are yours. Any filming or branding is agreed individually, and companies are named only once confirmed.")}</HonestNote>
@@ -50,6 +50,19 @@ export default async function ForRecruiters() {
           <CompanyForm />
         </div>
       </div>
+      <section aria-labelledby="pool-h" className="mt-24 grid gap-10 border-t border-[var(--fg)] pt-14 lg:grid-cols-[1fr_1fr]">
+        <div>
+          <p className="eyebrow">Talent pool</p>
+          <h2 id="pool-h" className="display h-lg mt-4 max-w-[16ch]">Every pitch, after the show.</h2>
+          <p className="lede mt-5">Recruiters on our panels get a private talent pool: each candidate&apos;s pitch recording, the panel&apos;s notes, skills and work samples, with filters for discipline, college and result.</p>
+        </div>
+        <ul className="grid content-start gap-4 text-[var(--fg-dim)]">
+          <li><b className="text-[var(--fg)]">Shortlist</b> the candidates you liked and come back to them.</li>
+          <li><b className="text-[var(--fg)]">Ask, and we broker it.</b> Request an introduction, an interview, a résumé or make an offer. We ask the candidate first, then connect you by email.</li>
+          <li><b className="text-[var(--fg)]">No contact details on display.</b> Candidates are never cold-messaged, which is why they trust the room.</li>
+          <li><a className="underline" href="/portal/login">Already have access? Sign in.</a> New here? Apply as a recruiter above and ask for talent pool access.</li>
+        </ul>
+      </section>
       <RelatedGuides tag="Companies" title="For hiring teams" more="/blog?for=companies" />
     </PageShell>
   );

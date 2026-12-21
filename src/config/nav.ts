@@ -14,6 +14,8 @@ export const menuGroups = [
       { href: "/for-recruiters", label: "Hire with us" },
       { href: "/for-colleges", label: "For colleges" },
       { href: "/sponsors", label: "Sponsor the room" },
+      { href: "/services", label: "All services" },
+      { href: "/portal/login", label: "Sign in to your portal" },
     ],
   },
   {
@@ -36,6 +38,7 @@ export const menuGroups = [
     title: "Help",
     links: [
       { href: "/faq", label: "Questions" },
+      { href: "/blog", label: "Guides" },
       { href: "/contact", label: "Contact" },
       { href: "/links", label: "All our links" },
     ],

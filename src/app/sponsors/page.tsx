@@ -7,6 +7,7 @@ import { BadgeCheck, BarChart3, Building2, GraduationCap, Heart, Sparkles } from
 import { LiquidButton } from "@/components/liquid/LiquidButton";
 import { Lines, Reveal } from "@/components/liquid/Reveal";
 import { EcosystemHome } from "@/components/partners/Ecosystem";
+import { AlignmentRoom } from "@/components/sponsors/AlignmentRoom";
 import { publicOrganizations, publicSponsorshipPackages, targetWindow } from "@/lib/content";
 
 import { copy, rich, type T } from "@/lib/site/copy";
@@ -144,6 +145,8 @@ export default async function Sponsors() {
           </div>
         </div>
       </section>
+
+      <AlignmentRoom />
 
       {/* Prospectus */}
       <section id="prospectus" aria-labelledby="prospectus-h" className="mt-28 border-t border-[var(--fg)] pt-16 scroll-mt-28">

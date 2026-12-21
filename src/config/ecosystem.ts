@@ -63,6 +63,7 @@ export const phaseMeta = (key: string | null | undefined) =>
 
 /** Sponsorship enquiry options. */
 export const SPONSOR_INTERESTS = [
+  "The Alignment Room 2027",
   "Presenting Partner",
   "Industry Partner",
   "Community / Supporting Partner",

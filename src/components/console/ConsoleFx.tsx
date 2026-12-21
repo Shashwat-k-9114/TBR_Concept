@@ -8,7 +8,7 @@ export function moduleOf(path: string): string {
   if (path.startsWith("/admin/finance")) return "finance";
   if (path.startsWith("/admin/analytics")) return "analytics";
   if (path.startsWith("/admin/social")) return "social";
-  if (/^\/admin\/(leads|pipeline|organisations|applications)/.test(path)) return "leads";
+  if (/^\/admin\/(leads|pipeline|organisations|applications|people|introductions)/.test(path)) return "leads";
   if (/^\/admin\/(events|checkin|sponsorships)/.test(path)) return "events";
   if (/^\/admin\/(campaigns|whatsapp|email)/.test(path)) return "marketing";
   if (path.startsWith("/admin/content")) return "content";

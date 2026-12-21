@@ -1,4 +1,5 @@
 import "server-only";
+import { canonicalCollege, nameKey } from "@/lib/talent/orgs";
 import { insert, one, q } from "@/lib/db/sql";
 import type { FormKey } from "@/lib/forms";
 import { acknowledgement, teamAlert } from "@/lib/email/templates";
@@ -8,11 +9,13 @@ import { siteUrl } from "@/lib/email/layout";
 type D = Record<string, unknown>;
 const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
-async function upsertOrg(kind: string, name: string | null, extra: D = {}) {
-  if (!name) return null;
-  const found = await one<{ id: string }>("select id from organisations where lower(name) = lower($1) and kind = $2", [name, kind]);
+export async function upsertOrg(kind: string, raw: string | null, extra: D = {}) {
+  if (!raw) return null;
+  const name = kind === "college" ? canonicalCollege(raw) : raw.trim();
+  const key = nameKey(name);
+  const found = await one<{ id: string }>("select id from organisations where kind = $2 and (name_key = $1 or lower(name) = lower($3))", [key, kind, name]);
   if (found) return found.id;
-  return (await insert<{ id: string }>("organisations", { kind, name, ...extra }, "id")).id;
+  return (await insert<{ id: string }>("organisations", { kind, name, name_key: key, ...extra }, "id")).id;
 }
 
 export type IntakeResult = { name: string; email: string | null; summary: [string, string][]; link: string; leadId: string | null };
@@ -27,8 +30,10 @@ export async function intake(form: FormKey, d: D, ref: string): Promise<IntakeRe
   switch (form) {
     case "candidate": {
       name = s(d.fullName) ?? "";
+      const collegeId = await upsertOrg("college", s(d.college));
+      const show = await one<{ id: string }>("select id from events where kind = 'show' and status in ('open', 'draft') order by starts_at nulls last limit 1");
       const app = await insert<{ id: string }>("applications", {
-        ref, full_name: name, email, phone: s(d.phone), college: s(d.college), course: s(d.course), grad_year: d.gradYear ?? null,
+        ref, org_id: collegeId, event_id: show?.id ?? null, full_name: name, email, phone: s(d.phone), college: s(d.college), course: s(d.course), grad_year: d.gradYear ?? null,
         industry: s(d.industry), skills: s(d.skills), pitch_summary: s(d.pitchSummary), experience: s(d.experience),
         links: { portfolio: d.portfolioUrl ?? null, github: d.githubUrl ?? null, linkedin: d.linkedinUrl ?? null, resume: d.resumeUrl ?? null },
         consents: { terms: d.consentTerms, privacy: d.consentPrivacy, filming: d.consentFilming, publishPitch: d.consentPublishPitch, showNameCollege: d.consentShowNameCollege, promoClips: d.consentPromoClips },

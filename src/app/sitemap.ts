@@ -7,7 +7,7 @@ import { isLive } from "@/lib/time";
 
 export const revalidate = 3600;
 
-const STATIC = ["", "/about", "/how-it-works", "/industries", "/partners", "/sponsors", "/events", "/register/candidate", "/register/audience", "/for-recruiters", "/for-colleges", "/the-show", "/episodes", "/podcast", "/stories", "/faq", "/contact", "/links","/privacy", "/terms", "/refund-policy", "/media-consent", "/blog", "/gallery"];
+const STATIC = ["", "/about", "/how-it-works", "/industries", "/partners", "/sponsors", "/events", "/register/candidate", "/register/audience", "/for-recruiters", "/for-colleges", "/the-show", "/episodes", "/podcast", "/stories", "/faq", "/contact", "/links","/privacy", "/terms", "/refund-policy", "/media-consent", "/blog", "/gallery", "/services"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const events = publicEvents();

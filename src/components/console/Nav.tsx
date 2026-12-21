@@ -7,7 +7,7 @@ import { ConsoleFx, moduleOf } from "./ConsoleFx";
 import {
   LayoutDashboard, Users, KanbanSquare, GraduationCap, CalendarDays, Building2, Mail, Images, Newspaper, Clapperboard,
   Handshake, HelpCircle, Settings2, ShieldCheck, Menu, X, FileSpreadsheet, Receipt, ScanLine,
-  Activity, ListTodo, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun, LifeBuoy, BarChart3, Globe, TrendingUp, QrCode,
+  Activity, ListTodo, UsersRound, Sparkles, Megaphone, MessageCircle, CalendarRange, Wallet, FileText, PiggyBank, ArrowLeftRight, Search, Link2, Sun, LifeBuoy, BarChart3, Globe, TrendingUp, QrCode,
 } from "lucide-react";
 
 type Item = { href: string; label: string; icon: ReactNode; team?: boolean; founder?: boolean };
@@ -20,6 +20,11 @@ const GROUPS: { label: string; items: Item[] }[] = [
     { href: "/admin/pipeline", label: "Pipeline", icon: <KanbanSquare size={17} />, team: true },
     { href: "/admin/applications", label: "Candidates", icon: <GraduationCap size={17} />, team: true },
     { href: "/admin/organisations", label: "Organisations", icon: <Building2 size={17} />, team: true },
+  ] },
+  { label: "Talent", items: [
+    { href: "/admin/people", label: "People", icon: <UsersRound size={17} />, team: true },
+    { href: "/admin/introductions", label: "Introductions", icon: <Handshake size={17} />, team: true },
+    { href: "/portal/talent", label: "Talent pool", icon: <Sparkles size={17} />, team: true },
   ] },
   { label: "Events", items: [
     { href: "/admin/events", label: "Events", icon: <CalendarDays size={17} />, team: true },
