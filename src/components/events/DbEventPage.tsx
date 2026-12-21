@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultShareImage, metaDescription, pageTitle } from "@/lib/seo";
 import { brand } from "@/config/site";
 import { agenda, publicLedger, type DbEvent } from "@/lib/db/public";
 import { plain, renderMarkdown } from "@/lib/markdown";
@@ -11,8 +12,8 @@ const dateLine = (e: DbEvent) =>
   e.starts_at ? new Date(e.starts_at).toLocaleString("en-IN", { ...IST, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }) + " IST" : "Date to be announced";
 
 export function dbEventMetadata(e: DbEvent): Metadata {
-  const description = e.summary ?? plain(e.description_md ?? "").slice(0, 155);
-  return { title: e.title, description, alternates: { canonical: `/events/${e.slug}` }, openGraph: { title: e.title, description, type: "website" } };
+  const description = metaDescription(e.summary ?? plain(e.description_md ?? ""));
+  return { title: pageTitle(e.title), description, alternates: { canonical: `/events/${e.slug}` }, openGraph: { title: e.title, description, type: "website", images: [defaultShareImage] }, twitter: { card: "summary_large_image", title: e.title, description, images: [defaultShareImage.url] } };
 }
 
 /** Public page for an event managed in the console: details, agenda, registration and (after it) the public Problem Ledger. */

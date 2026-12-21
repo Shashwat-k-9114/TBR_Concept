@@ -3,7 +3,7 @@ slug: aicte-ugc-internship-rules-for-colleges
 title: AICTE and UGC internship rules, in plain English, for placement cells
 excerpt: What the AICTE internship policy and the UGC's 2023 internship guidelines ask of colleges, how they show up in accreditation, and practical ways to meet them without leaving students to fend for themselves.
 tags: Colleges, Placements, Policy
-seo_title: AICTE and UGC internship rules explained for colleges and placement cells
+seo_title: AICTE and UGC internship rules for colleges, explained
 seo_description: A plain-English guide for training and placement officers to the AICTE internship policy and the UGC 2023 Guidelines for Internship and Research Internship, with practical steps for colleges.
 faq: [{"q":"Are internships mandatory for engineering students under AICTE?","a":"AICTE's approach is that every student in a technical institution should complete internships before finishing the degree; its policy documents refer to three internships of 4 to 8 weeks each. Check the current AICTE handbook and your affiliating university's rules for exact credit requirements."},{"q":"What do the UGC internship guidelines require for undergraduates?","a":"The UGC's 2023 Guidelines for Internship and Research Internship for Undergraduate Students provide for an internship of 60 to 120 hours, worth 2 to 4 credits, after the fourth semester, and recommend a nodal officer at each institution to organise opportunities."},{"q":"Can a college partner with The Believing Room?","a":"Yes. Colleges can send students to apply, host a screening round or a show on campus, or coordinate registrations. Each student still applies individually, and no student is published without their own permission."}]
 ---

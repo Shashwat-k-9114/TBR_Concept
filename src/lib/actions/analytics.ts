@@ -35,7 +35,8 @@ export async function createLink(f: FormData) {
   const str = (k: string) => { const v = f.get(k); return typeof v === "string" && v.trim() ? v.trim() : null; };
   let dest = str("destination") ?? "/";
   if (dest.startsWith("/")) dest = `${brand.url}${dest}`;
-  if (!/^https:\/\//.test(dest)) throw new Error("The link must start with https:// or /.");
+  // the site's own address is always fine (it is http only on a developer's machine)
+  if (!/^https:\/\//.test(dest) && !dest.startsWith(`${brand.url}/`)) throw new Error("The link must start with https:// or /.");
   const title = str("title") ?? dest;
   const [ps, pm] = (str("preset") ?? "").split("|");
   const campaign = str("utm_campaign") ?? slugify(title);

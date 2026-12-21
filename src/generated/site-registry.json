@@ -1070,7 +1070,7 @@
     "rich": false,
     "section": "The exhibits",
     "tag": "a",
-    "href": "/verify/"
+    "href": "/verify"
    },
    {
     "key": "join.p1",
@@ -1734,7 +1734,7 @@
     "rich": false,
     "section": "Footer",
     "tag": "a",
-    "href": "/verify/"
+    "href": "/verify"
    },
    {
     "key": "footer.a20",

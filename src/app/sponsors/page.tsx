@@ -13,7 +13,7 @@ import { publicOrganizations, publicSponsorshipPackages, targetWindow } from "@/
 import { copy, rich, type T } from "@/lib/site/copy";
 export const metadata: Metadata = {
   title: "Sponsor the room",
-  description: "Partner with The Believing Room, an early-career recruitment show and podcast. Proposed founding partnership formats, how production is supported, and a working enquiry form.",
+  description: "Partner with The Believing Room, a live early-career recruitment show and podcast: founding partnership formats, what sponsors get, and how to enquire.",
   alternates: { canonical: "/sponsors" },
 };
 

@@ -9,7 +9,7 @@ import { CmsImage } from "@/components/media/CmsImage";
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Journal",
-  description: "Practical guides on internships and early-career jobs in India for students, colleges and companies: finding internships, avoiding fake offers, AICTE and UGC rules, pitching, and hiring interns.",
+  description: "Practical guides to internships and early-career jobs in India: finding internships, spotting fake offers, AICTE and UGC rules, pitching, and hiring interns.",
   alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },
 };
 

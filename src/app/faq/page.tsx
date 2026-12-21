@@ -8,7 +8,7 @@ import { PageShell } from "@/components/layout/PageShell";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Straight answers for students, colleges and companies: finding internships in India, avoiding fake offers, AICTE and UGC internship rules, hiring interns, and how The Believing Room works.",
+  description: "Straight answers on finding internships in India, spotting fake offers, AICTE and UGC internship rules, hiring interns, and how The Believing Room works.",
   alternates: { canonical: "/faq" },
 };
 

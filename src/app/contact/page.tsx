@@ -6,7 +6,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { copy, rich, type T } from "@/lib/site/copy";
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Questions from students, parents, companies, colleges and media.",
+  description: "Contact The Believing Room. Students, parents, companies, colleges and media: ask us anything about the show, taking part, hiring or partnering.",
   alternates: { canonical: "/contact" },
 };
 

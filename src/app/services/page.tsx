@@ -7,7 +7,7 @@ import { PRICE_SHORT } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Services for students, colleges and companies",
-  description: "What The Believing Room offers: live pitching and a talent pool for students, campus shows and participation reports for colleges, panel seats and brokered introductions for companies.",
+  description: "What The Believing Room offers: live pitching and a talent pool for students, campus shows for colleges, and panel seats and introductions for companies.",
   alternates: { canonical: "/services" },
 };
 

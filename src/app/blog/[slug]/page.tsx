@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultShareImage, metaDescription, pageTitle } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brand } from "@/config/site";
@@ -16,12 +17,12 @@ export async function generateStaticParams() { return (await posts(50)).map((p) 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await post((await params).slug);
   if (!p) return {};
-  const description = p.seo_description ?? p.excerpt ?? plain(p.body_md).slice(0, 155);
+  const description = metaDescription(p.seo_description ?? p.excerpt ?? plain(p.body_md));
   const image = p.cover ? largest(p.cover) : undefined;
   return {
-    title: p.seo_title ?? p.title, description, alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: "article", title: p.title, description, publishedTime: p.published_at, modifiedTime: p.updated_at, authors: [p.author], tags: p.tags, ...(image ? { images: [{ url: image, width: p.cover!.width, height: p.cover!.height, alt: p.cover!.alt }] } : {}) },
-    twitter: { card: image ? "summary_large_image" : "summary", title: p.title, description },
+    title: pageTitle(p.seo_title ?? p.title), description, alternates: { canonical: `/blog/${p.slug}` },
+    openGraph: { type: "article", title: p.title, description, publishedTime: p.published_at, modifiedTime: p.updated_at, authors: [p.author], tags: p.tags, images: image ? [{ url: image, width: p.cover!.width, height: p.cover!.height, alt: p.cover!.alt }] : [defaultShareImage] },
+    twitter: { card: "summary_large_image", title: p.title, description, images: [image ?? defaultShareImage.url] },
   };
 }
 

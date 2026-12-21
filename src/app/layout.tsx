@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     description: brand.description,
   },
   twitter: { card: "summary_large_image" },
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/blog/rss.xml", title: "The Believing Room Journal" }] } },
   robots: isIndexable() ? undefined : { index: false, follow: false },
 };
 
