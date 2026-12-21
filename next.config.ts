@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
       { source: "/register/student", destination: "/register/candidate", permanent: true },
       { source: "/for-companies", destination: "/for-recruiters", permanent: true },
       { source: "/industries/finance", destination: "/industries/finance-accounting", permanent: true },
+      // The project's vercel.app address forwards to the official domain, path and query kept, so there is one site to index.
+      { source: "/:path*", has: [{ type: "host", value: "tbr-concept.vercel.app" }], destination: "https://www.thebelievingroom.com/:path*", permanent: true },
     ];
   },
   async headers() {
