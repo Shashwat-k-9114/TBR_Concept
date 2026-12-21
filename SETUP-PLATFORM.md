@@ -105,7 +105,7 @@ Until this is set up, WhatsApp works in **click-to-chat mode**: one tap opens Wh
 1. In Meta Business Suite, create a WhatsApp Business account and add a phone number that is not already on the WhatsApp app.
 2. In developers.facebook.com, create an app with the WhatsApp product, generate a permanent System User token with whatsapp_business_messaging and whatsapp_business_management.
 3. In Vercel, add WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_WABA_ID, WHATSAPP_VERIFY_TOKEN (any random string) and META_APP_SECRET, then redeploy.
-4. In the app's WhatsApp → Configuration, set the webhook to https://thebelievingroom.com/api/whatsapp/webhook with the same verify token, and subscribe to **messages**.
+4. In the app's WhatsApp → Configuration, set the webhook to https://www.thebelievingroom.com/api/whatsapp/webhook with the same verify token, and subscribe to **messages**.
 5. Create message templates in WhatsApp Manager (marketing ones need approval). Approved templates appear in the campaign editor. Meta charges per conversation; check current rates in WhatsApp Manager before a large send.
 
 ### Auto-publishing

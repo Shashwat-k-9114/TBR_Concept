@@ -182,7 +182,7 @@ export const GUIDES: Guide[] = [
       { text: "Copy the DNS records Resend shows into your domain's DNS (Hostinger). Do not remove your existing mail records." },
       { text: "Press Verify in Resend and wait until it turns green, usually within an hour." },
       { text: "The API key is already set in Vercel as RESEND_API_KEY. Once verified, Today stops showing the email warning." },
-      { text: "Optional, to see deliveries, opens and clicks on campaigns: in Resend → Webhooks add https://thebelievingroom.com/api/resend/webhook, then copy its signing secret into Vercel as RESEND_WEBHOOK_SECRET." },
+      { text: "Optional, to see deliveries, opens and clicks on campaigns: in Resend → Webhooks add https://www.thebelievingroom.com/api/resend/webhook, then copy its signing secret into Vercel as RESEND_WEBHOOK_SECRET." },
     ],
     keywords: "email resend domain dns verify sign in code not arriving",
   },
