@@ -36,6 +36,9 @@ const hints = [
   `<link rel="preload" href="venue/venue.gltf" as="fetch" crossorigin="anonymous">`,
   `<link rel="preload" href="venue/venue.bin" as="fetch" crossorigin="anonymous">`,
   `<link rel="preload" href="logo/emblem.webp" as="image">`,
+  // the poster still is the first thing anyone sees, so it outranks everything but the CSS
+  `<link rel="preload" href="env/poster-960.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 760px)">`,
+  `<link rel="preload" href="env/poster.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 761px)">`,
 ].join("\n");
 
 let html = readFileSync("dist/index.html", "utf8");

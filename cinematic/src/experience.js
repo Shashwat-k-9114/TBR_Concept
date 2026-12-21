@@ -101,7 +101,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
@@ -590,7 +590,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   }
 
   /* ------------------------------------------------------------------ loop */
-  let paused = false, flashV = 0, raf = 0, last = performance.now(), time = 0, frame = 0, first = true, inspectK = 1;
+  let paused = false, flashV = 0, raf = 0, last = performance.now(), time = 0, frame = 0, first = true, inspectK = 1, stillFrames = 0;
   // keep the frame rate: trade resolution first, then ambient occlusion
   const adapt = !/[?&](debug|nofps)/.test(location.search);
   const maxDpr = dpr, minDpr = high ? 0.85 : 0.7;
@@ -663,7 +663,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     // curtain and emblem
     const open = smooth((u - 0.12) / 0.7);
     curtain.setOpen(open);
-    curtain.update(dt);
+    const curtainMoving = curtain.update(dt);
     const fly = smooth((u - 0.3) / 0.55);
     emblem.position.lerpVectors(EMB_A.pos, EMB_B.pos, fly);
     emblem.position.y += Math.sin(fly * Math.PI) * 0.6;
@@ -779,8 +779,16 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     grade.uniforms.uFlash.value = flashV;
     grade.uniforms.uTime.value = time;
     // the camera moving doesn't change shadows; the curtain, the papers and the doors do
-    const castersMove = u < 1.6 || Math.abs(u - SI["act-verdict"]) < 1.3 || Object.values(doors).some((d) => Math.abs(d.open - (d.target ? 1 : d.hover * 0.08)) > 0.002);
-    if (castersMove || frame % 45 === 0 || frame < 3) renderer.shadowMap.needsUpdate = true;
+    // The curtain only needs fresh shadows while it is travelling; its gentle idle sway is refreshed every few frames.
+    const doorsMove = Object.values(doors).some((d) => Math.abs(d.open - (d.target ? 1 : d.hover * 0.08)) > 0.002);
+    const castersMove = curtainMoving || Math.abs(u - SI["act-verdict"]) < 1.3 || doorsMove;
+    if (castersMove || (u < 1.6 && frame % 6 === 0) || frame % 45 === 0 || frame < 3) renderer.shadowMap.needsUpdate = true;
+    // Nothing moving (no scroll, no pointer drift, no cloth or doors, no flash or applause): after half a second of
+    // stillness draw every other frame. The ambient shimmer still reads at 30 fps and the GPU gets half the work back.
+    const still = !castersMove && Math.abs(uTarget - u) < 5e-4 && pointer.distanceToSquared(pointerS) < 1e-5 && flashV < 0.01 && applauseS < 0.01
+      && (!seatTarget || pov.pos.distanceToSquared(seatTarget.pos) < 1e-6);
+    stillFrames = still ? stillFrames + 1 : 0;
+    if (stillFrames > 30 && frame % 2 === 1 && !first) return;
     composer.render(dt);
     if (first) { first = false; onFirstFrame && onFirstFrame(); }
     if (adapt && time > 2.5 && rawDt < 0.5) {

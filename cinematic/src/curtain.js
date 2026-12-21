@@ -106,6 +106,7 @@ export function createCurtain({ tier, reducedMotion, maps }) {
     group,
     setOpen(v) { open = THREE.MathUtils.clamp(v, 0, 1); },
     get openAmount() { return rows[0].o; },
+    /** Advances the cloth. Returns true while the springs are still travelling (shadows need redrawing). */
     update(dt) {
       dt = Math.min(dt, 0.1);
       time += dt;
@@ -129,8 +130,9 @@ export function createCurtain({ tier, reducedMotion, maps }) {
       }
       idle = moving ? 0 : idle + dt;
       // fully parked in the wings and still: nothing to draw differently
-      if (!moving && open > 0.999 && idle > 1) return;
+      if (!moving && open > 0.999 && idle > 1) return false;
       layout();
+      return moving;
     },
   };
 }

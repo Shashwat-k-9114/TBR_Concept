@@ -41,10 +41,16 @@ const introNum = $("#introNum");
 const bar = $(".intro-bar");
 const loadPill = $(".venue-load"), loadPct = $(".venue-load b");
 let introGone = false, loadP = 0, shownP = 0;
+// Seen it already this session? Then the slate is a blink, not a wait.
+let seen = false;
+try { seen = sessionStorage.getItem("tbr-intro") === "1"; sessionStorage.setItem("tbr-intro", "1"); } catch { /* private mode */ }
+const SLATE_MS = reduced ? 150 : seen ? 350 : 1100;
 (function count() {
   if (introGone) return;
-  shownP += (Math.max(loadP, Math.min(0.9, (performance.now() / 2600) * 0.9)) - shownP) * 0.12;
-  introNum.textContent = String(Math.round(shownP * 100)).padStart(2, "0");
+  // the count reaches 100 by the time the slate lifts, whatever the network is doing: the poster still is already painted underneath
+  shownP += (Math.max(loadP, Math.min(1, performance.now() / SLATE_MS)) - shownP) * 0.25;
+  introNum.textContent = String(Math.min(100, Math.round(shownP * 100))).padStart(2, "0");
+  bar && bar.style.setProperty("--p", `${Math.min(100, Math.round(shownP * 100))}%`);
   requestAnimationFrame(count);
 })();
 const dropIntro = () => {
@@ -52,10 +58,12 @@ const dropIntro = () => {
   introGone = true;
   introNum.textContent = "100";
   intro.classList.add("done");
-  setTimeout(() => intro.classList.add("gone"), reduced ? 0 : 380);
-  setTimeout(() => $$(".hero .reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), i * 140)), reduced ? 0 : 650);
+  if (seen) intro.classList.add("quick");
+  setTimeout(() => intro.classList.add("gone"), reduced ? 0 : seen ? 60 : 160);
+  setTimeout(() => $$(".hero .reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), i * 90)), reduced ? 0 : seen ? 200 : 420);
+  bootSoon();
 };
-setTimeout(dropIntro, reduced ? 200 : 2600); // the poster is a still of the cold open, so nobody waits behind the slate
+setTimeout(dropIntro, SLATE_MS); // the poster is a still of the cold open, so nobody waits behind the slate
 
 /* ---------- the venue, loaded after first paint ---------- */
 function webglOK() {
@@ -75,14 +83,13 @@ async function boot() {
       onProgress: (p) => {
         loadP = p;
         const pct = Math.round(12 + p * 80);
-        bar && bar.style.setProperty("--p", `${pct}%`);
         loadPill && loadPill.style.setProperty("--p", `${pct}%`);
         loadPct && (loadPct.textContent = `${pct}%`);
       },
       onFirstFrame: () => {
         bar && bar.style.setProperty("--p", "100%");
         document.documentElement.classList.add("stage-ready");
-        setTimeout(dropIntro, reduced ? 0 : 450);
+        setTimeout(dropIntro, reduced ? 0 : 120);
       },
       onDoor: (role) => openBooth(role),
       onLink: (url) => window.open(url, "_blank", "noopener"),
@@ -97,12 +104,13 @@ async function boot() {
     dropIntro();
   }
 }
-// Fast machines start fetching the venue straight away. Phones and low-end devices let the page settle first
-// (text and the poster still are already painted), so scrolling and tapping stay responsive while it loads.
-if (tier === "high") setTimeout(boot, 0);
-else {
-  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(boot, { timeout: 2500 }) : setTimeout(boot, 600));
-  if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+// The scripts and the venue files are already downloading (modulepreload and preload hints in the head).
+// Building the scene is heavy main-thread work, so it starts only after the slate has lifted: visitors see the
+// page at once, with the poster still of the opening shot, and the live venue fades in over it a moment later.
+let booted = false;
+function startBoot() { if (booted) return; booted = true; boot(); }
+function bootSoon() {
+  setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(startBoot, { timeout: 500 }) : setTimeout(startBoot, 150)), tier === "high" ? 60 : 200);
 }
 
 /* ---------- type: split headings into words, the title into letters ---------- */

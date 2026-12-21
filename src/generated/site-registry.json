@@ -2259,7 +2259,7 @@
    },
    {
     "key": "speak-with-the-candidates-you",
-    "default": "Speak with the candidates you choose, during or after.",
+    "default": "Talk to the candidates you choose in the room. After the show, we introduce you.",
     "type": "text",
     "rich": false
    },
