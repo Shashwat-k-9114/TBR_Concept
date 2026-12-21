@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GalleryItem } from "@/lib/db/public";
-import { largest, srcset } from "@/lib/media";
+import { largest, publicCredit, srcset } from "@/lib/media";
 import { CmsImage } from "./CmsImage";
 
 const PLACEHOLDERS = ["The stage before doors open", "Candidates in the green room", "A pitch, live", "The recruiter panel", "Selections announced", "The Season 01 cohort"];
@@ -56,7 +56,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
             <source type="image/avif" srcSet={srcset(cur.media, "avif")} sizes="100vw" />
             <img src={largest(cur.media)} srcSet={srcset(cur.media, "webp")} sizes="100vw" alt={cur.media.alt} width={cur.media.width} height={cur.media.height} className="max-h-[86vh] w-auto max-w-full rounded-[0.75rem] object-contain" />
           </picture>
-          <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center text-sm text-[#f6f1e9]/85">{cur.caption}{cur.media.credit ? ` · ${cur.media.credit}` : ""} · {open! + 1}/{items.length}</div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center text-sm text-[#f6f1e9]/85">{cur.caption}{publicCredit(cur.media.credit) ? ` · ${publicCredit(cur.media.credit)}` : ""} · {open! + 1}/{items.length}</div>
           <button type="button" onClick={close} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-2xl text-white" aria-label="Close">×</button>
           {items.length > 1 && <>
             <button type="button" onClick={(e) => { e.stopPropagation(); step(-1); }} className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-2xl text-white md:grid" aria-label="Previous">‹</button>

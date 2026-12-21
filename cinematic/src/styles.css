@@ -835,3 +835,22 @@ h2 em,h3 em,.title em{font-weight:inherit}
 .btn,.seat-tabs button,.light-link,.hold,.p-stop{font-family:var(--display)!important;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
 
 @media (max-width:760px){.stage-poster{background-image:image-set(url(../env/poster-960.webp) type("image/webp"),url(../env/poster.jpg) type("image/jpeg"))}}
+
+/* Touch devices: frosted glass over a live WebGL canvas makes the GPU re-blur every panel on every frame, which is what
+   made phone scrolling drag. On touch the panels are solid tints of the same colours: they read the same, and cost nothing. */
+@media (hover:none),(pointer:coarse){
+  .topbar.solid,.menu-btn,.menu,.btn-ghost,.card,.act-card,.disc,.b-card,.cap,.eyebrow,.venue-load,.hs-dot,.hs-card,.practice,.lead,.gal-reel i{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .topbar.solid{background:rgba(26,13,36,.94)}
+  .menu-btn{background:rgba(26,13,36,.86)}
+  .btn-ghost{background:rgba(26,13,36,.72)}
+  .eyebrow{background:rgba(26,13,36,.78)}
+  .card,.act-card,.b-card{background:linear-gradient(160deg,rgba(40,18,58,.95),rgba(22,11,32,.94))}
+  .cap{background:linear-gradient(160deg,rgba(32,14,46,.93),rgba(14,7,22,.9))}
+  .disc{background:linear-gradient(170deg,color-mix(in srgb,var(--c) 22%,rgba(30,14,44,.96)),rgba(22,11,32,.96) 60%)}
+  .disc::before{animation:none;filter:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,transparent),transparent)}
+  .venue-load,.hs-card,.practice{background:rgba(14,7,22,.92)}
+  .hs-dot{background:rgba(14,7,22,.78)}
+  .lead{background:rgba(14,7,22,.85)}
+  .gal-reel i{background:rgba(20,10,30,.6)}
+  .intro-inner img{animation:none}
+}

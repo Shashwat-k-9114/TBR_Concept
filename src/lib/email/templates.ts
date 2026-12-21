@@ -26,7 +26,7 @@ export function acknowledgement(kind: string, name: string, ref: string): Mail {
   const blocks: Block[] = [...c.lines.map((text) => ({ t: "p" as const, text })), { t: "facts", rows: [["Reference", ref]] }];
   if (c.next.length) blocks.push({ t: "h", text: "What happens next" }, { t: "list", items: c.next });
   blocks.push({ t: "p", text: "You can reply to this email at any time." });
-  const r = renderEmail({ preheader: `${c.title} Reference ${ref}.`, eyebrow: "The Believing Room", title: c.title, blocks });
+  const r = renderEmail({ preheader: `${c.title} Reference ${ref}.`, eyebrow: "Received", title: c.title, blocks, reason: "You received this because you submitted a form on our website." });
   return { subject: `${c.title} (${ref})`, ...r, template: `ack_${kind}` };
 }
 
@@ -40,7 +40,7 @@ export function applicationDecision(name: string, status: "shortlisted" | "selec
   const blocks: Block[] = [{ t: "p", text: map.p }];
   if (note) blocks.push({ t: "quote", text: note });
   blocks.push({ t: "button", label: "Open your portal", href: `${siteUrl}/portal` });
-  const r = renderEmail({ preheader: map.title, eyebrow: "Your application", title: map.title, blocks });
+  const r = renderEmail({ preheader: map.title, eyebrow: "Your application", title: map.title, blocks, reason: "You received this because you applied to pitch on The Believing Room." });
   return { subject: map.sub, ...r, template: `application_${status}` };
 }
 
@@ -98,10 +98,22 @@ export function eventReminder(name: string, ev: EventLite, ticket: string): Mail
   return { subject: `Tomorrow: ${ev.title}`, ...r, template: "event_reminder" };
 }
 
+/**
+ * A campaign email. The body is written as plain paragraphs, with three light marks: a line starting "## " is a section
+ * heading, lines starting "- " are a list, and a paragraph starting "> " is a pull quote.
+ */
 export function broadcast(subject: string, title: string, bodyMd: string, ctaLabel: string | undefined, ctaHref: string | undefined, unsubscribeUrl: string): Mail {
-  const blocks: Block[] = bodyMd.split(/\n{2,}/).map((text) => ({ t: "p" as const, text: text.trim() })).filter((b) => b.text);
+  const blocks: Block[] = [];
+  for (const para of bodyMd.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)) {
+    const lines = para.split("\n");
+    if (para.startsWith("## ")) { blocks.push({ t: "h", text: para.slice(3).trim() }); continue; }
+    if (para.startsWith("> ")) { blocks.push({ t: "quote", text: lines.map((l) => l.replace(/^>\s?/, "")).join(" ") }); continue; }
+    if (lines.every((l) => /^[-*] /.test(l))) { blocks.push({ t: "list", items: lines.map((l) => l.slice(2).trim()) }); continue; }
+    blocks.push({ t: "p", text: para });
+  }
   if (ctaLabel && ctaHref) blocks.push({ t: "button", label: ctaLabel, href: ctaHref });
-  const r = renderEmail({ preheader: blocks[0]?.t === "p" ? (blocks[0] as { text: string }).text.slice(0, 120) : title, eyebrow: "The Believing Room", title, blocks, unsubscribeUrl });
+  const first = blocks.find((b) => b.t === "p") as { text: string } | undefined;
+  const r = renderEmail({ preheader: first ? first.text.slice(0, 120) : title, eyebrow: "From The Believing Room", title, blocks, unsubscribeUrl, reason: "You received this because you registered with or wrote to The Believing Room." });
   return { subject, ...r, template: "broadcast" };
 }
 
@@ -127,15 +139,18 @@ export function teamDigest(rows: [string, string][], due: string[]): Mail {
 export function loginEmail(code: string, link: string): Mail {
   const r = renderEmail({
     preheader: `Your sign-in code is ${code}. It expires in 15 minutes.`,
-    eyebrow: "Sign in",
+    eyebrow: "Secure sign in",
     title: "Your sign-in code",
+    centered: true,
     blocks: [
-      { t: "html", html: `<p style="margin:0 0 18px;font:600 38px/1 'Courier New',monospace;letter-spacing:.22em;color:#cbae76">${code}</p>` },
-      { t: "p", text: "Type this code on the sign-in screen, or tap the button. Both expire in 15 minutes and work once." },
+      { t: "p", text: "Enter this code on the sign-in screen to open your Believing Room account." },
+      { t: "code", code, note: "Valid for 15 minutes · Works once" },
+      { t: "p", text: "Or sign in on this device with one tap." },
       { t: "button", label: "Sign in", href: link },
-      { t: "p", text: "If you didn't ask to sign in, you can ignore this email." },
+      { t: "notice", text: "We will never ask for this code by phone, WhatsApp or email. If you didn't try to sign in, you can ignore this message: your account stays as it is." },
     ],
     signoff: false,
+    reason: "You received this because someone asked to sign in with this email address.",
   });
   return { subject: `${code} is your sign-in code`, ...r, template: "login" };
 }

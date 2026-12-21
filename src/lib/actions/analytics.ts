@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { assertStaff } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { insert, one, q } from "@/lib/db/sql";
+import { brand } from "@/config/site";
 import { connections, disconnect } from "@/lib/social/connections";
 import { syncConnection } from "@/lib/social/sync";
 
@@ -33,7 +34,7 @@ export async function createLink(f: FormData) {
   const me = await assertStaff("editor");
   const str = (k: string) => { const v = f.get(k); return typeof v === "string" && v.trim() ? v.trim() : null; };
   let dest = str("destination") ?? "/";
-  if (dest.startsWith("/")) dest = `https://www.thebelievingroom.com${dest}`;
+  if (dest.startsWith("/")) dest = `${brand.url}${dest}`;
   if (!/^https:\/\//.test(dest)) throw new Error("The link must start with https:// or /.");
   const title = str("title") ?? dest;
   const [ps, pm] = (str("preset") ?? "").split("|");

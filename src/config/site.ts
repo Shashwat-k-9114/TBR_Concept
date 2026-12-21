@@ -11,8 +11,13 @@ export const brand = {
   description:
     "A live recruitment show where students pitch their abilities to industry professionals, and hiring companies meet early-career talent in person. Filmed for YouTube.",
   locale: "en-IN",
-  /** Set NEXT_PUBLIC_SITE_URL in production. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.thebelievingroom.com").replace(/\/$/, ""),
+  /**
+   * The public origin for links that leave the site (emails, canonicals, sitemaps). NEXT_PUBLIC_SITE_URL wins when set;
+   * otherwise it is this project's production domain on Vercel, so links always reach the deployment that sent them.
+   * (www.thebelievingroom.com currently serves a different project, so it must not be assumed.)
+   */
+  url: (process.env.NEXT_PUBLIC_SITE_URL
+    ?? ((process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL) ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://www.thebelievingroom.com")).replace(/\/$/, ""),
   contactEmail: "connect@thebelievingroom.com",
   /** Owner-supplied channels. Edit here only. */
   social: {

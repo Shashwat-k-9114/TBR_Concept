@@ -95,7 +95,10 @@ function beamMaterial(color) {
 export async function createExperience(canvas, { tier, reducedMotion, base, onProgress, onFirstFrame, onDoor, onLink, onFrame }) {
   const high = tier === "high";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
-  let dpr = Math.min(devicePixelRatio || 1, high ? 1.75 : 1.25);
+  // phones: touch devices with small screens. Five full-screen passes at 1.25x was the main cost of a phone frame.
+  const touch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const phone = touch && Math.min(innerWidth, innerHeight) < 760;
+  let dpr = Math.min(devicePixelRatio || 1, high ? 1.75 : phone ? 1 : 1.25);
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -594,6 +597,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   // keep the frame rate: trade resolution first, then ambient occlusion
   const adapt = !/[?&](debug|nofps)/.test(location.search);
   const maxDpr = dpr, minDpr = high ? 0.85 : 0.7;
+  let steppedDown = false; // once a device has shown it can't hold the rate, don't climb back up and hitch again
   let perfAcc = 0, perfN = 0, lastAdapt = 0;
   function flash(v) { flashV = Math.max(flashV, v); }
   const look = new THREE.Vector3(), camDir = new THREE.Vector3();
@@ -606,7 +610,8 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     const dt = Math.min(0.05, rawDt); last = now;
     if (paused) return;
     time += dt; frame++;
-    u += (uTarget - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4.2));
+    // On touch the camera keeps up with the finger; a slow follow there reads as the page resisting the swipe.
+    u += (uTarget - u) * (reducedMotion ? 1 : 1 - Math.exp(-dt * (touch ? 9 : 4.2)));
     const { i: si } = sample(u);
     const Lt = cur.light;
     const kGlide = reducedMotion || snapNext > 0 ? 1 : 1 - Math.exp(-dt * 2.4);
@@ -763,7 +768,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     // the monitor shows what the lens sees
     const feedOn = u > SI["rolling"] - 0.8 && u < SI["rolling"] + 1.2;
     if (tally) tally.visible = Math.floor(time * 1.5) % 2 === 0;
-    if (feedOn && frame % (high ? 2 : 4) === 0) {
+    if (feedOn && frame % (high ? 2 : phone ? 8 : 4) === 0) {
       overlay.draw(time);
       const vis = [dust.visible, monitorPlane && monitorPlane.visible];
       if (monitorPlane) monitorPlane.visible = false;
@@ -797,9 +802,9 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
         const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
         if (time - lastAdapt > 2.5) {
           if (avg > 1 / 36) {
-            if (dpr > minDpr + 0.01) { dpr = Math.max(minDpr, dpr - 0.2); lastAdapt = time; resize(); }
+            if (dpr > minDpr + 0.01) { dpr = Math.max(minDpr, dpr - 0.2); lastAdapt = time; steppedDown = true; resize(); }
             else if (ao && ao.enabled) { ao.enabled = false; basePass.enabled = true; lastAdapt = time; }
-          } else if (avg < 1 / 58 && dpr < maxDpr - 0.01) { dpr = Math.min(maxDpr, dpr + 0.1); lastAdapt = time; resize(); }
+          } else if (avg < 1 / 58 && dpr < maxDpr - 0.01 && !(steppedDown && !high)) { dpr = Math.min(maxDpr, dpr + 0.1); lastAdapt = time; resize(); }
         }
       }
     }

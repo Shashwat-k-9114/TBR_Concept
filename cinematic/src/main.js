@@ -17,7 +17,9 @@ const tier = /[?&]tier=high/.test(location.search) ? "high" : /[?&]tier=low/.tes
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;
-if (!reduced) {
+// Phones keep the browser's own touch scrolling: it runs off the main thread and has the momentum people expect.
+// Smoothing is only for wheels and trackpads.
+if (!reduced && finePointer) {
   lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.4, anchors: { offset: 0 } });
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);

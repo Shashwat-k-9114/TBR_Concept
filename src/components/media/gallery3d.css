@@ -30,6 +30,16 @@
 .g3-hung::before { content: ""; position: absolute; left: -30%; right: -30%; top: -70%; height: 150%; pointer-events: none;
   background: radial-gradient(45% 60% at 50% 8%, rgb(255 228 170 / 0.30), rgb(255 228 170 / 0.08) 55%, transparent 75%); }
 
+/* The frame the camera is facing: its picture light comes up */
+.g3-hung::before { transition: opacity 0.6s; opacity: 0.55; }
+.g3-hung.g3-on::before { opacity: 1; }
+.g3-hung .g3-mat { filter: brightness(0.78); transition: filter 0.6s, box-shadow 0.4s; }
+.g3-hung.g3-on .g3-mat { filter: none; box-shadow: 0 0 0 1px #6b4f22, 0 0 0 9px #c99a4c, 0 0 0 10px #fff0c2, 0 0 0 16px #9c722d, 0 0 0 17px #3b2a12, inset 0 4px 14px rgb(0 0 0 / 0.25), 0 30px 90px -10px rgb(255 220 150 / 0.35); }
+
+/* hung plaques may run wider than a narrow portrait frame, so captions stay on one or two lines */
+.g3-hung .g3-plaque { width: max-content; max-width: 150%; margin: 26px 0 0 50%; transform: translateX(-50%); }
+@media (max-width: 700px) { .g3-hung .g3-plaque { font-size: 10px; letter-spacing: 0.1em; } }
+
 /* Frames */
 .g3-frame { margin: 0; }
 .g3-art { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
@@ -77,4 +87,4 @@
 .g3-light-x { right: 16px; top: 16px; }
 .g3-light-p { left: 16px; top: 50%; }
 .g3-light-n { right: 16px; top: 50%; }
-@media (max-width: 700px) { .g3-stage { perspective: 620px; } .g3-plaque { padding: 6px 10px; } }
+@media (max-width: 700px) { .g3-plaque { padding: 6px 10px; } }
