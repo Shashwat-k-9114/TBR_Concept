@@ -20,7 +20,7 @@ describe("copy", () => {
 describe("journal", () => {
   it("migration is generated from the current article files", async () => {
     const { execFileSync } = await import("node:child_process");
-    const out = "db/migrations/0008_journal_pricing.sql";
+    const out = "db/migrations/0011_journal_guides.sql";
     const before = readFileSync(out, "utf8");
     execFileSync("node", ["scripts/journal-sql.mjs"]);
     expect(readFileSync(out, "utf8")).toBe(before);

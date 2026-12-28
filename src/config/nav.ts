@@ -39,6 +39,10 @@ export const menuGroups = [
     links: [
       { href: "/faq", label: "Questions" },
       { href: "/blog", label: "Guides" },
+      { href: "/blog/internships-delhi-ncr", label: "Internships in Delhi NCR" },
+      { href: "/blog/job-fairs-hiring-events-delhi-ncr", label: "Hiring events in Delhi NCR" },
+      { href: "/blog/hire-interns-delhi-ncr", label: "Hire interns in Delhi NCR" },
+      { href: "/blog/improve-college-placements", label: "Improve college placements" },
       { href: "/contact", label: "Contact" },
       { href: "/links", label: "All our links" },
     ],

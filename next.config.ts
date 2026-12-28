@@ -44,6 +44,13 @@ const nextConfig: NextConfig = {
       { source: "/industries/finance", destination: "/industries/finance-accounting", permanent: true },
       // The project's vercel.app address forwards to the official domain, path and query kept, so there is one site to index.
       { source: "/:path*", has: [{ type: "host", value: "tbr-concept.vercel.app" }], destination: "https://www.thebelievingroom.com/:path*", permanent: true },
+      // one address only: the bare domain and the old project addresses all forward to www, path and query kept
+      { source: "/:path*", has: [{ type: "host", value: "thebelievingroom.com" }], destination: "https://www.thebelievingroom.com/:path*", permanent: true },
+      { source: "/:path*", has: [{ type: "host", value: "thebelievingroom.vercel.app" }], destination: "https://www.thebelievingroom.com/:path*", permanent: true },
+      // broken addresses Google found from an old menu (label glued to the path)
+      { source: "/storiesStories", destination: "/stories", permanent: true },
+      { source: "/partnersPartners", destination: "/partners", permanent: true },
+      { source: "/podcastPodcast", destination: "/podcast", permanent: true },
     ];
   },
   async headers() {

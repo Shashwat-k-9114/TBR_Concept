@@ -1,6 +1,6 @@
 # The Believing Room
 
-> **This repository is the production website for thebelievingroom.com.** The cinematic 3D home lives in [`cinematic/`](cinematic/README.md) and is served at `/`; the Next.js app at the root runs every other page plus the CRM, events, portal, CMS and email. Setup and go-live steps: [SETUP-PLATFORM.md](SETUP-PLATFORM.md).
+> **This repository is the production website for [www.thebelievingroom.com](https://www.thebelievingroom.com).** The cinematic 3D home lives in [`cinematic/`](cinematic/README.md) and is served at `/`; the Next.js app at the root runs every other page plus the CRM, events, portal, CMS and email. Setup and go-live steps: [SETUP-PLATFORM.md](SETUP-PLATFORM.md).
 
 A plain Next.js frontend. No database, no admin area, no payments, no accounts.
 

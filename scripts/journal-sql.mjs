@@ -1,12 +1,12 @@
 // Turns src/content/journal/*.md into a migration that publishes the articles.
 // New slugs are inserted. Existing ones are updated only if nobody has edited them in the admin
 // (updated_at still equals created_at), so admin edits are never overwritten.
-// 0007_journal.sql was the first run and is frozen. Each later content change needs a NEW file name in OUT,
+// 0007_journal.sql and 0008_journal_pricing.sql are frozen (already run). Each later content change needs a NEW file name in OUT,
 // because a migration runs once per database.
 // Run: node scripts/journal-sql.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
-export const OUT = "db/migrations/0008_journal_pricing.sql";
+export const OUT = "db/migrations/0011_journal_guides.sql";
 
 export function parse(src) {
   const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
