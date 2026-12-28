@@ -13,7 +13,20 @@ const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const small = Math.min(screen.width, screen.height) < 760 || innerWidth < 760;
 const lowCores = (navigator.hardwareConcurrency || 8) <= 4;
 const lowMem = (navigator.deviceMemory || 8) <= 4;
-const tier = /[?&]tier=high/.test(location.search) ? "high" : /[?&]tier=low/.test(location.search) ? "low" : small || !finePointer || lowCores || lowMem ? "low" : "high";
+// The full-fat venue (ambient occlusion, multisampling, sheen, higher resolution) is only for real graphics cards.
+// Most laptops have the processor's built-in graphics; screen size and cores don't show that, the GPU's name does.
+function strongGPU() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return false;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    if (/Intel|UHD|Iris|HD Graphics|SwiftShader|llvmpipe|Basic Render|Mali|Adreno|PowerVR|Apple GPU|Vega \d|Radeon\(TM\) Graphics|Radeon Graphics/i.test(name)) return false;
+    return /NVIDIA|GeForce|RTX|GTX|Quadro|Radeon (RX|Pro)|Apple M\d+ (Pro|Max|Ultra)/i.test(name);
+  } catch { return false; }
+}
+const tier = /[?&]tier=high/.test(location.search) ? "high" : /[?&]tier=low/.test(location.search) ? "low" : small || !finePointer || lowCores || lowMem || !strongGPU() ? "low" : "high";
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;

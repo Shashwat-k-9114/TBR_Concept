@@ -9,6 +9,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createCurtain } from "./curtain.js";
 import { createEmblem, drawOfferLetter, drawCertificate, drawFeedback, drawPlate, createLed, createMonitorOverlay, drawPartnerPlate, drawCV } from "./props.js";
 
@@ -91,6 +92,97 @@ function beamMaterial(color) {
   });
 }
 
+
+/* Merge every static mesh of the venue that shares a material (and shadow flags and vertex layout) into one mesh.
+   Meshes that move, blink or are picked keep their own draw: doors live outside the venue by now, and the rest
+   have unique materials or are passed in `keep`. */
+function mergeStatic(root, scene, keep) {
+  root.updateMatrixWorld(true);
+  const groups = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || keep.has(o) || Array.isArray(o.material) || !o.visible) return;
+    const g = o.geometry;
+    if (g.morphAttributes && Object.keys(g.morphAttributes).length) return;
+    const attrs = Object.keys(g.attributes).sort().map((k) => `${k}:${g.attributes[k].itemSize}:${g.attributes[k].normalized}:${g.attributes[k].array.constructor.name}`).join(",");
+    // keep merges local (a 16 m grid) so the camera still skips what is behind it or through a wall
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const c = g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);
+    const cell = `${Math.floor(c.x / 16)},${Math.floor(c.y / 16)},${Math.floor(c.z / 16)}`;
+    const key = `${o.material.uuid}|${o.castShadow}|${o.receiveShadow}|${!!g.index}|${attrs}|${o.renderOrder}|${cell}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
+  });
+  let before = 0, after = 0;
+  for (const list of groups.values()) {
+    before += list.length;
+    if (list.length < 2) { after += list.length; continue; }
+    const geos = list.map((o) => {
+      const g = o.geometry.clone();
+      // quantised attributes (meshopt) are fine to merge as floats once baked into world space
+      for (const k of Object.keys(g.attributes)) {
+        const a = g.attributes[k];
+        if (a.isInterleavedBufferAttribute || a.normalized || !(a.array instanceof Float32Array)) {
+          const f = new Float32Array(a.count * a.itemSize);
+          for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent ? a.getComponent(i, c) : a.array[i * a.itemSize + c];
+          g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
+        }
+      }
+      g.applyMatrix4(o.matrixWorld);
+      g.clearGroups();
+      return g;
+    });
+    const merged = mergeGeometries(geos, false);
+    if (!merged) { after += list.length; continue; }
+    const m = new THREE.Mesh(merged, list[0].material);
+    m.name = `merged:${list[0].material.name}`;
+    m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow; m.renderOrder = list[0].renderOrder;
+    scene.add(m);
+    list.forEach((o) => o.removeFromParent());
+    geos.forEach((g) => g.dispose());
+    after += 1;
+  }
+  return { before, after };
+}
+
+
+/* ------------------------------------------------------------------ baked light
+   The venue file carries the show's light cues baked into the architecture's vertices (blender/bake_lightmaps.py):
+   _lm0 = house, wash, follow on the mic, follow on the emblem; _lm1 = occlusion, gallery, doors, footlights;
+   _lm2 = the four coloured specials. Values are stored as sqrt(v / scale). The page mixes them with the cue levels,
+   so these surfaces need no live lights at all. */
+const BAKE_BASIC = new Set(["Carpet", "Velvet", "SeatVelvet", "WallJacquard", "Plaster", "PlumPaint", "BlackVelvet", "SignPlate", "Walnut"]);
+const BAKE_STD = new Set(["StageFloor", "Marble", "Gold", "Brass"]);
+const bakedUniform = { value: Array.from({ length: 9 }, () => new THREE.Vector3()) };
+const BAKED_VERT_PARS = `attribute vec4 _lm0; attribute vec4 _lm1; attribute vec4 _lm2; uniform vec3 uK[9]; varying vec3 vBaked;`;
+const BAKED_VERT = `
+  vec4 la = _lm0 * _lm0; vec4 lb = _lm1 * _lm1; vec3 lc = _lm2.rgb * _lm2.rgb;
+  vBaked = la.x * uK[0] + la.y * uK[1] + la.z * uK[2] + la.w * uK[3] + lb.x * uK[4] + lb.y * uK[5] + lb.z * uK[6] + lb.w * uK[7] + lc * uK[8];`;
+function bakeMaterial(src, cache) {
+  const base = src.name.split(".")[0];
+  if (!BAKE_BASIC.has(base) && !BAKE_STD.has(base)) return null;
+  if (cache.has(src.uuid)) return cache.get(src.uuid);
+  let m;
+  if (BAKE_BASIC.has(base)) {
+    m = new THREE.MeshBasicMaterial({ name: src.name, map: src.map, color: src.color.clone(), side: src.side, transparent: src.transparent, opacity: src.opacity });
+  } else {
+    m = src.clone();
+    // a little diffuse on the metals, so the baked spots still land on gold and brass
+    if (m.metalness > 0.8) m.metalness = 0.78;
+  }
+  m.userData.baked = true;
+  m.userData.src = src;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uK = bakedUniform;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + BAKED_VERT_PARS).replace("#include <begin_vertex>", "#include <begin_vertex>" + BAKED_VERT);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBaked;");
+    if (m.isMeshBasicMaterial) sh.fragmentShader = sh.fragmentShader.replace("reflectedLight.indirectDiffuse += vec3( 1.0 );", "reflectedLight.indirectDiffuse += vBaked;");
+    else sh.fragmentShader = sh.fragmentShader.replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n\tirradiance += vBaked * PI;");
+  };
+  m.customProgramCacheKey = () => "baked-" + (m.isMeshBasicMaterial ? "b" : "s");
+  cache.set(src.uuid, m);
+  return m;
+}
+
 /* ------------------------------------------------------------------ build */
 export async function createExperience(canvas, { tier, reducedMotion, base, onProgress, onFirstFrame, onDoor, onLink, onFrame }) {
   const high = tier === "high";
@@ -98,7 +190,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   // phones: touch devices with small screens. Five full-screen passes at 1.25x was the main cost of a phone frame.
   const touch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
   const phone = touch && Math.min(innerWidth, innerHeight) < 760;
-  let dpr = Math.min(devicePixelRatio || 1, high ? 1.75 : phone ? 1 : 1.25);
+  let dpr = Math.min(devicePixelRatio || 1, high ? 1.5 : phone ? 1 : 1.25);
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -120,6 +212,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   // environment for reflections: the theatre panorama
   const pmrem = new THREE.PMREMGenerator(renderer);
   const venuePromise = gltfLoader.loadAsync(base + "venue/venue.gltf");
+  const lmPromise = fetch(base + "venue/lm.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const envPromise = texLoader.loadAsync(base + "env/theatre-1k.jpg");
   const emblemImgPromise = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = base + "logo/emblem.webp"; });
   // reflections are a nicety: if the panorama fails, the venue still opens
@@ -146,6 +239,12 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
 
   const venue = gltf.scene;
   scene.add(venue);
+  const lm = await lmPromise;
+  let baked = false;
+  venue.traverse((o) => { if (o.isMesh && o.geometry.attributes._lm0) baked = true; });
+  baked = baked && !!lm && !/[?&]live/.test(location.search);
+  // baked light replaces the shadow map: the stage's shadows are in the bake
+  if (baked) renderer.shadowMap.enabled = false;
   const byName = {};
   venue.traverse((o) => { byName[o.name] = o; });
   const get = (n) => byName[n];
@@ -251,6 +350,8 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   const sideL = { intensity: 0 }, sideR = sideL;
   const follow = spot(0xfff4e0, V(0, 8.6, 15.6), V(0, 2.2, -7.6), 0.085, 0.35, 60);
   const specials = [[-4.8, 0x8e6bff], [-1.6, 0xffb43c], [1.6, 0xff7a64], [4.8, 0xd35bff]].map(([x, c]) => spot(c, V(x * 0.8, 9.45, -10.6), V(x, 1.1, -10.5), 0.22, 0.45, 20));
+  // with the bake, the four specials fall only on baked surfaces: their live lights go (four fewer lights on every pixel)
+  if (baked) specials.forEach((s) => { s.removeFromParent(); s.target.removeFromParent(); s.target.updateMatrixWorld(); s.updateMatrixWorld(); });
   const galLights = [-17, -24.4].map((x) => { const l = new THREE.PointLight(0xffd6a0, 0, 16, 1.4); l.position.set(x, 6.3, 7.5); scene.add(l); return l; });
   const galWash = { intensity: 0 };
   const doorLight = new THREE.PointLight(0xffd29a, 0, 14, 1.6); doorLight.position.set(0, 7.2, 12.5); scene.add(doorLight);
@@ -484,15 +585,19 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: high ? 4 : 0 });
   const composer = new EffectComposer(renderer, rt);
   let ao = null;
-  if (high) {
+  // the static, baked room is its own scene with no lights; the moving pieces and their lights draw over it
+  const stat = new THREE.Scene();
+  if (high && !baked) {
     const { N8AOPass } = await import("n8ao");
     ao = new N8AOPass(scene, camera, size.x, size.y);
     Object.assign(ao.configuration, { aoRadius: 1.4, distanceFalloff: 0.8, intensity: 2.4, aoSamples: 12, denoiseSamples: 6, denoiseRadius: 10, halfRes: true, gammaCorrection: false });
     ao.configuration.color.setRGB(0.02, 0.0, 0.03);
     composer.addPass(ao);
   }
+  const statPass = new RenderPass(stat, camera);
   const basePass = new RenderPass(scene, camera);
   basePass.enabled = !ao;
+  if (baked) { composer.addPass(statPass); basePass.clear = false; }
   composer.addPass(basePass);
   composer.addPass(new ShaderPass(SanitizeShader));
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.55, 0.86);
@@ -600,7 +705,7 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
   let steppedDown = false; // once a device has shown it can't hold the rate, don't climb back up and hitch again
   let perfAcc = 0, perfN = 0, lastAdapt = 0;
   function flash(v) { flashV = Math.max(flashV, v); }
-  const look = new THREE.Vector3(), camDir = new THREE.Vector3();
+  const look = new THREE.Vector3(), camDir = new THREE.Vector3(), ambCol = new THREE.Color(), warmAmb = new THREE.Color(1, 0.82, 0.66);
   const q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
   const inspectPos = new THREE.Vector3();
 
@@ -695,6 +800,21 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     aisles.forEach((m) => (m.emissiveIntensity = 2.5 + house * 2));
     const D = SI["five-doors"];
     doorLight.intensity = smooth((u - (D - 1.4)) / 0.8) * (1 - smooth((u - (D + 0.4)) / 0.6)) * 12;
+    if (baked) {
+      const K = bakedUniform.value, g = lm.gain, sc = lm.scale;
+      const put = (i, col, v, key) => K[i].set(col.r, col.g, col.b).multiplyScalar(v * (g[key] ?? 1) * (sc[key] ?? 1));
+      put(0, houseLights[0].color, houseLights[0].intensity, "house");
+      put(1, wash.color, wash.intensity, "wash");
+      put(2, follow.color, follow.intensity * fa, "followMic");
+      put(3, follow.color, follow.intensity * (1 - fa), "followEmb");
+      // the live room's ambient also carries warm reflections of the house lights: a warmer ambient matches it better
+      ambCol.copy(hemi.groundColor).lerp(hemi.color, 0.55).lerp(warmAmb, 0.45);
+      put(4, ambCol, hemi.intensity + 0.32 * (lm.env ?? 1), "ao");
+      put(5, galLights[0].color, galLights[0].intensity, "gal");
+      put(6, doorLight.color, doorLight.intensity, "door");
+      put(7, foots[0].color, foots[0].intensity, "foot");
+      K[8].setScalar(Lt.spec * 420 * (g.spec ?? 1) * (sc.spec ?? 1));
+    }
     camera.getWorldDirection(camDir);
     beams.forEach(({ m, light, dir }) => {
       dir.subVectors(light.target.position, light.position).normalize();
@@ -773,7 +893,8 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
       const vis = [dust.visible, monitorPlane && monitorPlane.visible];
       if (monitorPlane) monitorPlane.visible = false;
       renderer.setRenderTarget(feedRT);
-      renderer.render(scene, feedCam);
+      if (baked) { renderer.render(stat, feedCam); const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(scene, feedCam); renderer.autoClear = ac; }
+      else renderer.render(scene, feedCam);
       renderer.setRenderTarget(null);
       if (monitorPlane) monitorPlane.visible = vis[1];
     }
@@ -789,11 +910,11 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     const castersMove = curtainMoving || Math.abs(u - SI["act-verdict"]) < 1.3 || doorsMove;
     if (castersMove || (u < 1.6 && frame % 6 === 0) || frame % 45 === 0 || frame < 3) renderer.shadowMap.needsUpdate = true;
     // Nothing moving (no scroll, no pointer drift, no cloth or doors, no flash or applause): after half a second of
-    // stillness draw every other frame. The ambient shimmer still reads at 30 fps and the GPU gets half the work back.
+    // stillness draw every third frame. The ambient shimmer still reads at 20 fps and the GPU gets two thirds of the work back.
     const still = !castersMove && Math.abs(uTarget - u) < 5e-4 && pointer.distanceToSquared(pointerS) < 1e-5 && flashV < 0.01 && applauseS < 0.01
       && (!seatTarget || pov.pos.distanceToSquared(seatTarget.pos) < 1e-6);
     stillFrames = still ? stillFrames + 1 : 0;
-    if (stillFrames > 30 && frame % 2 === 1 && !first) return;
+    if (stillFrames > 30 && frame % 3 !== 0 && !first) return;
     composer.render(dt);
     if (first) { first = false; onFirstFrame && onFirstFrame(); }
     if (adapt && time > 2.5 && rawDt < 0.5) {
@@ -810,10 +931,31 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     }
   }
 
+  /* --- baked light: the architecture swaps to unlit (or light-free) materials that read the baked cues --- */
+  if (baked) {
+    const cache = new Map();
+    venue.traverse((o) => {
+      if (!o.isMesh || !o.geometry.attributes._lm0) return;
+      if (Array.isArray(o.material)) o.material = o.material.map((m) => bakeMaterial(m, cache) || m);
+      else o.material = bakeMaterial(o.material, cache) || o.material;
+      o.castShadow = o.receiveShadow = false;
+    });
+  }
+
+  /* --- one draw per material: the venue's static pieces are merged, so the GPU gets a few dozen draw calls instead of hundreds --- */
+  mergeStatic(venue, scene, new Set([tally].filter(Boolean)));
+  if (baked) {
+    stat.background = scene.background; scene.background = null;
+    stat.fog = scene.fog; stat.environment = scene.environment; stat.environmentIntensity = scene.environmentIntensity;
+    const move = [];
+    scene.traverse((o) => { if (o.isMesh && [].concat(o.material).every((m) => m.userData.baked)) move.push(o); });
+    move.forEach((o) => stat.attach(o));
+  }
+
   // compile everything before the first frame so nothing hitches mid-scroll
   sample(0);
   camera.position.copy(cur.pos); camera.lookAt(cur.look);
-  try { await renderer.compileAsync(scene, camera); } catch { /* older drivers */ }
+  try { await renderer.compileAsync(scene, camera); if (baked) await renderer.compileAsync(stat, camera); } catch { /* older drivers */ }
   raf = requestAnimationFrame(tick);
 
   const api = {
@@ -833,6 +975,6 @@ export async function createExperience(canvas, { tier, reducedMotion, base, onPr
     shotIndex: (id) => SI[id],
     dispose() { cancelAnimationFrame(raf); renderer.dispose(); },
   };
-  if (/[?&]debug/.test(location.search)) window.__exp = { api, camera, scene, renderer, SHOTS, jump: (v) => { if (v === undefined) u = uTarget; else u = uTarget = v; }, snap: () => { snapNext = 30; } };
+  if (/[?&]debug/.test(location.search)) window.__exp = { api, camera, scene, stat, renderer, composer, baked, lm, bakedUniform, lights: { house: houseLights, wash: [wash], follow: [follow], gal: galLights, door: [doorLight], foot: foots, hemi: [hemi], specials }, THREE, SHOTS, jump: (v) => { if (v === undefined) u = uTarget; else u = uTarget = v; }, snap: () => { snapNext = 30; } };
   return api;
 }
