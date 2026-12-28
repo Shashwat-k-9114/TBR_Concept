@@ -13,7 +13,8 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "db:migrate": "node scripts/migrate.mjs",
     "db:check": "node scripts/check-sql.mjs",
-    "db:local": "node scripts/local-db.mjs"
+    "db:local": "node scripts/local-db.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
